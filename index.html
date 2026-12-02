@@ -2007,6 +2007,49 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
   a.hub-home:active{ transform:scale(.985); }
   .hub-home .hh-av{ display:block; font-size:2.6rem; line-height:1; margin-bottom:8px; }
   .hub-home .hh-t{ display:block; font-size:1.25rem; }
+
+  /* ===== v1.116.0 (2 Dec, his ask to Sbaiti): a tick is a ring that fills, never a strike-through ===== */
+  @property --rp{ syntax:'<percentage>'; inherits:false; initial-value:0%; }
+  .dash-toggle, .check-item .box, .qs-item .qs-c, .supp-check-mark{
+    --rc:var(--accent); --rp:0%; position:relative; isolation:isolate; border:0 !important; border-radius:50% !important;
+    background:conic-gradient(var(--rc) var(--rp), color-mix(in srgb, var(--rc) 22%, transparent) 0) !important;
+    color:transparent; transition:--rp .5s cubic-bezier(.4,0,.2,1), color .2s ease .35s; }
+  .dash-toggle::before, .check-item .box::before, .qs-item .qs-c::before, .supp-check-mark::before{
+    content:''; position:absolute; inset:3px; border-radius:50%; background:var(--card); z-index:-1;
+    transition:background .25s ease .3s, inset .25s ease .3s; }
+  .dash-toggle.done, .check-item.done .box, .qs-item.done .qs-c, .supp-check-mark.on{ --rp:100%; color:#fff !important; }
+  .dash-toggle.done::before, .check-item.done .box::before, .qs-item.done .qs-c::before, .supp-check-mark.on::before{ background:var(--rc); inset:0; }
+  .dash-toggle.done, .check-item.done .box{ animation:ringPop .45s ease .35s both; }
+  @keyframes ringPop{ 0%{ transform:scale(1); } 45%{ transform:scale(1.14); } 100%{ transform:scale(1); } }
+  .check-item .box{ width:28px; height:28px; font-size:.95rem; font-weight:800; }
+  .supp-check-mark.on::after{ z-index:1; }
+  .sch-row .sch-tick{ --rc:var(--sch-c, var(--accent)); }
+  /* done text stays readable: softer, no line through it */
+  .habit-row.done .habit-label, .cmt-row.done .cmt-l, .check-item.done .txt, .supp-chip.done .label-text,
+  .sch-row.done .sch-lt, .qs-item.done .qs-t{ text-decoration:none !important; color:var(--ink-soft); opacity:.75; }
+  .ex-table tr.ex-done td{ text-decoration:none; }
+  @media (prefers-reduced-motion: reduce){ .dash-toggle, .check-item .box, .qs-item .qs-c, .supp-check-mark{ transition:none; } .dash-toggle.done, .check-item.done .box{ animation:none; } }
+  /* ===== the agent's own fish (the HQ cast), not an emoji ===== */
+  .cm-av.has-face, .hub-av.has-face{ overflow:hidden; padding:0; font-size:0; background:color-mix(in srgb, var(--hub-c) 14%, var(--card)); border:2px solid var(--hub-c); }
+  .cm-av.has-face{ width:30px; height:30px; margin-inline-end:8px; }
+  .sch-row .cm-av.has-face{ width:34px; height:34px; }
+  .hn-chip .cm-av.has-face{ width:22px; height:22px; border-width:1.5px; }
+  .cm-av.has-face img, .hub-av.has-face img{ width:100%; height:100%; object-fit:cover; display:block; border-radius:50%; }
+  /* ===== protein + calories rings (food tab) ===== */
+  .nut-rings{ display:flex; align-items:center; justify-content:center; gap:18px; padding:6px 0 14px; }
+  .nut-ring{ position:relative; display:grid; place-items:center; }
+  .nut-ring svg{ display:block; transform:rotate(-90deg); }
+  .nut-ring .trk{ stroke:color-mix(in srgb, var(--nc) 16%, transparent); }
+  .nut-ring .bar{ stroke:var(--nc); stroke-linecap:round; transition:stroke-dashoffset .8s cubic-bezier(.4,0,.2,1); }
+  .nut-ring .in{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; line-height:1.1; }
+  .nut-ring .in b{ font-family:var(--font-head); font-weight:800; color:var(--heading); font-variant-numeric:tabular-nums; }
+  .nut-ring .in small{ color:var(--ink-soft); font-size:.68rem; margin-top:2px; }
+  .nut-ring .in i{ font-style:normal; font-size:.72rem; font-weight:700; color:var(--nc); margin-top:3px; }
+  .nut-ring.big .in b{ font-size:1.55rem; } .nut-ring.small .in b{ font-size:1.15rem; }
+  .nut-ring.full .bar{ filter:drop-shadow(0 0 6px color-mix(in srgb, var(--nc) 55%, transparent)); }
+  .nut-src{ text-align:center; font-size:.7rem; color:var(--ink-soft); margin:-6px 0 10px; }
+  .nut-mini{ display:inline-flex; align-items:center; gap:10px; }
+  @media (prefers-reduced-motion: reduce){ .nut-ring .bar{ transition:none; } }
 </style>
 </head>
 <body>
@@ -2550,6 +2593,8 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
           <span class="today-square-day" id="todaySquareDay"></span>
           <span class="today-square-kcal" id="todaySquareKcal"></span>
         </div>
+        <div class="nut-rings" id="nutRings" data-testid="nut-rings"></div>
+        <div class="nut-src" id="nutSrc"></div>
         <div class="checklist" id="mealChecklist"></div>
         <div class="yesterday-catchup-block hidden" id="nutritionYesterdayToggle"></div>
       </div>
@@ -3426,7 +3471,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.115.1';
+const APP_VERSION='v1.116.0';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -5495,8 +5540,16 @@ function cmAgentGuess(label){ const raw=String(label||''), L=cmNorm(raw);
 function cmAgentOf(c){ if(PUB||!c) return ''; const src=c._src||c;
   if(src.agent==='none') return ''; if(src.agent&&HUB_KEYS.includes(src.agent)) return src.agent; return cmAgentGuess(src.label||c.label); }
 const cmAgentRank=k=>k==='hamour'?1:(k==='hariri'||k==='saboor')?2:3;
-function cmAgentAv(k){ if(!k) return ''; const m=hubMeta(k);
-  return `<span class="cm-av" role="button" tabindex="0" data-agent-open="${k}" style="--hub-c:${m.c}" title="${escapeHtml(m.name)}" aria-label="${escapeHtml(m.name)}" data-testid="cm-av-${k}">${escapeHtml(m.e)}</span>`; }
+// v1.116.0: the agent's own fish face from the HQ (faces/<key>.webp, cut from his AI cast), the emoji only if the picture fails
+const FISH_FACE_V='1';
+function fishFaceImg(k,m){ return HUB_META[k]?`<img src="faces/${k}.webp?v=${FISH_FACE_V}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove('has-face');this.replaceWith(document.createTextNode(${escapeHtml(JSON.stringify(m.e))}))">`:''; }
+function cmAgentAv(k){ if(!k) return ''; const m=hubMeta(k), img=fishFaceImg(k,m);
+  return `<span class="cm-av${img?' has-face':''}" role="button" tabindex="0" data-agent-open="${k}" style="--hub-c:${m.c}" title="${escapeHtml(m.name)}" aria-label="${escapeHtml(m.name)}" data-testid="cm-av-${k}">${img||escapeHtml(m.e)}</span>`; }
+// the schedule line under a fish face: its leading emoji and the «(agent)» tag are already said by the face
+function cmCleanLabel(label,k){ let t=String(label||''); if(!k) return t;
+  t=t.replace(/^\s*(?:\p{Extended_Pictographic}\uFE0F?\u200D?)+\s*/u,'');
+  const nm=questAgentName(k); if(nm) t=t.replace(new RegExp('\\s*[(（]\\s*'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[)）]\\s*$'),'');
+  return t.trim()||String(label||''); }
 // a tap on any avatar opens that agent's page — before the row's own click (rows are buttons too)
 document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('[data-agent-open]'); if(!a) return; e.preventDefault(); e.stopPropagation(); hubOpenAgent(a.dataset.agentOpen); },true);
 document.addEventListener('keydown',e=>{ if(e.key!=='Enter'&&e.key!==' ') return; const a=e.target.closest&&e.target.closest('[data-agent-open]'); if(!a) return; e.preventDefault(); e.stopPropagation(); hubOpenAgent(a.dataset.agentOpen); },true);
@@ -7048,7 +7101,7 @@ function renderHealthHub(){
   const card=(nav,ic,title,desc,sum,cta)=>`<button type="button" class="dest-card" data-nav="${nav}"><span class="dest-ic" aria-hidden="true">${ic}</span><span class="dest-body"><span class="dest-title">${title}</span><span class="dest-desc">${desc}</span><span class="dest-sum">${sum}</span></span><span class="dest-cta">${cta}</span></button>`;
   box.innerHTML=[
     card('food','🍽️',t('nutrition_title_plain'),t('health_nutrition_desc'),
-      n?`<span class="num">${n.consumed} / ${n.planned}</span> ${ar?'سعرة':'kcal'} · ${ar?`${n.done}/${n.total} وجبات`:`${n.done}/${n.total} meals`}`:t('health_not_setup'),
+      n?`${nutMiniHtml(getTodayMenu(todayWeekdayIndex()))||`<span class="num">${n.consumed} / ${n.planned}</span> ${ar?'سعرة':'kcal'}`} · ${ar?`${n.done}/${n.total} وجبات`:`${n.done}/${n.total} meals`}`:t('health_not_setup'),
       n?t('cta_open'):t('cta_setup')),
     card('workout','💪',t('training_title_plain'),t('health_training_desc'),
       tr?(tr.rest?t('health_rest_day'):`${tr.label} · ${tr.done?(ar?'تم ✓':'done ✓'):(ar?'اليوم':'today')}`):t('health_not_setup'),
@@ -8709,7 +8762,7 @@ const saveHubAgents=()=>storageSet('hubAgents',JSON.stringify(HUB_KEYS.concat(Ob
 function hubMeta(a){ const m=HUB_META[a]||{e:'🐟',c:'#6b7280',ar:'',en:''}, r=hubAgents[a]||{}, ar=LANG==='ar';
   return {e:(typeof r.emoji==='string'&&r.emoji.trim())?r.emoji.trim().slice(0,8):m.e, c:/^#[0-9a-f]{6}$/i.test(r.color||'')?r.color:m.c,
     role:(typeof r.role==='string'&&r.role.trim())?r.role.trim().slice(0,60):(ar?m.ar:m.en), name:questAgentName(a)}; }
-function hubAv(a,big){ const m=hubMeta(a); return `<span class="hub-av${big?' big':''}" style="--hub-c:${m.c}" aria-hidden="true">${escapeHtml(m.e)}</span>`; }
+function hubAv(a,big){ const m=hubMeta(a), img=fishFaceImg(a,m); return `<span class="hub-av${big?' big':''}${img?' has-face':''}" style="--hub-c:${m.c}" aria-hidden="true">${img||escapeHtml(m.e)}</span>`; }
 function hubNewsSorted(a){ const r=hubAgents[a]; return ((r&&r.news)||[]).slice().sort((x,y)=>String(y.date||'').localeCompare(String(x.date||''))); }
 function hubSummary(a){ const n=hubNewsSorted(a)[0]; if(n) return n.sum; const r=hubAgents[a]; return (r&&r.now&&r.now[0])||''; }
 function hubOpenCount(a){ return hubInbox.filter(o=>o.agent===a&&HUB_OPEN.includes(o.status)).length; }
@@ -9200,7 +9253,7 @@ function hubPlan(text){
     if(!HUB_KEYS.includes(a)){ row.errs.push((ar?'وكيل مو معروف: ':'Unknown agent: ')+String(r.agent==null?'':r.agent)); return; }
     if(seenA.has(a)) row.errs.push((ar?'نفس الوكيل مكرر: ':'Agent twice: ')+a); seenA.add(a);
     row.label=`${HUB_META[a].e} ${questAgentName(a)}`;
-    Object.keys(r).forEach(k=>{ if(!['agent','now','news','links','updatedAt','role','emoji','color','home','urgent','urgentKeys'].includes(k)) row.warns.push((ar?'تجاهلت الحقل: ':'Ignored field: ')+k); });
+    Object.keys(r).forEach(k=>{ if(!['agent','now','news','links','updatedAt','role','emoji','color','home','urgent','urgentKeys','nutrition'].includes(k)) row.warns.push((ar?'تجاهلت الحقل: ':'Ignored field: ')+k); });
     let now=r.now==null?[]:r.now; if(!Array.isArray(now)){ row.errs.push(ar?'now لازم قائمة نصوص':'now must be a list of strings'); now=[]; }
     now=now.map(x=>String(x==null?'':x).trim()).filter(Boolean);
     if(now.length>8){ row.warns.push(ar?'now أكثر من ٨ أسطر — خذيت أول ٨':'now has more than 8 lines — kept the first 8'); now=now.slice(0,8); }
@@ -9214,6 +9267,7 @@ function hubPlan(text){
       return {label:String((l&&l.label)||'').trim().slice(0,60)||u, url:u}; }).filter(Boolean).slice(0,12);
     const rec={agent:a, now, news, links, updatedAt:typeof r.updatedAt==='string'&&r.updatedAt.trim()?r.updatedAt.trim().slice(0,40):new Date().toISOString()};
     ['role','emoji','color'].forEach(k=>{ if(typeof r[k]==='string'&&r[k].trim()) rec[k]=r[k].trim().slice(0,k==='role'?60:16); });
+    if(r.nutrition&&typeof r.nutrition==='object'&&!PUB){ const nu={}; ['kcal','kcalSport','protein'].forEach(f=>{ const x=Math.round(+r.nutrition[f]); if(x>0&&x<10000) nu[f]=x; }); if(nu.kcal) rec.nutrition=nu; }
     if('urgent' in r){ const u=r.urgent==null?'':r.urgent; if(typeof u!=='string') row.errs.push(ar?'urgent لازم يكون نص':'urgent must be text'); else { const v=u.trim(); if(v.length>60) row.warns.push(ar?'urgent أطول من ٦٠ حرف — قصّيته':'urgent over 60 chars — trimmed'); rec.urgent=v.slice(0,60); } }
     if('urgentKeys' in r&&r.urgentKeys!=null){ const uk=r.urgentKeys;
       if(!Array.isArray(uk)||uk.length>12||!uk.every(x=>typeof x==='string'&&/^[\w\-./]{1,80}$/.test(x))) row.errs.push(ar?'urgentKeys لازم قائمة (١٢ بالكثير) من مفاتيح مثل checks/ph1':'urgentKeys must be a list (max 12) of keys like checks/ph1');
@@ -11569,8 +11623,37 @@ async function mealSetDone(i,on,v){
     await notifyNewUnlocks();
   }
 }
+
+/* ===== v1.116.0 protein + calories rings (his ask: «مجرد ما أكل أضغط وتكتمل الدائرة», one place = this site) =====
+   Eaten = the meals he ticked today. Goal = Hurairy's coach targets when the bridge sent them (hubAgents.hariri.nutrition),
+   else what today's menu plans. Nothing is stored here: the ticks stay dailyTrack.meals exactly as before. */
+function nutTargets(v){
+  const h=(hubAgents&&hubAgents.hariri&&hubAgents.hariri.nutrition)||null;
+  let sport=false; try{ const tk=P.workoutSetup?workoutTypeForDate(new Date(),P.workoutSetup):''; sport=typeof isSportType==='function'&&isSportType(tk); }catch(e){}
+  const planK=Math.round(v.calories||0), planP=Math.round(v.meals.reduce((a,m)=>a+(m.protein||0),0));
+  if(h&&h.kcal>0) return {k:Math.round(sport&&h.kcalSport>0?h.kcalSport:h.kcal), p:Math.round(h.protein>0?h.protein:planP), coach:true, sport};
+  return {k:planK, p:planP, coach:false, sport};
+}
+function nutEaten(v){ const f=dailyTrack.meals||[]; let k=0,p=0; v.meals.forEach((m,i)=>{ if(f[i]){ k+=m.calories||0; p+=m.protein||0; } }); return {k:Math.round(k), p:Math.round(p)}; }
+function nutRingSvg(size,stroke,frac){ const r=(size-stroke)/2, c=2*Math.PI*r, off=c*(1-Math.max(0,Math.min(1,frac)));
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle class="trk" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke-width="${stroke}"/><circle class="bar" cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke-width="${stroke}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg>`; }
+function nutRingHtml(o){ const frac=o.goal?o.val/o.goal:0, left=Math.max(0,o.goal-o.val), ar=LANG==='ar';
+  return `<div class="nut-ring ${o.cls}${frac>=1?' full':''}" style="--nc:${o.color}" role="img" aria-label="${escapeHtml(o.name)}: ${o.val} / ${o.goal} ${o.unit}" data-testid="nut-ring-${o.id}">${nutRingSvg(o.size,o.stroke,frac)}<div class="in"><small>${o.icon} ${escapeHtml(o.name)}</small><b class="num">${o.val}</b><small class="num">/ ${o.goal} ${o.unit}</small><i>${frac>=1?(ar?'✓ اكتملت':'✓ done'):(ar?`باقي ${left}`:`${left} to go`)}</i></div></div>`; }
+function renderNutRings(v){
+  const box=document.getElementById('nutRings'); if(!box||!v) return;
+  const g=nutTargets(v), e=nutEaten(v), ar=LANG==='ar', red=(HUB_META.hariri&&HUB_META.hariri.c)||'#ef4444';
+  if(!g.k&&!g.p){ box.innerHTML=''; return; }
+  box.innerHTML=nutRingHtml({id:'protein',cls:'big',size:150,stroke:13,val:e.p,goal:g.p,unit:ar?'غ':'g',name:ar?'البروتين':'Protein',icon:'🥩',color:red})
+    +nutRingHtml({id:'kcal',cls:'small',size:118,stroke:11,val:e.k,goal:g.k,unit:ar?'سعرة':'kcal',name:ar?'السعرات':'Calories',icon:'🔥',color:'var(--gold)'});
+  const src=document.getElementById('nutSrc');
+  if(src) src.textContent=g.coach?(ar?`🎯 الهدف من هريري${g.sport?' · يوم رياضة':''} · تتعبى أول ما تتك الوجبة`:`🎯 Goal from Hurairy${g.sport?' · sport day':''} · fills as you tick a meal`):(ar?'🎯 الهدف = وجبات اليوم · تتعبى أول ما تتك الوجبة':'🎯 Goal = today’s meals · fills as you tick a meal');
+}
+function nutMiniHtml(v){ if(!v) return ''; const g=nutTargets(v), e=nutEaten(v), ar=LANG==='ar', red=(HUB_META.hariri&&HUB_META.hariri.c)||'#ef4444';
+  if(!g.k&&!g.p) return '';
+  const mini=(val,goal,color,lab)=>`<span class="nut-ring" style="--nc:${color}" title="${lab}">${nutRingSvg(30,4,goal?val/goal:0)}</span>`;
+  return `<span class="nut-mini">${mini(e.p,g.p,red,ar?'البروتين':'Protein')}<span class="num">${e.p}/${g.p}${ar?'غ':'g'}</span>${mini(e.k,g.k,'var(--gold)',ar?'السعرات':'Calories')}<span class="num">${e.k}/${g.k}</span></span>`; }
 function renderMealChecklist(idx,v){
-  const mc=document.getElementById('mealChecklist'); mc.innerHTML='';
+  const mc=document.getElementById('mealChecklist'); mc.innerHTML=''; renderNutRings(v);
   v.meals.forEach((m,i)=>{
     const label=SLOT_LABELS_BY_KEY[m.slotKey]?SLOT_LABELS_BY_KEY[m.slotKey][LANG]:m.slotKey;
     const displayText=mealDisplayName(m,LANG);
@@ -11585,7 +11668,9 @@ function renderMealChecklist(idx,v){
       const on=!dailyTrack.meals[i];
       item.classList.toggle('done',on);
       item.querySelector('.box').textContent=on?'✓':'';
+      (dailyTrack.meals=dailyTrack.meals||[])[i]=on; renderNutRings(v);
       await mealSetDone(i,on,v);
+      renderNutRings(v);
     });
     mc.appendChild(item);
   });
@@ -13871,7 +13956,7 @@ async function renderScheduleToday(){
   else { const done=dailyTrack.commitDone||{}, skip=dailyTrack.commitSkip||{}, nd=items.filter(it=>done[it.k]).length;
     h=h.replace(`<small class="sch-date">`,` <span class="num cmt-count" data-testid="sch-count">${nd}/${items.length}</span><small class="sch-date">`);
     h+='<div class="sch-list">'+items.map((it,i)=>{ const past=it.time>=0&&it.time<=mins&&(next<0||i<next), dn=!!done[it.k], sk=!dn&&!!skip[it.k];
-    return `<div class="sch-row${past?' past':''}${i===next?' next':''}${dn?' done':''}${sk?' skipped':''}" data-testid="sch-row" data-k="${escapeHtml(it.k)}"><button type="button" class="dash-toggle sch-tick${dn?' done':''}" data-sch-tick="${i}" role="checkbox" aria-checked="${dn}" aria-label="${escapeHtml(it.label)}" data-testid="sch-tick">${dn?'✓':''}</button><span class="t num">${it.timeLabel||(ar?'طول اليوم':'All day')}</span><span class="sch-b"><span class="l">${cmAgentAv(it.ag)}<span class="sch-lt">${escapeHtml(it.label)}</span></span>${(()=>{ const m=(sk?`<span class="sch-sk">${ar?'⏭️ تخطّيت':'⏭️ Skipped'}</span>`:(!dn&&it.commit?`<button type="button" class="sch-skip" data-sch-skip="${i}" data-testid="sch-skip">${ar?'⏭️ تخطّي اليوم':'⏭️ Skip today'}</button>`:''))+(i===next&&!dn&&!sk?`<span class="sch-next">${ar?'الجاي':'Next'}</span>`:''); return m?`<span class="sch-m">${m}</span>`:''; })()}</span></div>`; }).join('')+'</div>'; }
+    return `<div class="sch-row${past?' past':''}${i===next?' next':''}${dn?' done':''}${sk?' skipped':''}" data-testid="sch-row" data-k="${escapeHtml(it.k)}"${it.ag?` style="--sch-c:${hubMeta(it.ag).c}"`:''}><button type="button" class="dash-toggle sch-tick${dn?' done':''}" data-sch-tick="${i}" role="checkbox" aria-checked="${dn}" aria-label="${escapeHtml(it.label)}" data-testid="sch-tick">${dn?'✓':''}</button><span class="t num">${it.timeLabel||(ar?'طول اليوم':'All day')}</span><span class="sch-b"><span class="l">${cmAgentAv(it.ag)}<span class="sch-lt">${escapeHtml(cmCleanLabel(it.label,it.ag))}</span></span>${(()=>{ const m=(sk?`<span class="sch-sk">${ar?'⏭️ تخطّيت':'⏭️ Skipped'}</span>`:(!dn&&it.commit?`<button type="button" class="sch-skip" data-sch-skip="${i}" data-testid="sch-skip">${ar?'⏭️ تخطّي اليوم':'⏭️ Skip today'}</button>`:''))+(i===next&&!dn&&!sk?`<span class="sch-next">${ar?'الجاي':'Next'}</span>`:''); return m?`<span class="sch-m">${m}</span>`:''; })()}</span></div>`; }).join('')+'</div>'; }
   el.innerHTML=h;
   const open=()=>openCalendarDay(now.getFullYear(),now.getMonth(),now.getDate());
   el.querySelector('#schOpenDay').onclick=open;
