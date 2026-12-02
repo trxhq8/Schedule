@@ -3471,7 +3471,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.116.0';
+const APP_VERSION='v1.116.1';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -5547,8 +5547,10 @@ function cmAgentAv(k){ if(!k) return ''; const m=hubMeta(k), img=fishFaceImg(k,m
   return `<span class="cm-av${img?' has-face':''}" role="button" tabindex="0" data-agent-open="${k}" style="--hub-c:${m.c}" title="${escapeHtml(m.name)}" aria-label="${escapeHtml(m.name)}" data-testid="cm-av-${k}">${img||escapeHtml(m.e)}</span>`; }
 // the schedule line under a fish face: its leading emoji and the «(agent)» tag are already said by the face
 function cmCleanLabel(label,k){ let t=String(label||''); if(!k) return t;
-  t=t.replace(/^\s*(?:\p{Extended_Pictographic}\uFE0F?\u200D?)+\s*/u,'');
-  const nm=questAgentName(k); if(nm) t=t.replace(new RegExp('\\s*[(（]\\s*'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[)）]\\s*$'),'');
+  t=t.replace(/(?:\p{Extended_Pictographic}|\p{Regional_Indicator})️?(?:‍\p{Extended_Pictographic}️?)*/gu,' ').replace(/\s{2,}/g,' ');
+  const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const names=[...new Set([...(CM_AGENT_NAMES||[]).filter(x=>x[0]===k).map(x=>x[1]), questAgentName(k)].filter(Boolean).flatMap(n=>[n,n.replace(/^ال/,'')]))];
+  for(const nm of names){ const e=esc(nm); t=t.replace(new RegExp('\\s*[(（]\\s*'+e+'\\s*[)）]\\s*$'),'').replace(new RegExp('\\s*[—–-]\\s*'+e+'\\s*$'),''); }
   return t.trim()||String(label||''); }
 // a tap on any avatar opens that agent's page — before the row's own click (rows are buttons too)
 document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('[data-agent-open]'); if(!a) return; e.preventDefault(); e.stopPropagation(); hubOpenAgent(a.dataset.agentOpen); },true);
