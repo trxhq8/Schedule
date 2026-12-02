@@ -2017,7 +2017,8 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
   .dash-toggle::before, .check-item .box::before, .qs-item .qs-c::before, .supp-check-mark::before{
     content:''; position:absolute; inset:3px; border-radius:50%; background:var(--card); z-index:-1;
     transition:background .25s ease .3s, inset .25s ease .3s; }
-  .dash-toggle.done, .check-item.done .box, .qs-item.done .qs-c, .supp-check-mark.on{ --rp:100%; color:#fff !important; }
+  .dash-toggle.done, .check-item.done .box, .qs-item.done .qs-c, .supp-check-mark.on{ --rp:100%; color:var(--card) !important; }
+  .check-item .box{ --rc:var(--gold); }
   .dash-toggle.done::before, .check-item.done .box::before, .qs-item.done .qs-c::before, .supp-check-mark.on::before{ background:var(--rc); inset:0; }
   .dash-toggle.done, .check-item.done .box{ animation:ringPop .45s ease .35s both; }
   @keyframes ringPop{ 0%{ transform:scale(1); } 45%{ transform:scale(1.14); } 100%{ transform:scale(1); } }
@@ -3471,7 +3472,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.116.2';
+const APP_VERSION='v1.116.3';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -5088,7 +5089,7 @@ function hsSyncBack(name){
 function renderHealthTabs(){
   const ar=LANG==='ar'; let n=null, tr=null; try{ n=todayNutritionSummary(); tr=todayTrainingSummary(); }catch(e){}
   const hb=P.habits||[], hd=hb.filter(h=>dailyTrack.habits&&dailyTrack.habits[h.id]).length;
-  const tabs=[['food','🍽️',t('nutrition_title_plain'),n?`${n.consumed} / ${n.planned}`:''],
+  const tabs=[['food','🍽️',t('nutrition_title_plain'),n?(n.proteinGoal?`🥩${n.protein}/${n.proteinGoal} · 🔥${n.consumed}/${n.planned}`:`${n.consumed} / ${n.planned}`):''],
     ['workout','💪',t('training_title_plain'),tr?(tr.rest?(ar?'راحة':'Rest'):(tr.done?'✓ '+tr.label:tr.label)):''],
     ['habits','✅',t('habits_title_plain'),hb.length?`${hd} / ${hb.length}`:'']];
   document.querySelectorAll('.hs-tabs').forEach(nav=>{ const cur=nav.closest('.panel').id.replace('panel-','');
@@ -5249,7 +5250,8 @@ function todayNutritionSummary(){
   if(!P.foodSetup) return null;
   const v=getTodayMenu(todayWeekdayIndex()); const flags=dailyTrack.meals||[];
   let consumed=0, done=0; v.meals.forEach((m,i)=>{ if(flags[i]){ consumed+=(m.calories||0); done++; } });
-  return {consumed:Math.round(consumed), planned:Math.round(v.calories), done, total:v.meals.length};
+  let g=null, e=null; try{ g=nutTargets(v); e=nutEaten(v); }catch(x){}   // v1.116.3: one goal everywhere = Hurairy's when sent
+  return {consumed:Math.round(consumed), planned:g&&g.coach?g.k:Math.round(v.calories), done, total:v.meals.length, protein:e?e.p:0, proteinGoal:g?g.p:0};
 }
 function todayTrainingSummary(){
   if(!P.workoutSetup) return null;
@@ -11671,7 +11673,7 @@ function renderMealChecklist(idx,v){
       const on=!dailyTrack.meals[i];
       item.classList.toggle('done',on);
       item.querySelector('.box').textContent=on?'✓':'';
-      (dailyTrack.meals=dailyTrack.meals||[])[i]=on; renderNutRings(v);
+      (dailyTrack.meals=dailyTrack.meals||[])[i]=on; renderNutRings(v); try{ renderHealthTabs(); }catch(x){}
       await mealSetDone(i,on,v);
       renderNutRings(v);
     });
