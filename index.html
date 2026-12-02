@@ -3471,7 +3471,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.116.1';
+const APP_VERSION='v1.116.2';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -11643,6 +11643,7 @@ function nutRingHtml(o){ const frac=o.goal?o.val/o.goal:0, left=Math.max(0,o.goa
   return `<div class="nut-ring ${o.cls}${frac>=1?' full':''}" style="--nc:${o.color}" role="img" aria-label="${escapeHtml(o.name)}: ${o.val} / ${o.goal} ${o.unit}" data-testid="nut-ring-${o.id}">${nutRingSvg(o.size,o.stroke,frac)}<div class="in"><small>${o.icon} ${escapeHtml(o.name)}</small><b class="num">${o.val}</b><small class="num">/ ${o.goal} ${o.unit}</small><i>${frac>=1?(ar?'✓ اكتملت':'✓ done'):(ar?`باقي ${left}`:`${left} to go`)}</i></div></div>`; }
 function renderNutRings(v){
   const box=document.getElementById('nutRings'); if(!box||!v) return;
+  if(!_hubLoaded&&!PUB&&!renderNutRings._ask){ renderNutRings._ask=1; loadHub().then(()=>renderNutRings(v)).catch(()=>{}); }
   const g=nutTargets(v), e=nutEaten(v), ar=LANG==='ar', red=(HUB_META.hariri&&HUB_META.hariri.c)||'#ef4444';
   if(!g.k&&!g.p){ box.innerHTML=''; return; }
   box.innerHTML=nutRingHtml({id:'protein',cls:'big',size:150,stroke:13,val:e.p,goal:g.p,unit:ar?'غ':'g',name:ar?'البروتين':'Protein',icon:'🥩',color:red})
