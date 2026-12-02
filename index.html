@@ -2018,7 +2018,7 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
     content:''; position:absolute; inset:3px; border-radius:50%; background:var(--card); z-index:-1;
     transition:background .25s ease .3s, inset .25s ease .3s; }
   .dash-toggle.done, .check-item.done .box, .qs-item.done .qs-c, .supp-check-mark.on{ --rp:100%; color:var(--card) !important; }
-  .check-item .box{ --rc:var(--gold); }
+  .check-item .box{ --rc:#f59e0b; }
   .dash-toggle.done::before, .check-item.done .box::before, .qs-item.done .qs-c::before, .supp-check-mark.on::before{ background:var(--rc); inset:0; }
   .dash-toggle.done, .check-item.done .box{ animation:ringPop .45s ease .35s both; }
   @keyframes ringPop{ 0%{ transform:scale(1); } 45%{ transform:scale(1.14); } 100%{ transform:scale(1); } }
@@ -3472,7 +3472,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.116.3';
+const APP_VERSION='v1.116.4';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -11645,18 +11645,18 @@ function nutRingHtml(o){ const frac=o.goal?o.val/o.goal:0, left=Math.max(0,o.goa
   return `<div class="nut-ring ${o.cls}${frac>=1?' full':''}" style="--nc:${o.color}" role="img" aria-label="${escapeHtml(o.name)}: ${o.val} / ${o.goal} ${o.unit}" data-testid="nut-ring-${o.id}">${nutRingSvg(o.size,o.stroke,frac)}<div class="in"><small>${o.icon} ${escapeHtml(o.name)}</small><b class="num">${o.val}</b><small class="num">/ ${o.goal} ${o.unit}</small><i>${frac>=1?(ar?'✓ اكتملت':'✓ done'):(ar?`باقي ${left}`:`${left} to go`)}</i></div></div>`; }
 function renderNutRings(v){
   const box=document.getElementById('nutRings'); if(!box||!v) return;
-  if(!_hubLoaded&&!PUB&&!renderNutRings._ask){ renderNutRings._ask=1; loadHub().then(()=>renderNutRings(v)).catch(()=>{}); }
+  if(!_hubLoaded&&!PUB&&!renderNutRings._ask){ renderNutRings._ask=1; loadHub().then(()=>{ renderNutRings(v); try{ renderHealthTabs(); }catch(x){} }).catch(()=>{}); }
   const g=nutTargets(v), e=nutEaten(v), ar=LANG==='ar', red=(HUB_META.hariri&&HUB_META.hariri.c)||'#ef4444';
   if(!g.k&&!g.p){ box.innerHTML=''; return; }
   box.innerHTML=nutRingHtml({id:'protein',cls:'big',size:150,stroke:13,val:e.p,goal:g.p,unit:ar?'غ':'g',name:ar?'البروتين':'Protein',icon:'🥩',color:red})
-    +nutRingHtml({id:'kcal',cls:'small',size:118,stroke:11,val:e.k,goal:g.k,unit:ar?'سعرة':'kcal',name:ar?'السعرات':'Calories',icon:'🔥',color:'var(--gold)'});
+    +nutRingHtml({id:'kcal',cls:'small',size:118,stroke:11,val:e.k,goal:g.k,unit:ar?'سعرة':'kcal',name:ar?'السعرات':'Calories',icon:'🔥',color:'#f59e0b'});
   const src=document.getElementById('nutSrc');
   if(src) src.textContent=g.coach?(ar?`🎯 الهدف من هريري${g.sport?' · يوم رياضة':''} · تتعبى أول ما تتك الوجبة`:`🎯 Goal from Hurairy${g.sport?' · sport day':''} · fills as you tick a meal`):(ar?'🎯 الهدف = وجبات اليوم · تتعبى أول ما تتك الوجبة':'🎯 Goal = today’s meals · fills as you tick a meal');
 }
 function nutMiniHtml(v){ if(!v) return ''; const g=nutTargets(v), e=nutEaten(v), ar=LANG==='ar', red=(HUB_META.hariri&&HUB_META.hariri.c)||'#ef4444';
   if(!g.k&&!g.p) return '';
   const mini=(val,goal,color,lab)=>`<span class="nut-ring" style="--nc:${color}" title="${lab}">${nutRingSvg(30,4,goal?val/goal:0)}</span>`;
-  return `<span class="nut-mini">${mini(e.p,g.p,red,ar?'البروتين':'Protein')}<span class="num">${e.p}/${g.p}${ar?'غ':'g'}</span>${mini(e.k,g.k,'var(--gold)',ar?'السعرات':'Calories')}<span class="num">${e.k}/${g.k}</span></span>`; }
+  return `<span class="nut-mini">${mini(e.p,g.p,red,ar?'البروتين':'Protein')}<span class="num">${e.p}/${g.p}${ar?'غ':'g'}</span>${mini(e.k,g.k,'#f59e0b',ar?'السعرات':'Calories')}<span class="num">${e.k}/${g.k}</span></span>`; }
 function renderMealChecklist(idx,v){
   const mc=document.getElementById('mealChecklist'); mc.innerHTML=''; renderNutRings(v);
   v.meals.forEach((m,i)=>{
