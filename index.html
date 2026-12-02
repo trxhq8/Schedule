@@ -2036,6 +2036,12 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
   .sch-row .cm-av.has-face{ width:34px; height:34px; }
   .hn-chip .cm-av.has-face{ width:22px; height:22px; border-width:1.5px; }
   .cm-av.has-face img, .hub-av.has-face img{ width:100%; height:100%; object-fit:cover; display:block; border-radius:50%; }
+  /* ===== AI icons (Gemini, 2 Dec, his ask): one 3D set instead of plain emoji ===== */
+  .ai-ic{ width:1.35em; height:1.35em; object-fit:contain; vertical-align:-0.32em; display:inline-block; }
+  .hs-l .ai-ic{ width:1.5em; height:1.5em; margin-inline-end:2px; }
+  .nut-ring .in small .ai-ic{ width:1.25em; height:1.25em; vertical-align:-0.35em; }
+  .supp-emoji-btn .ai-ic{ width:30px; height:30px; vertical-align:middle; }
+  #waterTitle .ai-ic{ width:1.5em; height:1.5em; }
   /* ===== protein + calories rings (food tab) ===== */
   .nut-rings{ display:flex; align-items:center; justify-content:center; gap:18px; padding:6px 0 14px; }
   .nut-ring{ position:relative; display:grid; place-items:center; }
@@ -3472,7 +3478,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.116.4';
+const APP_VERSION='v1.117.0';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -5089,9 +5095,9 @@ function hsSyncBack(name){
 function renderHealthTabs(){
   const ar=LANG==='ar'; let n=null, tr=null; try{ n=todayNutritionSummary(); tr=todayTrainingSummary(); }catch(e){}
   const hb=P.habits||[], hd=hb.filter(h=>dailyTrack.habits&&dailyTrack.habits[h.id]).length;
-  const tabs=[['food','🍽️',t('nutrition_title_plain'),n?(n.proteinGoal?`🥩${n.protein}/${n.proteinGoal} · 🔥${n.consumed}/${n.planned}`:`${n.consumed} / ${n.planned}`):''],
-    ['workout','💪',t('training_title_plain'),tr?(tr.rest?(ar?'راحة':'Rest'):(tr.done?'✓ '+tr.label:tr.label)):''],
-    ['habits','✅',t('habits_title_plain'),hb.length?`${hd} / ${hb.length}`:'']];
+  const tabs=[['food',aiIcon('food','🍽️'),t('nutrition_title_plain'),n?(n.proteinGoal?`🥩${n.protein}/${n.proteinGoal} · 🔥${n.consumed}/${n.planned}`:`${n.consumed} / ${n.planned}`):''],
+    ['workout',aiIcon('workout','💪'),t('training_title_plain'),tr?(tr.rest?(ar?'راحة':'Rest'):(tr.done?'✓ '+tr.label:tr.label)):''],
+    ['habits',aiIcon('habits','✅'),t('habits_title_plain'),hb.length?`${hd} / ${hb.length}`:'']];
   document.querySelectorAll('.hs-tabs').forEach(nav=>{ const cur=nav.closest('.panel').id.replace('panel-','');
     nav.innerHTML=tabs.map(([k,ic,l,sub])=>`<button type="button" class="hs-tab${k===cur?' on':''}" data-hs="${k}" data-testid="hs-tab-${k}"${k===cur?' aria-current="page"':''}><span class="hs-l">${ic} ${escapeHtml(l)}</span>${sub?`<small class="num">${escapeHtml(String(sub))}</small>`:''}</button>`).join(''); });
 }
@@ -10417,7 +10423,7 @@ function renderFoodSection(){
   renderSupChips();
   renderNutritionYesterdayToggle();
   renderSupplementsYesterdayToggle();
-  document.getElementById('waterTitle').textContent=t('water_title').replace('{n}',P.foodSetup.waterTarget);
+  document.getElementById('waterTitle').innerHTML=aiIcon('water','💧')+' '+escapeHtml(t('water_title').replace('{n}',P.foodSetup.waterTarget).replace(/^💧\s*/u,''));
   renderWater();
   renderWaterYesterdayRow();
   loadWeightLog();
@@ -11631,6 +11637,12 @@ async function mealSetDone(i,on,v){
 /* ===== v1.116.0 protein + calories rings (his ask: «مجرد ما أكل أضغط وتكتمل الدائرة», one place = this site) =====
    Eaten = the meals he ticked today. Goal = Hurairy's coach targets when the bridge sent them (hubAgents.hariri.nutrition),
    else what today's menu plans. Nothing is stored here: the ticks stay dailyTrack.meals exactly as before. */
+const AI_ICON_V='1', AI_ICONS=['food','workout','habits','water','protein','calories','creatine','honey','pill','cream','prayer','study'];
+function aiIcon(n,fb){ return AI_ICONS.includes(n)?`<img class="ai-ic" src="icons/${n}.webp?v=${AI_ICON_V}" alt="" aria-hidden="true" decoding="async" onerror="this.replaceWith(document.createTextNode(${escapeHtml(JSON.stringify(fb||''))}))">`:escapeHtml(fb||''); }
+// a supplement's own icon by its name (he can still pick an emoji; a known name shows the 3D icon)
+function suppAiIcon(label){ const L=String(label||'').toLowerCase();
+  if(/creatine|كرياتين/.test(L)) return 'creatine'; if(/honey|عسل/.test(L)) return 'honey'; if(/cream|كريم|مرهم/.test(L)) return 'cream';
+  if(/protein|بروتين|whey|واي/.test(L)) return 'protein'; if(/rocky|roacc|روكي|حب|pill|tablet|دواء|vitamin|فيتامين|omega|اوميغا|أوميغا/.test(L)) return 'pill'; return ''; }
 function nutTargets(v){
   const h=(hubAgents&&hubAgents.hariri&&hubAgents.hariri.nutrition)||null;
   let sport=false; try{ const tk=P.workoutSetup?workoutTypeForDate(new Date(),P.workoutSetup):''; sport=typeof isSportType==='function'&&isSportType(tk); }catch(e){}
@@ -11648,8 +11660,8 @@ function renderNutRings(v){
   if(!_hubLoaded&&!PUB&&!renderNutRings._ask){ renderNutRings._ask=1; loadHub().then(()=>{ renderNutRings(v); try{ renderHealthTabs(); }catch(x){} }).catch(()=>{}); }
   const g=nutTargets(v), e=nutEaten(v), ar=LANG==='ar', red=(HUB_META.hariri&&HUB_META.hariri.c)||'#ef4444';
   if(!g.k&&!g.p){ box.innerHTML=''; return; }
-  box.innerHTML=nutRingHtml({id:'protein',cls:'big',size:150,stroke:13,val:e.p,goal:g.p,unit:ar?'غ':'g',name:ar?'البروتين':'Protein',icon:'🥩',color:red})
-    +nutRingHtml({id:'kcal',cls:'small',size:118,stroke:11,val:e.k,goal:g.k,unit:ar?'سعرة':'kcal',name:ar?'السعرات':'Calories',icon:'🔥',color:'#f59e0b'});
+  box.innerHTML=nutRingHtml({id:'protein',cls:'big',size:150,stroke:13,val:e.p,goal:g.p,unit:ar?'غ':'g',name:ar?'البروتين':'Protein',icon:aiIcon('protein','🥩'),color:red})
+    +nutRingHtml({id:'kcal',cls:'small',size:118,stroke:11,val:e.k,goal:g.k,unit:ar?'سعرة':'kcal',name:ar?'السعرات':'Calories',icon:aiIcon('calories','🔥'),color:'#f59e0b'});
   const src=document.getElementById('nutSrc');
   if(src) src.textContent=g.coach?(ar?`🎯 الهدف من هريري${g.sport?' · يوم رياضة':''} · تتعبى أول ما تتك الوجبة`:`🎯 Goal from Hurairy${g.sport?' · sport day':''} · fills as you tick a meal`):(ar?'🎯 الهدف = وجبات اليوم · تتعبى أول ما تتك الوجبة':'🎯 Goal = today’s meals · fills as you tick a meal');
 }
@@ -11691,7 +11703,7 @@ function renderSupChips(){
     const done=!!dailyTrack.supplements[it.key];
     const chip=document.createElement('div');
     chip.className='supp-chip'+(done?' done':'');
-    chip.innerHTML=`<button type="button" class="supp-emoji-btn" title="${LANG==='ar'?'اضغط لتغيير الرمز':'Change icon'}">${escapeHtml(it.icon)}</button><span class="supp-check-mark${done?' on':''}" aria-hidden="true"></span><span class="label-text">${escapeHtml(it.label)}</span>`;
+    chip.innerHTML=`<button type="button" class="supp-emoji-btn" title="${LANG==='ar'?'اضغط لتغيير الرمز':'Change icon'}">${suppAiIcon(it.label)?aiIcon(suppAiIcon(it.label),it.icon):escapeHtml(it.icon)}</button><span class="supp-check-mark${done?' on':''}" aria-hidden="true"></span><span class="label-text">${escapeHtml(it.label)}</span>`;
     chip.querySelector('.supp-emoji-btn').addEventListener('click',(e)=>{
       e.stopPropagation();
       openEmojiPicker(e.currentTarget,async(picked)=>{
