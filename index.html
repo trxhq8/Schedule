@@ -3478,7 +3478,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.117.0';
+const APP_VERSION='v1.117.1';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -8766,6 +8766,8 @@ async function loadHub(raw){
   hubScrubUrgent();
   await apLoadIndex(raw&&'agentPagesIndex' in raw?raw.agentPagesIndex:undefined);
   _hubLoaded=true;
+  // v1.117.1: Hurairy's goal may arrive after the Nutrition numbers were drawn — redraw them with it
+  try{ if(P&&P.foodSetup){ renderHealthTabs(); if(document.getElementById('nutRings')) renderNutRings(getTodayMenu(todayWeekdayIndex())); } }catch(e){}
 }
 const saveHubInbox=()=>storageSet('hubInbox',JSON.stringify(hubInbox));
 const saveHubAgents=()=>storageSet('hubAgents',JSON.stringify(HUB_KEYS.concat(Object.keys(hubAgents).filter(k=>!HUB_KEYS.includes(k))).map(k=>hubAgents[k]).filter(Boolean)));
