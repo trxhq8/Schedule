@@ -3478,7 +3478,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.118.1';
+const APP_VERSION='v1.118.2';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -9339,7 +9339,11 @@ async function applyHubJson(){
   if(currentPanelName==='hub') renderHubGrid(); else if(currentPanelName==='hubagent') renderHubAgent();
 }
 // v1.115.0: one save path for the Apply button and the bridge drop below
+// v1.118.2 (3 Dec, Zory + Hurairy): the drop box held pages bundled earlier and saved them over a newer Apply («Saved», but the page went back).
+// Never replace a page or an agent card with an older one: compare updatedAt (the page source's real time) first.
+const hubOlder=(a,b)=>{ const x=Date.parse(a||''), y=Date.parse(b||''); return isFinite(x)&&isFinite(y)&&x<y; };
 async function hubCommitPlan(plan){
+  plan.agents=plan.agents.filter(rec=>!hubOlder(rec.updatedAt,hubAgents[rec.agent]&&hubAgents[rec.agent].updatedAt));
   if(plan.agents.length){ plan.agents.forEach(rec=>{ hubAgents[rec.agent]=rec; }); hubScrubUrgent(); await saveHubAgents(); }
   let touched=false;
   plan.inbox.forEach(u=>{ const o=hubInbox.find(x=>x.id===u.id); if(!o) return; touched=true;
@@ -9347,6 +9351,7 @@ async function hubCommitPlan(plan){
     if('reply' in u) o.reply=u.reply; if('link' in u) o.link=u.link; });
   if(touched) await saveHubInbox();
   if(plan.pages.length){ await apLoadIndex();
+    plan.pages=plan.pages.filter(pg=>!hubOlder(pg.updatedAt,apIndex[pg.agent]&&apIndex[pg.agent].updatedAt));
     plan.pages.forEach(pg=>{ const version=((apIndex[pg.agent]&&apIndex[pg.agent].version)||0)+1;
       apDocSet('agentPage_'+pg.agent, JSON.stringify({html:pg.html, updatedAt:pg.updatedAt, version}));
       apIndex[pg.agent]={updatedAt:pg.updatedAt, version, size:pg.size}; });
