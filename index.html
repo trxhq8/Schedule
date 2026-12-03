@@ -3478,7 +3478,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.118.2';
+const APP_VERSION='v1.119.0';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -3631,13 +3631,14 @@ var _pDirty=null, _pInflight=0, _pRetryT=0, _pSeq=0;
 var P_DIRTY_KEY='planner_profile_dirty';
 try{ const d=JSON.parse(localStorage.getItem(P_DIRTY_KEY)||'null'); if(d&&d.uid) _pDirty=d; }catch(e){}
 function pDirtyMine(){ return !!(_pDirty&&currentUser&&_pDirty.uid===currentUser.uid); }
-function pMarkDirty(baseS){
+function pMarkDirty(baseS,value){
   if(!pDirtyMine()) _pDirty={uid:currentUser.uid, base:baseS, at:Date.now()};
+  if(typeof value==='string') _pDirty.value=value; // v1.119.0: this tab's own unsynced copy, never another tab's
   try{ localStorage.setItem(P_DIRTY_KEY,JSON.stringify(_pDirty)); }catch(e){}
   syncDot(); clearTimeout(_pRetryT); _pRetryT=setTimeout(pFlush,20000);
 }
 function pClearDirty(){ _pDirty=null; try{ localStorage.removeItem(P_DIRTY_KEY); }catch(e){} clearTimeout(_pRetryT); syncDot(); }
-function pFlush(){ if(!pDirtyMine()||!fbDb) return; let v=null; try{ v=localStorage.getItem('planner_profile'); }catch(e){}
+function pFlush(){ if(!pDirtyMine()||!fbDb) return; let v=typeof _pDirty.value==='string'?_pDirty.value:null; if(!v) try{ v=localStorage.getItem('planner_profile'); }catch(e){}
   if(!v) v=JSON.stringify(P); storageSet('profile',v); }
 window.addEventListener('online',()=>setTimeout(pFlush,800));
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') setTimeout(pFlush,800); });
@@ -3666,20 +3667,56 @@ async function pSnapDaily(prev){
     try{ localStorage.setItem(lk,day); }catch(e){}
   }catch(e){}
 }
+/* v1.119.0 (3 Dec, after the schedule went back to a 2 Dec copy; built by Sbaiti, his OK through Mangsi):
+   (a) GUARD: one save may not delete more than 3 rows, or add more than 3, unless it was meant: the sole writer (بوشلمبو) sets
+       window.PKA_BULK_OK=true for a change he approved, or he taps «أكيد» on the banner. Otherwise the server's rows stay.
+   (b) WRITER LOG: every save that changes rows writes lastWrite {by, dev, tab, at, add, del} on the profile and a line in cmLog_<day>. */
+const CM_GUARD_MAX=3;
+let _cmTab=''; try{ _cmTab=sessionStorage.getItem('pka_tab')||Math.random().toString(36).slice(2,8); sessionStorage.setItem('pka_tab',_cmTab); }catch(e){ _cmTab=Math.random().toString(36).slice(2,8); }
+function cmGuard(srv,out){ if(!Array.isArray(srv)) return {del:0,add:0,block:false};
+  const cnt=a=>{ const m=new Map(); a.forEach(c=>{ const k=cmCanon(c); m.set(k,(m.get(k)||0)+1); }); return m; }, s=cnt(srv), o=cnt(out);
+  let del=0, add=0; s.forEach((n,k)=>{ del+=Math.max(0,n-(o.get(k)||0)); }); o.forEach((n,k)=>{ add+=Math.max(0,n-(s.get(k)||0)); });
+  const ok=window.PKA_BULK_OK===true;
+  return {del,add,block:!ok&&(del>CM_GUARD_MAX||add>CM_GUARD_MAX)}; }
+function cmWriter(add,del){ const ua=navigator.userAgent||'';
+  const dev=/iPad/.test(ua)?'iPad':/iPhone/.test(ua)?'iPhone':/Android/.test(ua)?'Android':/Windows/.test(ua)?'PC':/Mac/.test(ua)?'Mac':'other';
+  const by=typeof window.PKA_WRITER==='string'&&window.PKA_WRITER?window.PKA_WRITER.slice(0,30):'him';
+  return {by, dev, tab:_cmTab, at:new Date().toISOString(), add, del, bulk:window.PKA_BULK_OK===true}; }
+function cmLogWrite(add,del,extra){ try{ const w={...cmWriter(add,del),...(extra||{})}, n=new Date(), day=isoDateStr(n.getFullYear(),n.getMonth(),n.getDate());
+  window.PKA_BULK_OK=false; // one approved bulk save only
+  fsDataRef('cmLog_'+day).set({entries:firebase.firestore.FieldValue.arrayUnion(w)},{merge:true}).catch(()=>{}); }catch(e){} }
+function cmBlockedShow(b){ if(PUB) return; const ar=LANG==='ar'; let el=document.getElementById('cmGuardBar');
+  try{ localStorage.setItem('planner_cm_blocked',JSON.stringify({list:b.list,del:b.del,add:b.add,at:Date.now()})); }catch(e){}
+  if(!el){ el=document.createElement('div'); el.id='cmGuardBar'; el.setAttribute('data-testid','cm-guard');
+    el.style.cssText='position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9999;background:var(--card);color:var(--text);border:2px solid #f59e0b;border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:14px;line-height:1.5';
+    document.body.appendChild(el); }
+  el.innerHTML=`<b>⚠️ ${ar?'تغيير كبير بالجدول انوقف':'A big schedule change was stopped'}</b><div>${ar?`يحذف ${b.del} ويضيف ${b.add} بند مرة وحدة. جدولك ما تغيّر.`:`It deletes ${b.del} and adds ${b.add} rows at once. Your schedule is unchanged.`}</div>
+    <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="setup-btn" id="cmGuardNo">${ar?'✋ لا، خلّه':'✋ No, keep it'}</button><button type="button" class="setup-btn qs-ghost" id="cmGuardYes">${ar?'أكيد، احفظه':'Yes, save it'}</button></div>`;
+  document.getElementById('cmGuardNo').onclick=()=>{ try{ localStorage.removeItem('planner_cm_blocked'); }catch(e){} el.remove(); };
+  document.getElementById('cmGuardYes').onclick=async()=>{ el.remove(); let s=null; try{ s=JSON.parse(localStorage.getItem('planner_cm_blocked')||'null'); localStorage.removeItem('planner_cm_blocked'); }catch(e){}
+    if(!s||!Array.isArray(s.list)) return; P._commitments=s.list.map(c=>({...c,days:[...(c.days||[])]})); window.PKA_BULK_OK=true; window.PKA_WRITER='him (أكيد)'; await persistCommitments(); }; }
 async function profileSave(value,baseS,useDraft,seq){
   try{ JSON.parse(value); }catch(e){ return; }
   const latest=()=>seq==null||seq===_pSeq; // a newer save is queued → its copy is the one this device keeps
   if(pDirtyMine()) baseS=_pDirty.base; // still unsynced: this tab's changes are counted from the copy it had back then
-  if(navigator.onLine===false){ pMarkDirty(baseS); return; }
+  if(navigator.onLine===false){ pMarkDirty(baseS,value); return; }
   const ref=fsDataRef('profile'); _pInflight++;
   const tx=fbDb.runTransaction(async t=>{ const d=await t.get(ref);
     const l=d.exists?cmListOf(d.data().value):null, srvS=d.exists&&l?JSON.stringify(l):null;
-    const r=cmMergeInto(value,baseS,srvS); r.prev=d.exists?d.data().value:null; t.set(ref,{value:r.v},{merge:true}); return r; });
+    const r=cmMergeInto(value,baseS,srvS); r.prev=d.exists?d.data().value:null;
+    const g=cmGuard(l,r.out); r.del=g.del; r.add=g.add;
+    if(g.block){ // v1.119.0: too big a change in one save → the server's rows stay; he decides on the banner
+      r.blocked={del:g.del,add:g.add,list:r.out}; const o=JSON.parse(r.v); o.todoSetup={...(o.todoSetup||{}),commitments:l}; o._commitments=l.map(c=>({...c,days:[...(c.days||[])]}));
+      r.v=JSON.stringify(o); r.out=l; r.outS=srvS; r.changed=true; r.del=0; r.add=0; }
+    const upd={value:r.v}; if(r.del||r.add) upd.lastWrite=cmWriter(r.add,r.del);
+    t.set(ref,upd,{merge:true}); return r; });
   let r=null;
   try{ syncTrack(tx); r=await Promise.race([tx,new Promise((_,j)=>setTimeout(()=>j(new Error('slow')),12000))]); }catch(e){}
   finally{ _pInflight=Math.max(0,_pInflight-1); }
-  if(!r){ pMarkDirty(baseS); return; } // not confirmed by the server → never treated as saved; retried with the same base
+  if(!r){ pMarkDirty(baseS,value); return; } // not confirmed by the server → never treated as saved; retried with the same base
   pClearDirty(); _pStale=false; pSnapDaily(r.prev);
+  if(r.del||r.add) cmLogWrite(r.add,r.del);
+  if(r.blocked){ cmLogWrite(r.blocked.add,r.blocked.del,{blocked:true}); cmBlockedShow(r.blocked); }
   if(latest()){ _mem.profile=r.v; try{ localStorage.setItem('planner_profile',r.v); }catch(e){} }
   if(r.changed){ P.todoSetup={...(P.todoSetup||{}),commitments:r.out};
     if(useDraft||!cmDraftLocked()){ P._commitments=r.out.map(c=>({...c,days:[...(c.days||[])]})); _cmDraftBase=r.outS;
@@ -3997,7 +4034,7 @@ async function bootApp(){
   await loadWeightLog();
   await loadFoodDraft();
   if(!PUB) loadQuests().catch(()=>{});
-  const dirtyPv=pDirtyMine()?(()=>{ try{ return localStorage.getItem('planner_profile'); }catch(e){ return null; } })():null;
+  const dirtyPv=pDirtyMine()?(typeof _pDirty.value==='string'?_pDirty.value:(()=>{ try{ return localStorage.getItem('planner_profile'); }catch(e){ return null; } })()):null;
   const pv=await storageGet('profile');
   if(dirtyPv){ try{ P={...P,...JSON.parse(dirtyPv)}; }catch(e){} }
   else if(pv){ try{ P={...P,...JSON.parse(pv)}; }catch(e){} }
