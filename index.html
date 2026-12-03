@@ -3478,7 +3478,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.117.1';
+const APP_VERSION='v1.118.0';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -8752,6 +8752,9 @@ const HUB_OPEN=['new','sent','working'];
 let hubInbox=[], hubAgents={}, _hubLoaded=false, hubCurAgent='mangsi', hubQuickAgent='mangsi', hubUrgentDone={};
 // his rule: once he ticks an agent's 🙋, that exact text never comes back (a later import / bridge write is ignored); a new text still shows
 function hubUrgentIsDone(a,txt){ const t=String(txt||'').trim(); return !!t&&Array.isArray(hubUrgentDone[a])&&hubUrgentDone[a].includes(t); }
+// v1.118.0 (3 Dec, his rule «يرفع إيده بوقته بس»): a hand with urgentAt rises only from that time; after it, it stays until ticked
+function hubUrgDue(r){ if(!r||!r.urgentAt) return true; const t=Date.parse(r.urgentAt); return !isFinite(t)||Date.now()>=t; }
+function hubUrg(r){ return r&&typeof r.urgent==='string'&&hubUrgDue(r)?r.urgent.trim():''; }
 function hubScrubUrgent(){ for(const k in hubAgents){ const r=hubAgents[k]; if(r&&typeof r.urgent==='string'&&hubUrgentIsDone(k,r.urgent)) r.urgent=''; } }
 const saveHubUrgentDone=()=>storageSet('urgentDone',JSON.stringify(hubUrgentDone));
 function hubParse(k,v){
@@ -8766,6 +8769,7 @@ async function loadHub(raw){
   hubScrubUrgent();
   await apLoadIndex(raw&&'agentPagesIndex' in raw?raw.agentPagesIndex:undefined);
   _hubLoaded=true;
+  if(!window._hubUrgTimer) window._hubUrgTimer=setInterval(()=>{ try{ if(Object.values(hubAgents).some(r=>r&&r.urgentAt)){ hubFeed(); apUrgBar(); } }catch(e){} },60000);
   // v1.117.1: Hurairy's goal may arrive after the Nutrition numbers were drawn — redraw them with it
   try{ if(P&&P.foodSetup){ renderHealthTabs(); if(document.getElementById('nutRings')) renderNutRings(getTodayMenu(todayWeekdayIndex())); } }catch(e){}
 }
@@ -8952,11 +8956,11 @@ function apNotify(){ if(!apCur) return; apCur.subs.forEach((sb,sid)=>apPush(sid,
 /* «أطق = يقعد دايركت»: the agent's own 🙋 lists the page-db docs that finish it (urgentKeys). The moment every one of them
    has data.done, the fish sits — same path as the ✓ (hubUrgentDone keeps it sat). Public edition: never. */
 function apAutoSit(){ if(PUB||!apCur||!_hubLoaded) return; const k=apCur.k, r=hubAgents[k];
-  const u=r&&typeof r.urgent==='string'?r.urgent.trim():'', keys=r&&Array.isArray(r.urgentKeys)?r.urgentKeys:[];
+  const u=hubUrg(r), keys=r&&Array.isArray(r.urgentKeys)?r.urgentKeys:[];
   if(!u||!keys.length) return;
   if(keys.every(p=>{ const e=apCur.M[p]; return !!(e&&apIsObj(e.data)&&e.data.done); })) hubTickUrgent(k,true); }
 function apUrgBar(){ const bar=document.getElementById('apUrg'); if(!bar) return; const ar=LANG==='ar', k=apCur?apCur.k:hubCurAgent, r=hubAgents[k];
-  const u=!PUB&&r&&typeof r.urgent==='string'?r.urgent.trim():'';
+  const u=!PUB?hubUrg(r):'';
   bar.hidden=!u; if(!u) return;
   document.getElementById('apUrgT').textContent='🙋 '+u;
   const b=document.getElementById('apUrgBtn'); b.disabled=false; b.textContent=ar?'✓ خلصتها':'✓ Done';
@@ -9094,9 +9098,9 @@ function renderHubGrid(){
 }
 function hubIslandEl(){ return document.getElementById('hubIsland'); }
 let _hubFeedLast='';
-function hubUrgentFull(k,stand){ const r=hubAgents[k]||{}, own=typeof r.urgent==='string'?r.urgent.trim():'', sc=(stand[k]||[]).map(l=>'⏳ '+l).join(' · ');
+function hubUrgentFull(k,stand){ const r=hubAgents[k]||{}, own=hubUrg(r), sc=(stand[k]||[]).map(l=>'⏳ '+l).join(' · ');
   return [own,sc].filter(Boolean).join(' · '); }
-function hubOrder(stand){ return HUB_KEYS.slice().sort((a,b)=>{ const sa=stand[a]||(hubAgents[a]&&hubAgents[a].urgent)?cmAgentRank(a):9, sb=stand[b]||(hubAgents[b]&&hubAgents[b].urgent)?cmAgentRank(b):9; return sa-sb||HUB_KEYS.indexOf(a)-HUB_KEYS.indexOf(b); }); }
+function hubOrder(stand){ return HUB_KEYS.slice().sort((a,b)=>{ const sa=stand[a]||hubUrg(hubAgents[a])?cmAgentRank(a):9, sb=stand[b]||hubUrg(hubAgents[b])?cmAgentRank(b):9; return sa-sb||HUB_KEYS.indexOf(a)-HUB_KEYS.indexOf(b); }); }
 function hubFeed(force){ const f=hubIslandEl(); if(!f||!f.contentWindow||!f.dataset.ready) return;
   const stand=cmStanding();
   const agents=hubOrder(stand).map(k=>{ const r=hubAgents[k]||{agent:k}; return {agent:k, now:Array.isArray(r.now)?r.now:[], news:Array.isArray(r.news)?r.news:[], urgent:hubUrgentFull(k,stand), rank:cmAgentRank(k), home:'', updatedAt:r.updatedAt||''}; }); // home '' → the island relays the tap (hq-open) and the site opens the page inside
@@ -9205,7 +9209,7 @@ async function renderHubAgent(){
   if(!_questsLoaded) await loadQuests();
   const a=hubCurAgent, ar=LANG==='ar', m=hubMeta(a), r=hubAgents[a]||{}, draft=v.dataset.agent===a?((document.getElementById('hubAgentText')||{}).value||''):'';
   v.dataset.agent=a;
-  const urg=(typeof r.urgent==='string'&&!hubUrgentIsDone(a,r.urgent))?r.urgent.trim():'';
+  const urg=(hubUrg(r)&&!hubUrgentIsDone(a,r.urgent))?hubUrg(r):'';
   const qs=quests.filter(q=>q.agent===a); // his rule: the agent's page = its own artifact (top) + quests + orders; now/news/links live inside the artifact
   const orders=hubInbox.filter(o=>o.agent===a).sort((x,y)=>String(y.at).localeCompare(String(x.at)));
   const none=t=>`<div class="hub-empty">${t}</div>`;
@@ -9265,7 +9269,7 @@ function hubPlan(text){
     if(!HUB_KEYS.includes(a)){ row.errs.push((ar?'وكيل مو معروف: ':'Unknown agent: ')+String(r.agent==null?'':r.agent)); return; }
     if(seenA.has(a)) row.errs.push((ar?'نفس الوكيل مكرر: ':'Agent twice: ')+a); seenA.add(a);
     row.label=`${HUB_META[a].e} ${questAgentName(a)}`;
-    Object.keys(r).forEach(k=>{ if(!['agent','now','news','links','updatedAt','role','emoji','color','home','urgent','urgentKeys','nutrition'].includes(k)) row.warns.push((ar?'تجاهلت الحقل: ':'Ignored field: ')+k); });
+    Object.keys(r).forEach(k=>{ if(!['agent','now','news','links','updatedAt','role','emoji','color','home','urgent','urgentKeys','urgentAt','nutrition'].includes(k)) row.warns.push((ar?'تجاهلت الحقل: ':'Ignored field: ')+k); });
     let now=r.now==null?[]:r.now; if(!Array.isArray(now)){ row.errs.push(ar?'now لازم قائمة نصوص':'now must be a list of strings'); now=[]; }
     now=now.map(x=>String(x==null?'':x).trim()).filter(Boolean);
     if(now.length>8){ row.warns.push(ar?'now أكثر من ٨ أسطر — خذيت أول ٨':'now has more than 8 lines — kept the first 8'); now=now.slice(0,8); }
@@ -9284,6 +9288,7 @@ function hubPlan(text){
     if('urgentKeys' in r&&r.urgentKeys!=null){ const uk=r.urgentKeys;
       if(!Array.isArray(uk)||uk.length>12||!uk.every(x=>typeof x==='string'&&/^[\w\-./]{1,80}$/.test(x))) row.errs.push(ar?'urgentKeys لازم قائمة (١٢ بالكثير) من مفاتيح مثل checks/ph1':'urgentKeys must be a list (max 12) of keys like checks/ph1');
       else if(!PUB) rec.urgentKeys=[...new Set(uk)]; }
+    if(typeof r.urgentAt==='string'&&r.urgentAt&&!PUB){ if(isFinite(Date.parse(r.urgentAt))) rec.urgentAt=r.urgentAt.trim().slice(0,40); else row.warns.push(ar?'urgentAt مو وقت صحيح — تجاهلته':'urgentAt is not a time — ignored'); }
     if('home' in r){ const h=r.home==null?'':String(r.home).trim(); if(h&&!hubSafeUrl(h)) row.errs.push(ar?'home لازم يبدأ بـ https://':'home must start with https://'); else rec.home=h; }
     if(rec.color&&!/^#[0-9a-f]{6}$/i.test(rec.color)){ row.warns.push(ar?'color لازم مثل #1a2b3c — تجاهلته':'color must look like #1a2b3c — ignored'); delete rec.color; }
     if(rec.urgent&&hubUrgentIsDone(a,rec.urgent)){ row.warns.push(ar?'🙋 هذا خلّصته من قبل — ما يرجع':'🙋 already done — ignored'); rec.urgent=''; }
