@@ -3478,7 +3478,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.119.1';
+const APP_VERSION='v1.119.2';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -5540,7 +5540,7 @@ function mtSpan(c){
    While its item runs, that agent STANDS on the island (hq-feed urgent «⏳ <item>»); a meal/gym item keeps Hurairy
    standing until it's ticked. Done or skipped → it sits at once. Order: Qur'an (hamour) → sport (hariri) & study
    (saboor) → the rest. Public edition: no agents. */
-const CM_AGENT_NAMES=[['hariri','هريري'],['saboor','الصبور'],['hoot','الحوت'],['yaryoor','يريور'],['zoori','زوري'],['zubaidi','زبيدي'],['faryala','فريالة'],['shaari','شعري'],['hamour','هامور'],['sbaiti','سبيطي'],['nuwaibi','نويبي'],['bushalambo','بوشلمبو'],['mangsi','منقسي']];
+const CM_AGENT_NAMES=[['hariri','هريري'],['saboor','الصبور'],['hoot','الحوت'],['yaryoor','يريور'],['zoori','زوري'],['zubaidi','زبيدي'],['faryala','فريالة'],['shaari','شعري'],['hamour','هامور'],['sbaiti','سبيطي'],['mazlaqana','مزلقانة'],['nuwaibi','نويبي'],['bushalambo','بوشلمبو'],['mangsi','منقسي']];
 /* Every item has a fish. Order: explicit c.agent → an agent's name in the label → Mangsi's aliases → the lead emoji →
    keyword groups (+ surah names for Hamour) → Mangsi (fallback). Arabic is normalised (أإآ→ا, ة→ه, ى→ي, no tashkeel).
    Arabic keywords of ≤3 letters, and any keyword starting with '=', match whole words only (prefix ال/و/وال/بال/لل
@@ -5557,6 +5557,7 @@ const CM_AGENT_KW=[
   ['saboor',['class','كلاس','مذاكرة','كويز','quiz','اختبار','cs','ma','ph','fyp','محاضرة','moodle','lab','لاب','مختبر','جامعة','كلية','واجب','exam','midterm','final']],
   ['hoot',['سيارة','زيت','برادو','بانزين','بنزين']],
   ['yaryoor',['خشب','مطبخ','درج','كهربا','تركيب','طفاية','درنفيس','بطانية حريق','شور']],
+  ['mazlaqana',['المعالي','معالي']], // v1.119.2: a Ma3ali item is Mazlaqana's, before Zory's reel words
   ['zoori',['ريل','ريلز','reel','reels','tiktok','تيك توك','تصوير','مونتاج','ستوري','نشر','انستقرام','إنستقرام']],
   ['zubaidi',['فلوس','مصروف','مربعات','صدقة']],
   ['faryala',['نبات','زراعة','شتلة','سقي']],
