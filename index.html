@@ -3296,7 +3296,6 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
       <button type="button" class="social-tab" data-store-tab="frame" data-i18n="store_tab_frames"></button>
       <button type="button" class="social-tab" data-store-tab="effect" data-i18n="store_tab_effects"></button>
       <button type="button" class="social-tab" data-store-tab="title" data-i18n="store_tab_titles"></button>
-      <button type="button" class="social-tab" data-store-tab="aquarium" data-i18n="store_tab_aquarium"></button>
       <button type="button" class="social-tab" data-store-tab="powerups" data-i18n="store_tab_powerups"></button>
     </div>
     <div id="storeContent"></div>
@@ -3310,9 +3309,6 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
 
     <!-- level 0: Animals / Plants -->
     <div class="coll-view active" id="collView-root">
-      <div id="collSeaCard"></div>
-      <div id="collFinderCard"></div>
-      <div id="collAquarium" style="margin-bottom:14px;"></div>
       <div class="coll-grid coll-grid-2" id="collRootGrid"></div>
     </div>
 
@@ -3425,7 +3421,7 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
   </div>
 </div>
 
-<script src="./planner-data.js?v=e5d7ac32"></script>
+<script src="./planner-data.js?v=84542a68"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -3478,7 +3474,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.119.2';
+const APP_VERSION='v1.120.0';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -4068,7 +4064,7 @@ function handleLaunchShortcut(){
   if(!go) return;
   try{ history.replaceState(null,'',location.pathname); }catch(e){}
   if(P.firstRun&&P.firstRun.active&&!P.firstRun.dismissed) return;
-  if(go==='catch'&&!PUB){ showPanel('collections'); enterSection('collections'); openCatchFinder(); }
+  if(go==='catch'&&!PUB){ collOpenFish(); }
   else if(go==='water'){ adjustWater(0.25); showToast(LANG==='ar'?'💧 انضاف كوب ماي':'💧 Added a glass of water'); }
   else if(go==='quick'){ openQuickLog(); }
   else if(['today','habits','collections','home','health'].includes(go)) navTo(go);
@@ -4085,7 +4081,7 @@ function aiDateLabel(iso){ const ar=LANG==='ar', d0=new Date(); d0.setHours(0,0,
 function openQuickLog(){
   const ar=LANG==='ar';
   const items=[
-    ['catch','🎣',ar?'صدت سمكة':'Caught a fish',ar?'دوّرها وسجّلها':'Find it and log it'],
+    ['catch','🎣',ar?'صدت سمكة':'Caught a fish',ar?'افتح السمك وسجّلها':'Open fish and log it'],
     ['water','💧',ar?'كوب ماي':'A glass of water',ar?'+٠٫٢٥ لتر':'+0.25 L'],
     ['prayer','🕌',ar?'صلواتي':'My prayers',ar?'علّم صلاة':'Tick a prayer'],
     ['workout','🏋️',ar?'تمرين اليوم':'Today’s workout',ar?'افتح التمرين':'Open your workout'],
@@ -4098,7 +4094,7 @@ function openQuickLog(){
   overlay.classList.add('open');
   document.querySelectorAll('[data-ql]').forEach(b=>b.onclick=async()=>{
     const k=b.dataset.ql; overlay.classList.remove('open');
-    if(k==='catch'){ showPanel('collections'); enterSection('collections'); openCatchFinder(); }
+    if(k==='catch'){ collOpenFish(); }
     else if(k==='water'){ await adjustWater(0.25); showToast(ar?`💧 انضاف كوب — صار ${(+dailyTrack.water||0).toFixed(2).replace(/\.?0+$/,'')} لتر`:`💧 Added — ${(+dailyTrack.water||0).toFixed(2).replace(/\.?0+$/,'')} L today`); }
     else if(k==='prayer') navTo('habits');
     else if(k==='workout') navTo('workout');
@@ -6282,6 +6278,294 @@ function faCrab(S,u){ const svg=`<svg viewBox="0 0 64 40" width="100%" height="1
   <path d="M18 18 Q8 12 6 4 M46 18 Q56 12 58 4" stroke="#2f5f9e" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M2 4 Q6 -1 10 4 Q6 7 2 4Z M54 4 Q58 -1 62 4 Q58 7 54 4Z" fill="#e0564a"/>
   <ellipse cx="32" cy="22" rx="16" ry="10" fill="#3f78c0"/><path d="M16 21 L10 19 M48 21 L54 19" stroke="#3f78c0" stroke-width="3"/><ellipse cx="32" cy="20" rx="11" ry="5" fill="#6fa0dc" opacity=".6"/>${faEye(27,12,1.6)}${faEye(37,12,1.6)}</svg>`; return {svg,ar:1.6}; }
 
+/* v1.120 (6 Dec): drawn art for birds, insects and mammals — the same idea as fishArt: one small flat drawing per kind,
+   its colours nudged per species (hash of the id) so two birds of one kind are never the exact same picture. */
+const AA_K={
+  // birds: c=[body,belly,wing,beak/legs] b=beak l=legs 0-3 n=neck 0-3 t=tail; flags: sw=swims, fl=flies, up=upright, x=extras
+  songbird:{g:'b',c:['#8a7a5a','#ece2cc','#6a5a3e','#3a2e22'],b:'thin',l:1,t:'mid'},
+  sparrow:{g:'b',c:['#9a7650','#ddd2bf','#6b4a2e','#4a3a2a'],b:'cone',l:1,t:'mid',x:'cap'},
+  finch:{g:'b',c:['#c9a24e','#efe2b8','#8a6a2a','#d89a3a'],b:'cone',l:1,t:'fork'},
+  lark:{g:'b',c:['#b69a72','#efe3cc','#8a7050','#6a5a40'],b:'cone',l:1,t:'mid',x:'crest'},
+  wheatear:{g:'b',c:['#d8c8b0','#f6eee2','#2a2a2a','#1a1a1a'],b:'thin',l:2,t:'mid',x:'mask'},
+  shrike:{g:'b',c:['#b4aca4','#f2eee8','#3a3a3a','#1a1a1a'],b:'hook',l:1,t:'long',x:'mask'},
+  crow:{g:'b',c:['#3a3a40','#5a5a62','#222228','#1a1a1a'],b:'stout',l:2,t:'mid'},
+  dove:{g:'b',c:['#c8b6ae','#e8dcd6','#a8968e','#5a4040'],b:'small',l:1,t:'long',x:'band'},
+  parakeet:{g:'b',c:['#5cbf5a','#a8e0a0','#3a9a40','#d03a3a'],b:'parrot',l:1,t:'pin'},
+  bee_eater:{g:'b',c:['#4cb86a','#e8d050','#2e8a4e','#2a2a2a'],b:'curve',l:0,t:'pin',x:'mask'},
+  kingfisher:{g:'b',c:['#2f8fd0','#e88a40','#1d6aa8','#1a1a1a'],b:'dagger',l:0,t:'short'},
+  hoopoe:{g:'b',c:['#d79a5a','#f0c890','#2a2a2a','#2a2a2a'],b:'curve',l:1,t:'mid',x:'crest2'},
+  roller:{g:'b',c:['#4aa8d8','#8fd0f0','#2a5ea8','#2a2a2a'],b:'stout',l:1,t:'mid'},
+  swallow:{g:'b',c:['#2a3a6a','#f0e6dc','#1a2a5a','#1a1a1a'],b:'small',t:'fork',fl:1},
+  swift:{g:'b',c:['#4a4242','#6a6262','#3a3232','#1a1a1a'],b:'small',t:'fork',fl:1},
+  nightjar:{g:'b',c:['#8a7a62','#b0a084','#6a5a44','#3a3020'],b:'small',l:0,t:'long'},
+  wagtail:{g:'b',c:['#e8d040','#f6ec9a','#5a5a5a','#1a1a1a'],b:'thin',l:2,t:'long'},
+  starling:{g:'b',c:['#3a3448','#5a5468','#2a2438','#e0b030'],b:'thin',l:1,t:'short'},
+  bulbul:{g:'b',c:['#8a8070','#e8e0d0','#6a6050','#1a1a1a'],b:'small',l:1,t:'long',x:'crest'},
+  sunbird:{g:'b',c:['#2a5a4a','#3a7a6a','#1a3a3a','#1a1a1a'],b:'curve',l:1,t:'mid'},
+  cuckoo:{g:'b',c:['#8a9098','#e8e8e4','#6a7078','#2a2a2a'],b:'small',l:0,t:'long'},
+  woodpecker:{g:'b',c:['#5a8a4a','#d8d8c0','#3a6a2a','#2a2a2a'],b:'dagger',l:0,t:'mid',x:'cap'},
+  owl:{g:'b',c:['#a8865a','#e8d8b8','#7a5a3a','#3a2a1a'],owl:1},
+  falcon:{g:'b',c:['#7a6a5a','#efe4d4','#5a4a3a','#e8b830'],b:'hook',l:1,t:'mid',up:1,x:'mask'},
+  hawk:{g:'b',c:['#8a6a4a','#f0e4d0','#5a4630','#e8b830'],b:'hook',l:1,t:'mid',up:1},
+  eagle:{g:'b',c:['#6a4a30','#8a6a4a','#4a3220','#e8b830'],b:'hook',l:1,t:'mid',up:1,big:1},
+  vulture:{g:'b',c:['#4a3a30','#6a5a4a','#2a2018','#d8c0a0'],b:'hook',l:1,t:'short',up:1,big:1,n:1},
+  heron:{g:'b',c:['#9aa4ae','#e8ecef','#7a848e','#d8b040'],b:'dagger',l:3,n:3,t:'short'},
+  egret:{g:'b',c:['#f4f4f0','#ffffff','#dcdcd6','#e0c030'],b:'dagger',l:3,n:3,t:'short'},
+  stork:{g:'b',c:['#f2f2ee','#ffffff','#2a2a2a','#d84a3a'],b:'dagger',l:3,n:2,t:'short'},
+  ibis:{g:'b',c:['#5a3a4a','#7a5060','#3a6a5a','#4a3a3a'],b:'curve',l:3,n:2,t:'short'},
+  spoonbill:{g:'b',c:['#f4f4f0','#ffffff','#e0e0da','#2a2a2a'],b:'spoon',l:3,n:2,t:'short'},
+  flamingo:{g:'b',c:['#f4a0b0','#fbc8d0','#e04a6a','#2a2a2a'],b:'flamingo',l:3,n:3,t:'short'},
+  crane:{g:'b',c:['#9aa0a8','#c8ccd0','#5a5a60','#3a3a3a'],b:'dagger',l:3,n:3,t:'mid'},
+  pelican:{g:'b',c:['#f0ece6','#ffffff','#c8c0b8','#e8b050'],b:'pouch',sw:1,n:1},
+  cormorant:{g:'b',c:['#2a2e30','#4a4e50','#1a1e20','#d8a040'],b:'hook',sw:1,n:1},
+  grebe:{g:'b',c:['#6a5a4a','#e8dcd0','#4a3a2a','#2a2a2a'],b:'thin',sw:1},
+  duck:{g:'b',c:['#8a6a4a','#c8b090','#3a8a6a','#e0b030'],b:'duck',sw:1},
+  goose:{g:'b',c:['#a89c8c','#d8d0c4','#6a6058','#e08a40'],b:'duck',sw:1,n:1},
+  coot:{g:'b',c:['#2a2a2e','#3a3a40','#1a1a1e','#f0f0ec'],b:'small',sw:1},
+  gull:{g:'b',c:['#f4f4f2','#ffffff','#9aa6b0','#e8c030'],b:'gull',l:1,t:'short'},
+  tern:{g:'b',c:['#f4f4f2','#ffffff','#c0c8d0','#e04a30'],b:'dagger',l:0,t:'fork',x:'cap'},
+  skua:{g:'b',c:['#5a4a3a','#8a7a68','#3a2e24','#1a1a1a'],b:'gull',fl:1,t:'pin'},
+  shearwater:{g:'b',c:['#5a5e66','#f0f0ee','#3a3e46','#2a2a2a'],b:'hook',fl:1,t:'short'},
+  booby:{g:'b',c:['#f4f4f0','#ffffff','#3a3020','#c8b080'],b:'dagger',fl:1,t:'pin'},
+  tropicbird:{g:'b',c:['#f6f6f4','#ffffff','#2a2a2a','#e04a30'],b:'dagger',fl:1,t:'streamer'},
+  wader:{g:'b',c:['#9a8a70','#efe8dc','#7a6a50','#2a2a2a'],b:'thin',l:2,t:'short'},
+  plover:{g:'b',c:['#b0a080','#ffffff','#8a7a5a','#2a2a2a'],b:'small',l:2,t:'short',x:'band'},
+  lapwing:{g:'b',c:['#7a8a6a','#ffffff','#3a4a3a','#2a2a2a'],b:'small',l:2,t:'short',x:'crest'},
+  stilt:{g:'b',c:['#f4f4f0','#ffffff','#1a1a1a','#e06a8a'],b:'thin',l:3,t:'short'},
+  crab_plover:{g:'b',c:['#f6f6f4','#ffffff','#1a1a1a','#1a1a1a'],b:'stout',l:3,t:'short'},
+  bustard:{g:'b',c:['#c8a878','#f0e6d4','#9a7a50','#6a5a40'],b:'small',l:2,n:2,t:'short',x:'crest'},
+  sandgrouse:{g:'b',c:['#c8a878','#e8d4b0','#9a7a50','#6a5a40'],b:'small',l:0,t:'pin',x:'band'},
+  quail:{g:'b',c:['#a8865a','#d8c098','#7a5a3a','#4a3a2a'],b:'small',l:0,t:'short'},
+  rail:{g:'b',c:['#7a6a5a','#9aa0a8','#5a4a3a','#d0a040'],b:'thin',l:2,t:'short'},
+  // insects (top view): c=[body,wing/pattern,legs,accent]
+  beetle:{g:'i',c:['#2e2a26','#4a4038','#1a1a1a','#6a5a48'],w:'elytra'},
+  ladybird:{g:'i',c:['#1a1a1a','#d8302a','#1a1a1a','#1a1a1a'],w:'lady'},
+  scarab:{g:'i',c:['#1e1e22','#2e2e36','#1a1a1a','#3a3a44'],w:'elytra',x:'rake'},
+  weevil:{g:'i',c:['#5a4632','#7a6046','#3a2a1a','#8a7050'],w:'elytra',x:'snout'},
+  butterfly:{g:'i',c:['#2a2a2a','#e88a2a','#1a1a1a','#2a2a2a'],w:'bfly'},
+  moth:{g:'i',c:['#6a5a48','#a8967a','#3a2e22','#8a7a62'],w:'moth'},
+  bee:{g:'i',c:['#e0a830','#d8ecf4','#2a2a2a','#2a2010'],w:'clear',x:'stripes'},
+  wasp:{g:'i',c:['#f0c820','#e0eef4','#2a2a2a','#1a1a1a'],w:'clear',x:'stripes',slim:1},
+  hornet:{g:'i',c:['#b85a20','#e0eef4','#2a2a2a','#f0b020'],w:'clear',x:'stripes'},
+  ant:{g:'i',c:['#2a2220','#2a2220','#2a2220','#3a2e2a'],w:'none',x:'ant'},
+  fly:{g:'i',c:['#4a4e52','#dbe8ee','#2a2a2a','#b03020'],w:'clear',x:'redeye'},
+  mosquito:{g:'i',c:['#5a5a50','#e6eef2','#3a3a36','#3a3a36'],w:'clear',slim:1,x:'longlegs'},
+  dragonfly:{g:'i',c:['#3a7ac8','#d6ecf6','#2a2a2a','#2a5a9a'],w:'dragon'},
+  damselfly:{g:'i',c:['#2aa0c8','#e6f2f6','#2a2a2a','#1a6a8a'],w:'dragon',slim:1},
+  grasshopper:{g:'i',c:['#8aa04a','#a8b86a','#5a6a2a','#6a7a3a'],w:'hopper'},
+  locust:{g:'i',c:['#c8a040','#d8b860','#8a6a2a','#6a5020'],w:'hopper'},
+  cricket:{g:'i',c:['#5a4430','#7a6044','#3a2a1a','#3a2a1a'],w:'hopper'},
+  mantis:{g:'i',c:['#7ab84a','#a8d878','#5a8a3a','#5a8a3a'],w:'mantis'},
+  cockroach:{g:'i',c:['#7a4a24','#9a6234','#4a2a14','#5a3a1a'],w:'roach'},
+  termite:{g:'i',c:['#e8dcc0','#e8dcc0','#c8b890','#b87a3a'],w:'none'},
+  bug:{g:'i',c:['#6a7a3a','#8a9a4a','#3a4a1a','#d84a2a'],w:'shield'},
+  cicada:{g:'i',c:['#4a5a3a','#e2ecee','#2a3a1a','#2a3a1a'],w:'clear',wide:1},
+  aphid:{g:'i',c:['#8ac84a','#8ac84a','#5a8a2a','#5a8a2a'],w:'none',small:1},
+  lacewing:{g:'i',c:['#7ac85a','#e0f4d8','#5a9a3a','#c8d830'],w:'dragon',slim:1},
+  antlion:{g:'i',c:['#4a3e34','#ece6dc','#2a2420','#2a2420'],w:'dragon',slim:1},
+  earwig:{g:'i',c:['#6a3a20','#8a5230','#3a2010','#3a2010'],w:'none',x:'pincer'},
+  silverfish:{g:'i',c:['#a8b0b8','#c8d0d8','#7a8088','#7a8088'],w:'none',x:'tails'},
+  flea:{g:'i',c:['#6a3a1a','#6a3a1a','#4a2a10','#4a2a10'],w:'none',small:1},
+  scorpion:{g:'i',c:['#d8b060','#e8c878','#a88040','#8a5a20'],sc:1},
+  solifuge:{g:'i',c:['#d8a868','#e8c090','#a87a40','#8a5a2a'],sol:1},
+  spider:{g:'i',c:['#4a3a2e','#6a5444','#2a2018','#2a2018'],sp:1},
+  tick:{g:'i',c:['#7a4a2a','#9a6a3a','#4a2a14','#4a2a14'],sp:1,tick:1},
+  // mammals (side view, facing left): c=[body,belly,dark,accent] e=ears t=tail l=legs
+  fox:{g:'m',c:['#c8783a','#f2e6d6','#3a2a1e','#ffffff'],e:'point',t:'bushy',l:2,sn:2},
+  wolf:{g:'m',c:['#9a8e80','#e2dad0','#3a3430','#e8e0d8'],e:'point',t:'bushy',l:3,sn:2,big:1},
+  jackal:{g:'m',c:['#b8945e','#eadcc2','#4a3a2a','#2a2a2a'],e:'point',t:'bushy',l:3,sn:2},
+  hyena:{g:'m',c:['#c8b08a','#e8dcc4','#3a3026','#3a3026'],e:'round',t:'short',l:3,sn:1,x:'stripes',big:1},
+  wildcat:{g:'m',c:['#c8b08a','#efe4d2','#4a3a2a','#2a2a2a'],e:'cat',t:'long',l:2,sn:0,x:'stripes'},
+  cat:{g:'m',c:['#e0a060','#f6e6d2','#a86a30','#ffffff'],e:'cat',t:'long',l:2,sn:0,x:'stripes'},
+  dog:{g:'m',c:['#c8a070','#efe0c8','#6a4a2a','#2a2a2a'],e:'flop',t:'mid',l:2,sn:2},
+  hedgehog:{g:'m',c:['#8a7a68','#e8dccc','#3a3028','#2a2a2a'],hog:1},
+  shrew:{g:'m',c:['#7a6a5a','#b8aa98','#3a3028','#e8b0a0'],e:'round',t:'thin',l:0,sn:3,small:1},
+  bat:{g:'m',c:['#5a4a40','#8a7a6a','#2a2018','#3a2a20'],bat:1},
+  rodent:{g:'m',c:['#9a8a78','#e6dccc','#4a3a2a','#e8b0a0'],e:'round',t:'thin',l:0,sn:1,small:1},
+  jerboa:{g:'m',c:['#d8b888','#f6ecdc','#4a3a2a','#ffffff'],jer:1},
+  gerbil:{g:'m',c:['#d0aa78','#f4eadc','#4a3a2a','#3a2a1a'],e:'round',t:'tuft',l:0,sn:1,small:1},
+  hare:{g:'m',c:['#b8986a','#efe4d2','#4a3a2a','#ffffff'],e:'long',t:'puff',l:1,sn:1},
+  rabbit:{g:'m',c:['#e8e2da','#ffffff','#9a8a7a','#e8b0a0'],e:'long',t:'puff',l:0,sn:1},
+  gazelle:{g:'m',c:['#d0a86e','#f8f2e8','#4a3a2a','#2a2a2a'],e:'point',t:'short',l:3,sn:1,x:'horn_lyre',slim:1},
+  oryx:{g:'m',c:['#f2f0ea','#ffffff','#3a3430','#2a2a2a'],e:'point',t:'tuft',l:3,sn:1,x:'horn_long',face:1},
+  camel:{g:'m',c:['#c89a62','#e0c08c','#7a5a32','#2a2a2a'],e:'round',t:'tuft',l:3,sn:1,x:'hump',n:2,big:1},
+  goat:{g:'m',c:['#4a3e36','#6a5e56','#2a2420','#e8e0d8'],e:'flop',t:'short',l:2,sn:1,x:'horn_back'},
+  sheep:{g:'m',c:['#f0e8da','#ffffff','#3a3430','#3a3430'],e:'flop',t:'short',l:2,sn:1,x:'wool',dk:1},
+  cow:{g:'m',c:['#8a5a3a','#c89a7a','#3a2416','#e8e0d0'],e:'round',t:'tuft',l:2,sn:1,x:'horn_short',big:1},
+  horse:{g:'m',c:['#8a5a34','#a8784e','#3a2414','#2a1a10'],e:'point',t:'horse',l:3,sn:2,x:'mane',n:2,big:1},
+  donkey:{g:'m',c:['#9a9490','#d8d2cc','#3a3430','#3a3430'],e:'long',t:'tuft',l:2,sn:2,x:'mane',n:1},
+  badger:{g:'m',c:['#2a2a2a','#2a2a2a','#1a1a1a','#e8e8e4'],e:'round',t:'short',l:1,sn:1,x:'saddle'},
+  mongoose:{g:'m',c:['#9a8a6a','#c8b898','#4a3a2a','#3a2a1a'],e:'round',t:'long',l:1,sn:2,slim:1},
+  dolphin:{g:'m',c:['#7a8a9a','#e4eaee','#4a5a6a','#2a2a2a'],sea:'dolphin'},
+  porpoise:{g:'m',c:['#9aa4ac','#d8dee2','#6a747c','#2a2a2a'],sea:'porpoise'},
+  whale:{g:'m',c:['#4a5a6e','#c8d4dc','#2a3a4e','#2a2a2a'],sea:'whale'},
+  dugong:{g:'m',c:['#a8988a','#c8bcb0','#7a6a5c','#2a2a2a'],sea:'dugong'}
+};
+const AA_GROUP_KIND={birds:{raptors:'falcon',owls:'owl',waterbirds:'heron',ducks_geese:'duck',gulls_terns:'gull',waders:'wader',seabirds:'shearwater',desert_birds:'lark',garden_urban:'dove',songbirds:'songbird',game_birds:'quail',others:'kingfisher'},
+  insects:{beetles:'beetle',butterflies_moths:'butterfly',bees_wasps_ants:'bee',flies_mosquitoes:'fly',dragonflies:'dragonfly',grasshoppers_crickets:'grasshopper',mantids:'mantis',cockroaches_termites:'cockroach',true_bugs:'bug',lacewings_antlions:'lacewing',other_insects:'earwig',arachnids:'scorpion',pollinators:'bee'},
+  mammals:{wild_land:'fox',small_mammals:'jerboa',bats:'bat',marine_mammals:'dolphin',pets_farm:'camel',canines:'fox',antelope_gazelles:'gazelle',camels:'camel',cats:'cat'}};
+function aaKindOf(sp){ if(!sp) return null; if(sp.kind&&AA_K[sp.kind]) return sp.kind; for(const cat in AA_GROUP_KIND){ const k=AA_GROUP_KIND[cat][sp.group]; if(k) return k; } return null; }
+function aaSpec(sp,kind){ const k=kind||aaKindOf(sp); const base=AA_K[k]; if(!base) return null; let c=base.c.slice();
+  if(sp&&sp.id&&!sp.__group){ const hh=hashSeed(sp.id); const dh=(hh%29)-14, dl=((hh>>3)%11)-5; c=[faHexShift(c[0],dh,dl),c[1],faHexShift(c[2],dh,dl/2),c[3]]; }
+  return {...base,k,c}; }
+const aaEye=(x,y,r)=>faEye(x,y,r);
+function aaBird(S){
+  const [cb,cl,cw,ck]=S.c; let o='';
+  if(S.owl){ o+=`<ellipse cx="32" cy="28" rx="13" ry="15" fill="${cb}"/><ellipse cx="32" cy="32" rx="8" ry="10" fill="${cl}"/><path d="M21 16 L23 8 L27 14 Z M43 16 L41 8 L37 14 Z" fill="${cw}"/><circle cx="32" cy="18" r="11" fill="${cb}"/><circle cx="27.5" cy="18" r="5" fill="${cl}"/><circle cx="36.5" cy="18" r="5" fill="${cl}"/>${aaEye(27.5,18,2.6)}${aaEye(36.5,18,2.6)}<path d="M31 21 L33 21 L32 24Z" fill="${ck}"/><path d="M27 43 l-2 3 M29 43 l0 3 M35 43 l0 3 M37 43 l2 3" stroke="#c89a40" stroke-width="1.4" stroke-linecap="round"/>`; return {svg:o,ar:1.33,vb:'0 0 64 48'}; }
+  const big=S.big?1.15:1; let rx=13*big, ry=8*big, cx=36, cy, hx, hy;
+  const L=[2,6,11,17][S.l||0];
+  if(S.fl){ cx=32; cy=26; rx=12; ry=5.5;
+    o+=`<path d="M26 24 Q30 6 44 2 Q40 16 38 24Z" fill="${cw}"/>`; }
+  else if(S.sw){ cy=34; }
+  else if(S.up){ rx=9*big; ry=12*big; cx=36; cy=46-L-ry; }
+  else cy=46-L-ry;
+  // tail
+  const tx=cx+rx-2, ty=S.up?cy+ry-4:cy-1;
+  const tails={short:`M${tx} ${ty-2} L${tx+7} ${ty-1} L${tx+6} ${ty+3} L${tx} ${ty+3}Z`,mid:`M${tx} ${ty-2} L${tx+11} ${ty+1} L${tx+10} ${ty+4} L${tx} ${ty+3}Z`,
+    long:`M${tx} ${ty-2} L${tx+17} ${ty+2} L${tx+16} ${ty+5} L${tx} ${ty+3}Z`,fork:`M${tx} ${ty-1} L${tx+14} ${ty-5} L${tx+7} ${ty+1} L${tx+14} ${ty+6} L${tx} ${ty+3}Z`,
+    pin:`M${tx} ${ty-1} L${tx+10} ${ty} L${tx+20} ${ty+1.5} L${tx+10} ${ty+2.6} L${tx} ${ty+3}Z`,streamer:`M${tx} ${ty-1} L${tx+8} ${ty} L${tx+24} ${ty+1} L${tx+8} ${ty+2.4} L${tx} ${ty+3}Z`};
+  const tp=S.up?`M${cx+3} ${cy+ry-3} L${cx+7} ${cy+ry+8} L${cx+1} ${cy+ry+7}Z`:(tails[S.t||'short']||tails.short);
+  o+=`<path d="${tp}" fill="${cw}"/>`;
+  // legs
+  if(!S.sw&&!S.fl&&L>0){ const ly=S.up?cy+ry-2:cy+ry-1, lc=S.k==='flamingo'||S.k==='stilt'?ck:(L>8?'#7a6a5a':'#c08a40');
+    o+=`<path d="M${cx-3} ${ly} L${cx-4} 46 M${cx+2} ${ly} L${cx+3} 46 M${cx-4} 46 l-3 0 M${cx+3} 46 l-3 0" stroke="${lc}" stroke-width="${L>8?1.3:1.6}" stroke-linecap="round" fill="none"/>`; }
+  if(S.sw) o+=`<path d="M4 ${cy+5} Q12 ${cy+2} 20 ${cy+5} T36 ${cy+5} T52 ${cy+5} T64 ${cy+5}" stroke="#5aaad8" stroke-width="1.6" fill="none"/>`;
+  // body
+  o+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${cb}"/><ellipse cx="${cx-rx*.35}" cy="${cy+ry*.3}" rx="${rx*.55}" ry="${ry*.6}" fill="${cl}"/>`;
+  if(!S.fl) o+=`<ellipse cx="${cx+rx*.2}" cy="${cy-ry*.1}" rx="${rx*.62}" ry="${ry*.55}" fill="${cw}"/>`;
+  if(S.x==='crest2') o+=`<path d="M${cx-2} ${cy-3} l10 0 M${cx} ${cy} l9 0" stroke="#fff" stroke-width="1.4"/>`;
+  // neck + head
+  const n=S.n||0; hx=(S.up?cx-4:cx-rx+3)-n*2.4; hy=(S.up?cy-ry-3:cy-ry+1)-n*5.5; const hr=S.big?5.6:4.8;
+  if(S.fl){ hx=cx-rx-1; hy=cy-1; }
+  if(n) o+=`<path d="M${cx-rx+5} ${cy-2} Q${hx+3} ${(cy+hy)/2} ${hx+1} ${hy+2}" stroke="${S.k==='vulture'?ck:cb}" stroke-width="${S.k==='flamingo'||S.k==='heron'||S.k==='egret'?3.6:5}" fill="none" stroke-linecap="round"/>`;
+  if(S.x==='crest'||S.x==='crest2') o+=`<path d="M${hx+1} ${hy-hr+1} L${hx+5} ${hy-hr-5} L${hx+3} ${hy-hr+1}Z M${hx+3} ${hy-hr+1} L${hx+8} ${hy-hr-3} L${hx+5} ${hy-hr+2}Z" fill="${S.x==='crest2'?'#d79a5a':cw}"/>`;
+  o+=`<circle cx="${hx}" cy="${hy}" r="${hr}" fill="${S.k==='vulture'?ck:cb}"/>`;
+  if(S.x==='cap') o+=`<path d="M${hx-hr} ${hy-.5} A${hr} ${hr} 0 0 1 ${hx+hr} ${hy-.5}Z" fill="${S.k==='tern'?'#1a1a1a':cw}"/>`;
+  if(S.x==='mask') o+=`<path d="M${hx-hr+.5} ${hy-.4} L${hx+hr} ${hy-1.2} L${hx+hr} ${hy+1} L${hx-hr+.5} ${hy+1.2}Z" fill="#1a1a1a"/>`;
+  if(S.x==='band') o+=`<path d="M${hx-1} ${hy+hr-.5} Q${hx+3} ${hy+hr+2} ${hx+6} ${hy+hr}" stroke="#1a1a1a" stroke-width="1.6" fill="none"/>`;
+  // beak (to the left of the head)
+  const bx=hx-hr+.6, by=hy+.4;
+  const beaks={cone:`M${bx} ${by-1.6} L${bx-4} ${by+.2} L${bx} ${by+1.8}Z`,small:`M${bx} ${by-1} L${bx-3} ${by+.3} L${bx} ${by+1.2}Z`,
+    thin:`M${bx} ${by-.9} L${bx-7} ${by+.4} L${bx} ${by+1}Z`,dagger:`M${bx} ${by-1.3} L${bx-11} ${by+.6} L${bx} ${by+1.4}Z`,
+    curve:`M${bx} ${by-1.1} Q${bx-6} ${by-.6} ${bx-9} ${by+4} Q${bx-5} ${by+.8} ${bx} ${by+1.2}Z`,hook:`M${bx} ${by-1.8} Q${bx-4} ${by-2} ${bx-4.5} ${by+1.6} L${bx-3} ${by+.6} L${bx} ${by+1.6}Z`,
+    stout:`M${bx} ${by-2} L${bx-6} ${by+.3} L${bx} ${by+2}Z`,duck:`M${bx} ${by-1.4} L${bx-6} ${by-.6} Q${bx-7.5} ${by+.6} ${bx-6} ${by+1.6} L${bx} ${by+1.6}Z`,
+    spoon:`M${bx} ${by-.8} L${bx-8} ${by-.4} Q${bx-12} ${by-2} ${bx-12} ${by+1} Q${bx-12} ${by+3} ${bx-8} ${by+1.2} L${bx} ${by+1}Z`,
+    flamingo:`M${bx} ${by-1.6} L${bx-4} ${by-1} Q${bx-6} ${by+.4} ${bx-5} ${by+4} L${bx-3.6} ${by+3.6} Q${bx-3.6} ${by+1.6} ${bx} ${by+1.6}Z`,
+    pouch:`M${bx} ${by-1.2} L${bx-14} ${by} L${bx-12} ${by+1.4} Q${bx-6} ${by+6} ${bx} ${by+2}Z`,gull:`M${bx} ${by-1.2} L${bx-6.5} ${by} L${bx-6.5} ${by+1.4} L${bx} ${by+1.4}Z`,
+    parrot:`M${bx+.5} ${by-2.2} Q${bx-4} ${by-2.4} ${bx-3.6} ${by+2.6} Q${bx-1.6} ${by+1} ${bx+.5} ${by+1.8}Z`};
+  o+=`<path d="${beaks[S.b||'small']||beaks.small}" fill="${S.k==='flamingo'?'#f4c8d0':ck}"/>`;
+  if(S.k==='flamingo') o+=`<path d="M${bx-4.6} ${by+1.4} Q${bx-5.4} ${by+3} ${bx-5} ${by+4}" stroke="#1a1a1a" stroke-width="1.4" fill="none"/>`;
+  o+=aaEye(hx-1.2,hy-1,S.big?1.5:1.3);
+  return {svg:o,ar:1.33,vb:'0 0 64 48'};
+}
+function aaInsect(S){
+  const [cb,cw,cl,ca]=S.c; let o=''; const cx=32;
+  const legs=(y0,y1,y2,len,col,w)=>[y0,y1,y2].map((y,i)=>`<path d="M${cx-3} ${y} q-${len} ${i===0?-4:i===2?5:1} -${len+3} ${i===0?-7:i===2?9:3} M${cx+3} ${y} q${len} ${i===0?-4:i===2?5:1} ${len+3} ${i===0?-7:i===2?9:3}" stroke="${col}" stroke-width="${w||1.3}" fill="none" stroke-linecap="round"/>`).join('');
+  if(S.sc){ // scorpion
+    o+=legs(20,24,28,8,cl,1.4)+`<path d="M${cx-5} 12 Q${cx-12} 8 ${cx-16} 2 M${cx+5} 12 Q${cx+12} 8 ${cx+16} 2" stroke="${cl}" stroke-width="2" fill="none"/><ellipse cx="${cx-17}" cy="2.5" rx="3.4" ry="2.2" fill="${ca}"/><ellipse cx="${cx+17}" cy="2.5" rx="3.4" ry="2.2" fill="${ca}"/>`+
+      `<ellipse cx="${cx}" cy="22" rx="7" ry="11" fill="${cb}"/><path d="M${cx} 32 Q${cx+1} 40 ${cx+8} 44 Q${cx+16} 46 ${cx+14} 38" stroke="${cb}" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M${cx+14} 38 l2 -4" stroke="${ca}" stroke-width="1.8" stroke-linecap="round"/>`+
+      `<circle cx="${cx-1.6}" cy="14" r="1" fill="#1a1a1a"/><circle cx="${cx+1.6}" cy="14" r="1" fill="#1a1a1a"/>`; return {svg:o,ar:1.33,vb:'0 0 64 48'}; }
+  if(S.sol){ o+=[0,1,2,3].map(i=>`<path d="M${cx-4} ${18+i*4} q-10 ${i*3-4} -14 ${i*4-2} M${cx+4} ${18+i*4} q10 ${i*3-4} 14 ${i*4-2}" stroke="${cl}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`).join('')+
+      `<ellipse cx="${cx}" cy="31" rx="7" ry="10" fill="${cb}"/><ellipse cx="${cx}" cy="17" rx="6" ry="6" fill="${cw}"/><path d="M${cx-3} 12 l-2 -8 l3 2 M${cx+3} 12 l2 -8 l-3 2" stroke="${ca}" stroke-width="2.4" fill="none" stroke-linejoin="round"/>${aaEye(cx-1.5,15,.9)}${aaEye(cx+1.5,15,.9)}`; return {svg:o,ar:1.33,vb:'0 0 64 48'}; }
+  if(S.sp){ const ln=S.tick?6:13; o+=[0,1,2,3].map(i=>`<path d="M${cx-3} ${18+i*3} q-${ln*.6} ${i*2-6} -${ln} ${i*5-4} M${cx+3} ${18+i*3} q${ln*.6} ${i*2-6} ${ln} ${i*5-4}" stroke="${cl}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`).join('')+
+      (S.tick?`<ellipse cx="${cx}" cy="25" rx="9" ry="11" fill="${cb}"/><ellipse cx="${cx}" cy="14" rx="3" ry="2.6" fill="${cw}"/>`:`<ellipse cx="${cx}" cy="31" rx="8" ry="9" fill="${cb}"/><ellipse cx="${cx}" cy="18" rx="5" ry="5" fill="${cw}"/><circle cx="${cx-1.6}" cy="15.5" r="1" fill="#e8e0d0"/><circle cx="${cx+1.6}" cy="15.5" r="1" fill="#e8e0d0"/>`); return {svg:o,ar:1.33,vb:'0 0 64 48'}; }
+  const sm=S.small?.7:1, slim=S.slim?.7:1, wide=S.wide?1.3:1;
+  // wings under the body
+  if(S.w==='bfly'){ o+=`<path d="M${cx} 20 Q${cx-26} 0 ${cx-24} 18 Q${cx-22} 26 ${cx} 24Z M${cx} 20 Q${cx+26} 0 ${cx+24} 18 Q${cx+22} 26 ${cx} 24Z" fill="${cw}"/><path d="M${cx} 24 Q${cx-20} 26 ${cx-16} 40 Q${cx-8} 42 ${cx} 28Z M${cx} 24 Q${cx+20} 26 ${cx+16} 40 Q${cx+8} 42 ${cx} 28Z" fill="${faHexShift(cw,10,-8)}"/><circle cx="${cx-17}" cy="12" r="2.4" fill="#fff"/><circle cx="${cx+17}" cy="12" r="2.4" fill="#fff"/><path d="M${cx-24} 18 Q${cx-22} 26 ${cx} 24 M${cx+24} 18 Q${cx+22} 26 ${cx} 24" stroke="${cb}" stroke-width="1.6" fill="none"/>`; }
+  if(S.w==='moth') o+=`<path d="M${cx} 16 L${cx-22} 34 Q${cx-12} 38 ${cx} 32Z M${cx} 16 L${cx+22} 34 Q${cx+12} 38 ${cx} 32Z" fill="${cw}"/><circle cx="${cx-10}" cy="28" r="2" fill="${cb}"/><circle cx="${cx+10}" cy="28" r="2" fill="${cb}"/>`;
+  if(S.w==='clear') o+=`<ellipse cx="${cx-9*wide}" cy="${20}" rx="${10*wide}" ry="4.6" transform="rotate(-22 ${cx-9*wide} 20)" fill="${cw}" opacity=".85" stroke="#9ab8c8" stroke-width=".5"/><ellipse cx="${cx+9*wide}" cy="20" rx="${10*wide}" ry="4.6" transform="rotate(22 ${cx+9*wide} 20)" fill="${cw}" opacity=".85" stroke="#9ab8c8" stroke-width=".5"/>`;
+  if(S.w==='dragon') o+=[[-1,14],[1,14],[-1,20],[1,20]].map(([s,y])=>`<ellipse cx="${cx+s*15}" cy="${y}" rx="15" ry="${S.slim?2.6:3.6}" fill="${cw}" opacity=".85" stroke="#9ab8c8" stroke-width=".5"/>`).join('');
+  if(S.w==='hopper') o+=`<path d="M${cx-4} 26 q-10 -4 -14 6 q8 -2 13 4 M${cx+4} 26 q10 -4 14 6 q-8 -2 -13 4" stroke="${cl}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  if(S.w==='mantis') o+=`<path d="M${cx-2} 14 q-8 -2 -10 -8 l-1 6 M${cx+2} 14 q8 -2 10 -8 l1 6" stroke="${cl}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  // legs + antennae
+  if(!S.sc){ o+=legs(S.w==='mantis'?20:22,26,30,S.x==='longlegs'?13:8*sm,cl);
+    o+=S.w==='bfly'||S.k==='antlion'?`<path d="M${cx-1} 9 q-3 -5 -5 -7 M${cx+1} 9 q3 -5 5 -7" stroke="${cl}" stroke-width="1" fill="none"/><circle cx="${cx-6}" cy="2" r="1.3" fill="${cl}"/><circle cx="${cx+6}" cy="2" r="1.3" fill="${cl}"/>`
+      :`<path d="M${cx-1} ${12-2*sm} q-4 -6 -${S.w==='roach'?14:8} -${S.w==='roach'?10:9} M${cx+1} ${12-2*sm} q4 -6 ${S.w==='roach'?14:8} -${S.w==='roach'?10:9}" stroke="${cl}" stroke-width="1" fill="none"/>`; }
+  // body: head, thorax, abdomen
+  const ab=S.w==='dragon'?`<rect x="${cx-2*slim}" y="22" width="${4*slim}" height="24" rx="2" fill="${cb}"/>`
+    :S.w==='elytra'||S.w==='lady'?'':S.x==='ant'?`<ellipse cx="${cx}" cy="34" rx="5.6" ry="7.6" fill="${cb}"/><circle cx="${cx}" cy="24.5" r="2" fill="${cb}"/>`
+    :`<ellipse cx="${cx}" cy="${S.w==='hopper'||S.w==='mantis'?32:30}" rx="${6*slim*sm*wide}" ry="${(S.w==='hopper'||S.w==='mantis'?11:9)*sm}" fill="${cb}"/>`;
+  o+=ab;
+  if(S.x==='stripes') o+=[0,1,2].map(i=>`<rect x="${cx-5.6*slim}" y="${27+i*3.6}" width="${11.2*slim}" height="1.6" rx=".8" fill="${ca}"/>`).join('');
+  if(S.x==='tails') o+=`<path d="M${cx} 38 l0 9 M${cx-1} 38 l-4 8 M${cx+1} 38 l4 8" stroke="${cl}" stroke-width="1" stroke-linecap="round"/>`;
+  if(S.x==='pincer') o+=`<path d="M${cx-2} 37 q-4 6 0 10 M${cx+2} 37 q4 6 0 10" stroke="${ca}" stroke-width="1.8" fill="none"/>`;
+  if(S.w==='elytra') o+=`<ellipse cx="${cx}" cy="28" rx="10" ry="13" fill="${cw}"/><path d="M${cx} 16 L${cx} 41" stroke="${cb}" stroke-width="1"/><ellipse cx="${cx-4}" cy="24" rx="2" ry="4" fill="#fff" opacity=".18"/>`;
+  if(S.w==='lady') o+=`<circle cx="${cx}" cy="27" r="11" fill="${cw}"/><path d="M${cx} 16 L${cx} 38" stroke="#1a1a1a" stroke-width="1"/>${[[-5,22],[5,22],[-6,30],[6,30],[0,34]].map(([x,y])=>`<circle cx="${cx+x}" cy="${y}" r="2" fill="#1a1a1a"/>`).join('')}`;
+  if(S.w==='roach') o+=`<ellipse cx="${cx}" cy="28" rx="9" ry="14" fill="${cw}"/><path d="M${cx} 18 L${cx} 42" stroke="${cb}" stroke-width=".8"/>`;
+  if(S.w==='shield') o+=`<path d="M${cx-10} 18 L${cx+10} 18 L${cx+8} 30 L${cx} 42 L${cx-8} 30Z" fill="${cw}"/><path d="M${cx-5} 18 L${cx+5} 18 L${cx} 30Z" fill="${ca}" opacity=".8"/>`;
+  if(S.w==='hopper') o+=`<path d="M${cx-4} 20 L${cx-3.4} 42 L${cx} 44 L${cx+3.4} 42 L${cx+4} 20Z" fill="${cw}" opacity=".9"/>`;
+  // thorax + head
+  o+=`<ellipse cx="${cx}" cy="${S.w==='mantis'?17:18}" rx="${(S.w==='elytra'||S.w==='lady'?6.4:4.6)*sm*wide}" ry="${(S.w==='mantis'?6:4.4)*sm}" fill="${S.w==='lady'?'#1a1a1a':cb}"/>`;
+  const hy=S.w==='mantis'?9:12;
+  if(S.x==='snout') o+=`<path d="M${cx-1} ${hy-2} L${cx} ${hy-9} L${cx+1} ${hy-2}Z" fill="${cb}"/>`;
+  if(S.x==='rake') o+=`<path d="M${cx-6} ${hy-1} L${cx-4} ${hy-5} L${cx-2} ${hy-2} L${cx} ${hy-6} L${cx+2} ${hy-2} L${cx+4} ${hy-5} L${cx+6} ${hy-1}Z" fill="${cb}"/>`;
+  o+=`<circle cx="${cx}" cy="${hy}" r="${(S.w==='mantis'?4:3.4)*sm*wide}" fill="${S.w==='lady'?'#1a1a1a':cb}"/>`;
+  const er=S.x==='redeye'?1.8:1.1*sm; o+=`<circle cx="${cx-2.2*sm}" cy="${hy-.6}" r="${er}" fill="${S.x==='redeye'?ca:'#1a1a1a'}"/><circle cx="${cx+2.2*sm}" cy="${hy-.6}" r="${er}" fill="${S.x==='redeye'?ca:'#1a1a1a'}"/>`;
+  return {svg:o,ar:1.33,vb:'0 0 64 48'};
+}
+function aaMammal(S){
+  const [cb,cl,cd,ca]=S.c; let o='';
+  if(S.sea){ const W=S.sea==='whale'?60:S.sea==='dugong'?50:46, cy=24, x0=4;
+    o+=`<path d="M${x0} ${cy} Q${x0+4} ${cy-10} ${x0+W*.5} ${cy-9} Q${x0+W*.85} ${cy-7} ${x0+W} ${cy-1} L${x0+W+4} ${cy-6} L${x0+W+3} ${cy+1} L${x0+W+4} ${cy+7} L${x0+W} ${cy+2} Q${x0+W*.6} ${cy+10} ${x0+8} ${cy+6} Q${x0} ${cy+4} ${x0} ${cy}Z" fill="${cb}"/>`+
+      `<path d="M${x0+3} ${cy+2} Q${x0+W*.4} ${cy+9} ${x0+W*.8} ${cy+3}" stroke="${cl}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/>`+
+      (S.sea==='dolphin'?`<path d="M${x0+W*.45} ${cy-9} L${x0+W*.55} ${cy-17} L${x0+W*.62} ${cy-8}Z" fill="${cb}"/><path d="M${x0} ${cy+1} L${x0-4} ${cy+2} L${x0} ${cy+3}Z" fill="${cb}"/>`:'')+
+      (S.sea==='whale'?`<path d="M${x0+W*.7} ${cy-8} L${x0+W*.74} ${cy-12} L${x0+W*.78} ${cy-7}Z" fill="${cb}"/>`:'')+
+      (S.sea==='dugong'?`<ellipse cx="${x0+2}" cy="${cy+2}" rx="4" ry="4" fill="${cd}"/>`:'')+
+      `<path d="M${x0+W*.3} ${cy+5} l-3 6 l6 -3Z" fill="${cd}"/>`+aaEye(x0+(S.sea==='whale'?10:8),cy-2,1.2);
+    return {svg:o,ar:1.6,vb:'0 0 70 44'}; }
+  if(S.bat){ o+=`<path d="M32 20 Q20 6 4 10 Q8 14 6 20 Q12 18 14 24 Q20 20 22 26 Q28 22 32 28 Q36 22 42 26 Q44 20 50 24 Q52 18 58 20 Q56 14 60 10 Q44 6 32 20Z" fill="${cd}"/><ellipse cx="32" cy="22" rx="5" ry="8" fill="${cb}"/><circle cx="32" cy="13" r="4.4" fill="${cb}"/><path d="M29 10 L28 4 L31 8Z M35 10 L36 4 L33 8Z" fill="${cb}"/>${aaEye(30.4,12.6,1)}${aaEye(33.6,12.6,1)}`; return {svg:o,ar:1.6,vb:'0 0 64 40'}; }
+  if(S.hog){ o+=`<path d="M14 30 Q14 14 32 12 Q50 12 52 30Z" fill="${cd}"/>${Array.from({length:14},(_,i)=>{const a=Math.PI*(i/13);const x=33-Math.cos(a)*19,y=30-Math.sin(a)*17;return `<path d="M${(33-Math.cos(a)*14).toFixed(1)} ${(30-Math.sin(a)*12).toFixed(1)} L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${cb}" stroke-width="1.6"/>`;}).join('')}<ellipse cx="18" cy="28" rx="8" ry="6" fill="${cl}"/><path d="M11 28 L5 30 L11 31Z" fill="${cl}"/><circle cx="5" cy="30" r="1.2" fill="#1a1a1a"/><ellipse cx="17" cy="21" rx="3" ry="4" fill="${cl}"/>${aaEye(13,26,1.2)}<path d="M20 32 l0 4 M44 32 l0 4" stroke="${cd}" stroke-width="2.4" stroke-linecap="round"/>`; return {svg:o,ar:1.6,vb:'0 0 64 40'}; }
+  if(S.jer){ o+=`<path d="M40 22 Q56 20 60 6" stroke="${cb}" stroke-width="1.6" fill="none"/><path d="M58 4 l4 -2 l-1 5Z" fill="${cd}"/><path d="M60 6 l3 -3" stroke="#fff" stroke-width="1.6"/><ellipse cx="34" cy="24" rx="9" ry="8" fill="${cb}"/><ellipse cx="32" cy="27" rx="6" ry="5" fill="${cl}"/><path d="M36 30 L40 38 L33 38" stroke="${cb}" stroke-width="2.6" fill="none" stroke-linejoin="round"/><circle cx="24" cy="18" r="5.4" fill="${cb}"/><path d="M25 14 L24 3 L29 12Z" fill="${cb}"/><path d="M26 12 L25.5 6" stroke="#e8b0a0" stroke-width="1"/>${aaEye(22,17,1.5)}<path d="M28 27 l-3 4" stroke="${cb}" stroke-width="1.4"/>`; return {svg:o,ar:1.6,vb:'0 0 64 40'}; }
+  const big=S.big?1.12:1, sm=S.small?.7:1; const L=[3,6,10,14][S.l||0]*(S.small?.8:1);
+  const rx=15*big*sm*(S.slim?.9:1), ry=7*big*sm, cx=36, cy=40-L-ry;
+  // tail (behind)
+  const tx=cx+rx-1, ty=cy-2;
+  const tails={bushy:`<path d="M${tx} ${ty} Q${tx+10} ${ty+2} ${tx+14} ${ty+10} Q${tx+6} ${ty+8} ${tx} ${ty+4}Z" fill="${cb}"/><path d="M${tx+11} ${ty+6} Q${tx+14} ${ty+9} ${tx+14} ${ty+10} Q${tx+11} ${ty+9.5} ${tx+9} ${ty+8}Z" fill="${S.k==='fox'?'#fff':cd}"/>`,
+    long:`<path d="M${tx} ${ty+1} Q${tx+10} ${ty-2} ${tx+12} ${ty-12}" stroke="${cb}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+    thin:`<path d="M${tx} ${ty+2} Q${tx+10} ${ty+4} ${tx+16} ${ty-2}" stroke="${S.c[0]}" stroke-width="1.2" fill="none"/>`,
+    tuft:`<path d="M${tx} ${ty+1} Q${tx+4} ${ty+4} ${tx+4} ${ty+12}" stroke="${cb}" stroke-width="1.6" fill="none"/><path d="M${tx+3} ${ty+11} l2 4 l-3 -1Z" fill="${cd}"/>`,
+    short:`<path d="M${tx} ${ty} l5 -2 l-1 4Z" fill="${cb}"/>`,puff:`<circle cx="${tx+1}" cy="${ty}" r="3" fill="${ca}"/>`,mid:`<path d="M${tx} ${ty+1} Q${tx+8} ${ty-2} ${tx+9} ${ty-8}" stroke="${cb}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+    horse:`<path d="M${tx} ${ty} Q${tx+8} ${ty+2} ${tx+7} ${ty+16} Q${tx+3} ${ty+10} ${tx} ${ty+5}Z" fill="${cd}"/>`};
+  o+=tails[S.t]||'';
+  // legs
+  const lw=S.big?3.4:S.small?1.8:2.6;
+  o+=[[cx-rx+5,0],[cx-rx+9,1],[cx+rx-8,0],[cx+rx-4,1]].map(([x,b])=>`<path d="M${x} ${cy+ry-2} L${x+(b?1:0)} 40" stroke="${cb}" opacity="${b?.75:1}" stroke-width="${lw}" stroke-linecap="round"/>`).join('');
+  // body
+  if(S.x==='hump') o+=`<path d="M${cx-8} ${cy-ry+2} Q${cx} ${cy-ry-11} ${cx+8} ${cy-ry+2}Z" fill="${cb}"/>`;
+  o+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${S.x==='wool'?'#f4eee4':cb}"/>`;
+  if(S.x==='wool') o+=Array.from({length:7},(_,i)=>`<circle cx="${cx-rx+4+i*((rx*2-8)/6)}" cy="${cy-ry+2}" r="3" fill="#f4eee4"/>`).join('');
+  else o+=`<ellipse cx="${cx-2}" cy="${cy+ry*.45}" rx="${rx*.7}" ry="${ry*.45}" fill="${cl}"/>`;
+  if(S.x==='stripes') o+=[0,1,2].map(i=>`<path d="M${cx-2+i*5} ${cy-ry+1} l-1.6 ${ry*.9}" stroke="${cd}" stroke-width="1.4" opacity=".6"/>`).join('');
+  if(S.x==='saddle') o+=`<path d="M${cx-rx+3} ${cy-2} Q${cx} ${cy-ry-2} ${cx+rx-1} ${cy-1}" stroke="${ca}" stroke-width="3.2" fill="none"/>`;
+  // neck + head
+  const n=S.n||0, hr=(S.big?6:5)*sm*(S.k==='cat'||S.k==='wildcat'?1.05:1);
+  const hx=cx-rx+1-n*2, hy=cy-ry+1-n*6-(S.l>=3?2:0);
+  if(n||S.l>=3) o+=`<path d="M${cx-rx+6} ${cy-1} L${hx+2} ${hy+1}" stroke="${cb}" stroke-width="${(S.big?7:5)*sm}" stroke-linecap="round"/>`;
+  if(S.x==='mane') o+=`<path d="M${cx-rx+8} ${cy-ry+1} Q${hx+6} ${hy-2} ${hx+3} ${hy-hr+1}" stroke="${cd}" stroke-width="2.6" fill="none"/>`;
+  // ears
+  const ear={point:`M${hx+1} ${hy-hr+1.5} L${hx+2.5} ${hy-hr-5} L${hx+5} ${hy-hr+2.4}Z`,cat:`M${hx-2} ${hy-hr+2} L${hx-1} ${hy-hr-3.6} L${hx+2} ${hy-hr+1}Z M${hx+2} ${hy-hr+1} L${hx+4.6} ${hy-hr-3.4} L${hx+5} ${hy-hr+2.6}Z`,
+    round:`M${hx+1} ${hy-hr+1.6} a2.4 2.4 0 1 1 4 1.6Z`,long:`M${hx+1} ${hy-hr+1.6} L${hx+3.4} ${hy-hr-9} L${hx+5} ${hy-hr+2}Z`,flop:`M${hx+2} ${hy-hr+1.6} Q${hx+7} ${hy-hr} ${hx+6} ${hy+2} L${hx+3} ${hy-1}Z`};
+  o+=`<path d="${ear[S.e]||ear.round}" fill="${S.e==='flop'?cd:cb}"/>`;
+  // horns
+  if(S.x==='horn_lyre') o+=`<path d="M${hx+1} ${hy-hr+1} Q${hx+4} ${hy-hr-7} ${hx+1} ${hy-hr-12} Q${hx+3} ${hy-hr-13} ${hx+3} ${hy-hr-11}" stroke="#3a2a1a" stroke-width="1.4" fill="none"/>`;
+  if(S.x==='horn_long') o+=`<path d="M${hx} ${hy-hr+1} L${hx+12} ${hy-hr-16}" stroke="#2a2420" stroke-width="1.6"/>`;
+  if(S.x==='horn_back') o+=`<path d="M${hx+1} ${hy-hr+1} Q${hx+6} ${hy-hr-6} ${hx+10} ${hy-hr-2}" stroke="#8a7a62" stroke-width="2" fill="none"/>`;
+  if(S.x==='horn_short') o+=`<path d="M${hx} ${hy-hr+1.4} q-1 -4 2 -5" stroke="#e8dcc0" stroke-width="1.8" fill="none"/>`;
+  // head + snout
+  const sn=S.sn||0;
+  o+=`<circle cx="${hx}" cy="${hy}" r="${hr}" fill="${cb}"/>`;
+  if(sn) o+=`<path d="M${hx-hr*.4} ${hy-hr*.55} L${hx-hr-sn*2.6} ${hy+.6} L${hx-hr-sn*2.6+1} ${hy+2.2} L${hx-hr*.3} ${hy+hr*.6}Z" fill="${cb}"/>`;
+  if(S.face) o+=`<path d="M${hx-hr-sn*2.6+1} ${hy+1} L${hx+1} ${hy-2} M${hx-hr*.2} ${hy-hr*.7} L${hx+.4} ${hy+hr*.8}" stroke="${cd}" stroke-width="1.8"/>`;
+  if(S.k==='badger') o+=`<path d="M${hx-hr} ${hy-2} L${hx+hr} ${hy-3.4}" stroke="${ca}" stroke-width="2.2"/>`;
+  o+=`<circle cx="${hx-hr-sn*2.6+.8}" cy="${hy+1.2}" r="${sm*1.1}" fill="#1a1a1a"/>`;
+  o+=aaEye(hx-hr*.25,hy-hr*.25,(S.k==='cat'||S.small?1.3:1.1));
+  if(S.dk) o+=`<circle cx="${hx}" cy="${hy}" r="${hr*.85}" fill="${cd}" opacity=".18"/>`;
+  return {svg:o,ar:1.33,vb:'0 -8 64 48'};
+}
+function animalArt(sp,kind){ const S=aaSpec(sp,kind); if(!S) return null; const r=S.g==='b'?aaBird(S):S.g==='i'?aaInsect(S):aaMammal(S);
+  return {svg:`<svg viewBox="${r.vb}" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">${r.svg}</svg>`,ar:r.ar}; }
+function animalArtHtml(sp,hpx,cls,kind){ const a=animalArt(sp,kind); if(!a) return ''; return `<span class="fa ${cls||''}" style="height:${hpx}px;width:${Math.round(hpx*a.ar)}px">${a.svg}</span>`; }
+
 /* a drawing sized to a box: height in px, width follows the drawing */
 function fishArtHtml(sp,hpx,cls){ const a=fishArt(sp); return `<span class="fa ${cls||''}" style="height:${hpx}px;width:${Math.round(hpx*a.ar)}px">${a.svg}</span>`; }
 let _fishIdSet=null;
@@ -7049,6 +7333,8 @@ const FIND_SHAPES=[
 const LONG_FAM=new Set('Belonidae Hemiramphidae Fistulariidae Sphyraenidae Istiophoridae Trichiuridae Chirocentridae'.split(' '));
 function findShape(sp){ if(LONG_FAM.has(sp.family)) return 'long'; const k=aqKind(sp); return k==='big'?'fish':k; }
 let _finder={q:'',shape:null,gulf:true};
+/* v1.120 (6 Dec, his ask): the catch finder, sea card and aquarium left the Collection; a catch is logged on the fish's own page */
+async function collOpenFish(){ showPanel('collections'); enterSection('collections'); collCurrentCat='fish'; await collLoadCategory('fish'); collGoTo('groups'); renderCollGroups(); }
 async function openCatchFinder(){
   _finder={q:'',shape:null,gulf:true};
   await collLoadCategory('fish'); collCurrentCat='fish';
@@ -13847,7 +14133,7 @@ async function renderStoreSection(){
   });
   const content=document.getElementById('storeContent');
   if(storeActiveTab==='title'){ renderStoreTitlesTab(content); return; }
-  if(storeActiveTab==='aquarium'){ renderStoreAquariumTab(content); return; }
+  if(storeActiveTab==='aquarium') storeActiveTab='background'; // v1.120: the aquarium tab is gone (his ask, 6 Dec)
   if(storeActiveTab==='powerups'){
     const ar=LANG==='ar', have=P.streakShields||0, can=(P.coins||0)>=SHIELD_PRICE&&have<SHIELD_MAX;
     content.innerHTML=`<div class="pu-card"><div class="pu-ic">🛡️</div><div class="pu-body"><h3>${ar?'درع السلسلة':'Streak shield'}</h3>
@@ -14637,7 +14923,7 @@ async function renderHomeCollectionPreview(){
   }
   { const rw=COSMETICS_CATALOG.find(c=>c.exclusiveNote&&c.exclusiveNote.startsWith('boss:')&&!(P.inventory&&P.inventory[c.id]));
     if(rw) html+=`<div class="home-preview-row" style="color:var(--heading);font-weight:700;"><span>🎁 ${LANG==='ar'?`اصطد الزعيم الأسطوري واربح خلفية «${escapeHtml(rw.nameAr)}»`:`Catch the legendary boss to win “${escapeHtml(rw.nameEn)}”`}</span></div>`; }
-  html+=`<span class="home-cta">${t('home_collection_cta')}</span> <button type="button" class="home-cta" id="homeCaughtBtn" style="margin-inline-start:12px;">🎣 ${LANG==='ar'?'صدت سمكة؟':'Caught a fish?'}</button>`;
+  html+=`<span class="home-cta">${t('home_collection_cta')}</span>`;
   el.innerHTML=html;
 }
 document.querySelectorAll('.home-preview-card[data-goto]').forEach(c=>c.addEventListener('click',e=>{
@@ -15625,8 +15911,8 @@ const ANIMAL_CATEGORIES=[
       {key:'weight', unit:'kg', labelAr:'أثقل وزن', labelEn:'Biggest weight'}
     ]},
   {id:'birds', icon:'🐦', nameAr:'طيور', nameEn:'Birds',
-    countLabelAr:'مرات المشاهدة', countLabelEn:'times sighted',
-    countIcon:'👁️', countAchLabelAr:'أكثر مشاهدة', countAchLabelEn:'Most sightings',
+    countLabelAr:'مرات التصوير', countLabelEn:'times photographed',
+    countIcon:'📸', countAchLabelAr:'أكثر تصوير', countAchLabelEn:'Most photographed',
     measurements:[
       {key:'length', unit:'cm', labelAr:'أطول طول', labelEn:'Longest length'},
       {key:'wingspan', unit:'cm', labelAr:'أكبر باع', labelEn:'Biggest wingspan'},
@@ -15658,7 +15944,7 @@ const ANIMAL_CATEGORIES=[
    record keyed by its id; entering or opening a group never touches any
    collectible's data, it only filters what's shown. */
 const ANIMAL_GROUPS={
-  fish:[{"id":"gulf_market","tier":"fav","icon":"⭐","nameAr":"أشهر سمك الكويت","nameEn":"Kuwait Favourites","hintAr":"السمك اللي تشوفه بسوق السمك وتصيده من الشاطئ — بأسمائه الكويتية","hintEn":"The fish you see at the market and catch from the shore — by their Kuwaiti names"},{"id":"groupers_seabass","tier":"main","icon":"🐟","nameAr":"هوامير","nameEn":"Groupers","hintAr":"جسم قوي وفم كبير، غالباً فيه نقط أو بقع، ويعيش عند الصخور","hintEn":"Chunky body, big mouth, usually spotted, lives around rocks"},{"id":"seabreams","tier":"main","icon":"🐟","nameAr":"شعوم ودنيس وشعري","nameEn":"Seabreams & Emperors","hintAr":"جسم عالي مضغوط، فم صغير وأسنان قوية، ولون فضي أو مصفر","hintEn":"Tall, flat-sided body, small mouth with strong teeth, silvery or yellowish"},{"id":"snappers_seabream","tier":"main","icon":"🐟","nameAr":"نهاش وعندق","nameEn":"Snappers & Threadfin Breams","hintAr":"النهاش غالباً أحمر أو وردي بأنياب؛ العندق صغير بزعانف فيها خيوط","hintEn":"Snappers are often red with fangs; threadfin breams are small with trailing fin threads"},{"id":"grunts_croakers","tier":"main","icon":"🐟","nameAr":"نقرور ونقّاق (طبال)","nameEn":"Grunts & Croakers","hintAr":"يطلع صوت \"قرقرة\" لما تصيده؛ النقرور فمه تحت ورأسه منحدر","hintEn":"They grunt or croak when caught; grunts have a sloping head and low mouth"},{"id":"jacks_trevallies","tier":"main","icon":"🐟","nameAr":"جش ونيزكة","nameEn":"Jacks, Trevallies & Scads","hintAr":"فضي ومضغوط، ذيل متشعب قوي، وقشور خشنة على الخط الجانبي قرب الذيل","hintEn":"Silvery and flat-sided, strong forked tail, hard scutes along the tail"},{"id":"mackerels_tuna","tier":"main","icon":"🐟","nameAr":"كنعد وتونة وماكريل","nameEn":"Mackerels & Tunas","hintAr":"سريعة جداً وجسمها مثل الطوربيد، وزعانف صغيرة ورا الظهر قرب الذيل","hintEn":"Torpedo-shaped speedsters with little finlets before the tail"},{"id":"barracudas_billfish","tier":"main","icon":"🗡️","nameAr":"باراكودا وسمك الشراع","nameEn":"Barracudas & Billfish","hintAr":"الباراكودا طويلة بأسنان حادة؛ الشراع والمارلين لهم منقار مثل الرمح","hintEn":"Barracudas are long with sharp teeth; sailfish and marlin have a spear bill"},{"id":"mullets","tier":"main","icon":"🐟","nameAr":"بياح وميد (بوري)","nameEn":"Mullets","hintAr":"أسطواني فضي برأس عريض وزعنفتين على الظهر، ويسبح بجماعات قرب الشاطئ","hintEn":"Round silvery body, broad head, two back fins, schools near the shore"},{"id":"herrings_sardines","tier":"main","icon":"🐟","nameAr":"صبور وسردين وأنشوفة","nameEn":"Shads, Sardines & Anchovies","hintAr":"صغيرة فضية تسبح بأسراب كبيرة؛ الصبور والخباط أكبرها","hintEn":"Small silvery schooling fish; shads and wolf-herrings are the big ones"},{"id":"other_catches","tier":"main","icon":"🎣","nameAr":"شيم وبياض وزمرور وغيرها","nameEn":"Other Common Catches","hintAr":"سمك ينصاد كثير بس ما له قسم خاص: شيم، بياض، زمرور، سمك المهر، سمك السحلية…","hintEn":"Frequent catches without their own section: threadfins, whitings, terapons, ponyfish, lizardfish…"},{"id":"needlefish","tier":"main","icon":"🗡️","nameAr":"حقول ونصف منقار وسمك طائر","nameEn":"Needlefish, Halfbeaks & Flyingfish","hintAr":"طويلة ونحيفة؛ الحقول فكه طويل مليان أسنان، والسمك الطائر زعانفه مثل الجناح","hintEn":"Long and thin; needlefish have long toothy jaws, flyingfish have wing-like fins"},{"id":"goatfish","tier":"main","icon":"🐟","nameAr":"سمك الماعز (سلطان إبراهيم)","nameEn":"Goatfish","hintAr":"له شاربين تحت الذقن يدوّر فيهم الأكل بالرمل","hintEn":"Two whiskers under the chin used to dig for food in the sand"},{"id":"flatfish","tier":"main","icon":"🥞","nameAr":"سمك مفلطح وموسى","nameEn":"Flatfish & Soles","hintAr":"مسطح ويرقد على جنب، والعينين الثنتين على نفس الجهة","hintEn":"Flat, lies on one side, both eyes on the same side"},{"id":"sharks_rays","tier":"main","icon":"🦈","nameAr":"قروش (جراجير)","nameEn":"Sharks","hintAr":"جسم انسيابي، زعنفة ظهرية مثلثة، وفتحات خياشيم على الجنب","hintEn":"Streamlined body, triangle back fin, gill slits on the side"},{"id":"rays","tier":"main","icon":"🪽","nameAr":"لخم وشفنين وسمك المنشار","nameEn":"Rays, Guitarfish & Sawfish","hintAr":"جسم مفلطح عريض مثل الطيارة، العيون فوق والفم تحت — انتبه من شوكة الذيل","hintEn":"Flat, wide body like a kite, eyes on top, mouth underneath — mind the tail sting"},{"id":"scorpionfish_venomous","tier":"main","icon":"⚠️","nameAr":"واحر وسمك العقرب والحجر","nameEn":"Flatheads & Scorpionfish","hintAr":"رأس كبير وشوك كثير. سمك الحجر والعقرب والأسد سام — لا تلمس الشوك!","hintEn":"Big spiny head. Stonefish, scorpionfish and lionfish are venomous — don’t touch the spines!"},{"id":"triggerfish_puffers","tier":"main","icon":"🐡","nameAr":"ينفوخ وزناد وصندوق","nameEn":"Puffers, Triggers & Boxfish","hintAr":"الينفوخ ينتفخ لما يخاف وهو سام؛ الزناد له شوكة ظهر يقفلها؛ الصندوق جسمه مثل العلبة","hintEn":"Puffers inflate and are poisonous; triggerfish lock a back spine; boxfish are box-shaped"},{"id":"rabbitfish_surgeonfish","tier":"main","icon":"🐟","nameAr":"صافي وسمك الجراح","nameEn":"Rabbitfish & Surgeonfish","hintAr":"الصافي فمه صغير مثل الأرنب وشوكه يلسع؛ الجراح عنده شفرة حادة عند الذيل","hintEn":"Rabbitfish have a small rabbit-like mouth and stinging spines; surgeonfish have a blade by the tail"},{"id":"wrasses_parrotfish","tier":"main","icon":"🐠","nameAr":"لبروس وسمك الببغاء","nameEn":"Wrasses & Parrotfish","hintAr":"ألوان قوية؛ سمك الببغاء أسنانه ملتحمة مثل المنقار","hintEn":"Bright colours; parrotfish have fused teeth like a beak"},{"id":"catfish_bottom","tier":"main","icon":"🐟","nameAr":"سلور (سمك القط) وسمك الضفدع","nameEn":"Catfish & Toadfish","hintAr":"شوارب حول الفم وشوكة مؤلمة بالزعانف","hintEn":"Whiskers around the mouth and painful fin spines"},{"id":"eels","tier":"main","icon":"🐍","nameAr":"ثعابين البحر (موراي)","nameEn":"Eels & Morays","hintAr":"طويل مثل الحية وبدون زعانف جانبية واضحة","hintEn":"Snake-like, without obvious side fins"},{"id":"reef_misc","tier":"small","icon":"🐠","nameAr":"سمك الشعاب الصغير","nameEn":"Small Reef Fish","hintAr":"صغيرة وملونة تعيش بين المرجان — نادراً تنصاد بالسنارة","hintEn":"Small colourful coral fish — rarely caught on a line"},{"id":"gobies_blennies","tier":"small","icon":"🐟","nameAr":"قوبيون وبليني ونطاط الطين","nameEn":"Gobies, Blennies & Mudskippers","hintAr":"صغيرة جداً تعيش بالقاع أو بين الصخور؛ نطاط الطين يمشي على الطين","hintEn":"Tiny bottom and rock dwellers; mudskippers walk on mud"},{"id":"seahorses_pipefish","tier":"small","icon":"🐴","nameAr":"فرس البحر وسمكة الأنبوب","nameEn":"Seahorses & Pipefish","hintAr":"جسم مغطى بحلقات عظمية وبوز مثل الأنبوب","hintEn":"Body covered in bony rings, tube-like snout"},{"id":"small_misc","tier":"small","icon":"🔬","nameAr":"سمك صغير جداً","nameEn":"Tiny Fish","hintAr":"سمك الفضة والكيليفش وغيرها — صغيرة وما تنصاد عادةً","hintEn":"Silversides, killifish and other tiny fish rarely caught"}],
+  fish:[{"id":"groupers_seabass","tier":"main","icon":"🐟","nameAr":"هوامير","nameEn":"Groupers","hintAr":"جسم قوي وفم كبير، غالباً فيه نقط أو بقع، ويعيش عند الصخور","hintEn":"Chunky body, big mouth, usually spotted, lives around rocks"},{"id":"seabreams","tier":"main","icon":"🐟","nameAr":"شعوم ودنيس وشعري","nameEn":"Seabreams & Emperors","hintAr":"جسم عالي مضغوط، فم صغير وأسنان قوية، ولون فضي أو مصفر","hintEn":"Tall, flat-sided body, small mouth with strong teeth, silvery or yellowish"},{"id":"snappers_seabream","tier":"main","icon":"🐟","nameAr":"نهاش وعندق","nameEn":"Snappers & Threadfin Breams","hintAr":"النهاش غالباً أحمر أو وردي بأنياب؛ العندق صغير بزعانف فيها خيوط","hintEn":"Snappers are often red with fangs; threadfin breams are small with trailing fin threads"},{"id":"grunts_croakers","tier":"main","icon":"🐟","nameAr":"نقرور ونقّاق (طبال)","nameEn":"Grunts & Croakers","hintAr":"يطلع صوت \"قرقرة\" لما تصيده؛ النقرور فمه تحت ورأسه منحدر","hintEn":"They grunt or croak when caught; grunts have a sloping head and low mouth"},{"id":"jacks_trevallies","tier":"main","icon":"🐟","nameAr":"جش ونيزكة","nameEn":"Jacks, Trevallies & Scads","hintAr":"فضي ومضغوط، ذيل متشعب قوي، وقشور خشنة على الخط الجانبي قرب الذيل","hintEn":"Silvery and flat-sided, strong forked tail, hard scutes along the tail"},{"id":"mackerels_tuna","tier":"main","icon":"🐟","nameAr":"كنعد وتونة وماكريل","nameEn":"Mackerels & Tunas","hintAr":"سريعة جداً وجسمها مثل الطوربيد، وزعانف صغيرة ورا الظهر قرب الذيل","hintEn":"Torpedo-shaped speedsters with little finlets before the tail"},{"id":"barracudas_billfish","tier":"main","icon":"🗡️","nameAr":"باراكودا وسمك الشراع","nameEn":"Barracudas & Billfish","hintAr":"الباراكودا طويلة بأسنان حادة؛ الشراع والمارلين لهم منقار مثل الرمح","hintEn":"Barracudas are long with sharp teeth; sailfish and marlin have a spear bill"},{"id":"mullets","tier":"main","icon":"🐟","nameAr":"بياح وميد (بوري)","nameEn":"Mullets","hintAr":"أسطواني فضي برأس عريض وزعنفتين على الظهر، ويسبح بجماعات قرب الشاطئ","hintEn":"Round silvery body, broad head, two back fins, schools near the shore"},{"id":"herrings_sardines","tier":"main","icon":"🐟","nameAr":"صبور وسردين وأنشوفة","nameEn":"Shads, Sardines & Anchovies","hintAr":"صغيرة فضية تسبح بأسراب كبيرة؛ الصبور والخباط أكبرها","hintEn":"Small silvery schooling fish; shads and wolf-herrings are the big ones"},{"id":"other_catches","tier":"main","icon":"🎣","nameAr":"شيم وبياض وزمرور وغيرها","nameEn":"Other Common Catches","hintAr":"سمك ينصاد كثير بس ما له قسم خاص: شيم، بياض، زمرور، سمك المهر، سمك السحلية…","hintEn":"Frequent catches without their own section: threadfins, whitings, terapons, ponyfish, lizardfish…"},{"id":"needlefish","tier":"main","icon":"🗡️","nameAr":"حقول ونصف منقار وسمك طائر","nameEn":"Needlefish, Halfbeaks & Flyingfish","hintAr":"طويلة ونحيفة؛ الحقول فكه طويل مليان أسنان، والسمك الطائر زعانفه مثل الجناح","hintEn":"Long and thin; needlefish have long toothy jaws, flyingfish have wing-like fins"},{"id":"goatfish","tier":"main","icon":"🐟","nameAr":"سمك الماعز (سلطان إبراهيم)","nameEn":"Goatfish","hintAr":"له شاربين تحت الذقن يدوّر فيهم الأكل بالرمل","hintEn":"Two whiskers under the chin used to dig for food in the sand"},{"id":"flatfish","tier":"main","icon":"🥞","nameAr":"سمك مفلطح وموسى","nameEn":"Flatfish & Soles","hintAr":"مسطح ويرقد على جنب، والعينين الثنتين على نفس الجهة","hintEn":"Flat, lies on one side, both eyes on the same side"},{"id":"sharks_rays","tier":"main","icon":"🦈","nameAr":"قروش (جراجير)","nameEn":"Sharks","hintAr":"جسم انسيابي، زعنفة ظهرية مثلثة، وفتحات خياشيم على الجنب","hintEn":"Streamlined body, triangle back fin, gill slits on the side"},{"id":"rays","tier":"main","icon":"🪽","nameAr":"لخم وشفنين وسمك المنشار","nameEn":"Rays, Guitarfish & Sawfish","hintAr":"جسم مفلطح عريض مثل الطيارة، العيون فوق والفم تحت — انتبه من شوكة الذيل","hintEn":"Flat, wide body like a kite, eyes on top, mouth underneath — mind the tail sting"},{"id":"scorpionfish_venomous","tier":"main","icon":"⚠️","nameAr":"واحر وسمك العقرب والحجر","nameEn":"Flatheads & Scorpionfish","hintAr":"رأس كبير وشوك كثير. سمك الحجر والعقرب والأسد سام — لا تلمس الشوك!","hintEn":"Big spiny head. Stonefish, scorpionfish and lionfish are venomous — don’t touch the spines!"},{"id":"triggerfish_puffers","tier":"main","icon":"🐡","nameAr":"ينفوخ وزناد وصندوق","nameEn":"Puffers, Triggers & Boxfish","hintAr":"الينفوخ ينتفخ لما يخاف وهو سام؛ الزناد له شوكة ظهر يقفلها؛ الصندوق جسمه مثل العلبة","hintEn":"Puffers inflate and are poisonous; triggerfish lock a back spine; boxfish are box-shaped"},{"id":"rabbitfish_surgeonfish","tier":"main","icon":"🐟","nameAr":"صافي وسمك الجراح","nameEn":"Rabbitfish & Surgeonfish","hintAr":"الصافي فمه صغير مثل الأرنب وشوكه يلسع؛ الجراح عنده شفرة حادة عند الذيل","hintEn":"Rabbitfish have a small rabbit-like mouth and stinging spines; surgeonfish have a blade by the tail"},{"id":"wrasses_parrotfish","tier":"main","icon":"🐠","nameAr":"لبروس وسمك الببغاء","nameEn":"Wrasses & Parrotfish","hintAr":"ألوان قوية؛ سمك الببغاء أسنانه ملتحمة مثل المنقار","hintEn":"Bright colours; parrotfish have fused teeth like a beak"},{"id":"catfish_bottom","tier":"main","icon":"🐟","nameAr":"سلور (سمك القط) وسمك الضفدع","nameEn":"Catfish & Toadfish","hintAr":"شوارب حول الفم وشوكة مؤلمة بالزعانف","hintEn":"Whiskers around the mouth and painful fin spines"},{"id":"eels","tier":"main","icon":"🐍","nameAr":"ثعابين البحر (موراي)","nameEn":"Eels & Morays","hintAr":"طويل مثل الحية وبدون زعانف جانبية واضحة","hintEn":"Snake-like, without obvious side fins"},{"id":"reef_misc","tier":"small","icon":"🐠","nameAr":"سمك الشعاب الصغير","nameEn":"Small Reef Fish","hintAr":"صغيرة وملونة تعيش بين المرجان — نادراً تنصاد بالسنارة","hintEn":"Small colourful coral fish — rarely caught on a line"},{"id":"gobies_blennies","tier":"small","icon":"🐟","nameAr":"قوبيون وبليني ونطاط الطين","nameEn":"Gobies, Blennies & Mudskippers","hintAr":"صغيرة جداً تعيش بالقاع أو بين الصخور؛ نطاط الطين يمشي على الطين","hintEn":"Tiny bottom and rock dwellers; mudskippers walk on mud"},{"id":"seahorses_pipefish","tier":"small","icon":"🐴","nameAr":"فرس البحر وسمكة الأنبوب","nameEn":"Seahorses & Pipefish","hintAr":"جسم مغطى بحلقات عظمية وبوز مثل الأنبوب","hintEn":"Body covered in bony rings, tube-like snout"},{"id":"small_misc","tier":"small","icon":"🔬","nameAr":"سمك صغير جداً","nameEn":"Tiny Fish","hintAr":"سمك الفضة والكيليفش وغيرها — صغيرة وما تنصاد عادةً","hintEn":"Silversides, killifish and other tiny fish rarely caught"}],
   birds:[{"id":"raptors","icon":"🦅","nameAr":"جوارح (صقور)","nameEn":"Birds of Prey","hintAr":"مخالب قوية ومنقار معقوف للصيد","hintEn":"Strong talons and a hooked bill for hunting"},{"id":"garden_urban","icon":"🐦","nameAr":"طيور البيت والحدايق","nameEn":"Garden & City Birds","hintAr":"الطيور اللي تشوفها كل يوم بالفريج والحدايق","hintEn":"Birds you see every day around homes and parks"},{"id":"waterbirds","icon":"🦩","nameAr":"طيور البحر والسبخات","nameEn":"Sea & Shore Birds","hintAr":"عند البحر والسواحل والسبخات","hintEn":"At the sea, beaches and salt flats"}],
   mammals:[{"id":"wild_land","icon":"🦊","nameAr":"حيوانات البر","nameEn":"Wild Desert Animals","hintAr":"تعيش بالبر والصحراء — أغلبها تطلع بالليل","hintEn":"Desert and countryside animals — most come out at night"},{"id":"pets_farm","icon":"🐪","nameAr":"أليفة ومواشي","nameEn":"Pets & Farm Animals","hintAr":"القطط والإبل — سجّل سلالة قطتك","hintEn":"Cats and camels — log your cat’s breed"},{"id":"marine_mammals","icon":"🐬","nameAr":"ثدييات البحر","nameEn":"Sea Mammals","hintAr":"تتنفس هوا وتطلع للسطح","hintEn":"They breathe air and come up to the surface"}],
   insects:[{"id":"pollinators","icon":"🐝","nameAr":"نحل وفراشات","nameEn":"Bees & Butterflies","hintAr":"تزور الورد وتنقل حبوب اللقاح","hintEn":"Visit flowers and carry pollen"},{"id":"beetles","icon":"🪲","nameAr":"خنافس","nameEn":"Beetles","hintAr":"جناحها الأمامي قاسي مثل الدرع","hintEn":"Front wings are hard like a shield"},{"id":"other_insects","icon":"🦗","nameAr":"حشرات ثانية","nameEn":"Other Insects","hintAr":"جراد ونمل ويعاسيب وغيرها","hintEn":"Locusts, ants, dragonflies and more"}]
@@ -15723,6 +16009,16 @@ const SPECIES_DB={
    (migrateMergedSpecies). */
 const COLL_EXTRA={"birds":{"hudhud":{"img":"Common Hoopoe Photograph By Shantanu Kuveskar.jpg","tipAr":"تاج ريش برتقالي على الرأس، منقار طويل معقوف شوي، وجناحين مخططين أبيض وأسود","tipEn":"Orange crest on the head, long slightly curved bill, black-and-white striped wings"},"saqr_alharr":{"img":"Falco cherrug 1 (Bohuš Číčel).jpg","tipAr":"صقر كبير بني فاتح، يصيد بالطيران السريع — طير الصقارين المشهور","tipEn":"Large pale-brown falcon, a fast hunter — the classic falconer’s bird"},"hamam":{"img":"Columba livia (Rock Dove, wild), Duncansby Head, Caithness, Scotland 1.jpg","tipAr":"رمادي مزرق، رقبته فيها لمعة خضرا وبنفسجية، وخطين سود على الجناح","tipEn":"Blue-grey, shiny green-purple neck, two black bars on the wing"},"waraawir":{"img":"Green Bee-eater (Merops orientalis) @ Madayippara.jpg","tipAr":"أخضر لامع صغير، منقار رفيع معقوف، وريشتين طوال بالذيل","tipEn":"Small shiny green bird, thin curved bill, two long tail streamers"},"ghurab":{"img":"House-Crow444.jpg","tipAr":"أسود ورقبته رمادية، صوته عالي ويعيش بالمدينة","tipEn":"Black with a grey neck, loud call, lives in the city"},"flamingo":{"img":"Flamant rose Thyna009.jpg","tipAr":"وردي فاتح برجلين طوال ورقبة طويلة، ومنقار معقوف لتحت","tipEn":"Pale pink with long legs and neck, bill bent downwards"},"asfour":{"img":"House sparrow male in Prospect Park (53532).jpg","tipAr":"صغير بني، والذكر عنده رأس رمادي ورقبة سودا","tipEn":"Small and brown; the male has a grey cap and black bib"},"nawras":{"img":"Black-headed Gull - St James's Park, London - Nov 2006.jpg","tipAr":"نورس أبيض بجناح رمادي، وبالصيف رأسه بني غامق","tipEn":"White gull with grey wings; dark brown head in summer"},"eurasian_collared_dove":{"img":"Streptopelia decaocto, Hărman, România (34881606270).jpg","tipAr":"رمادي بيجي وعنده طوق أسود ورا الرقبة","tipEn":"Grey-beige with a black collar at the back of the neck"},"common_kestrel":{"img":"Common kestrel falco tinnunculus.jpg","tipAr":"صقر صغير بني محمر فيه نقط، يرفرف واقف بالهوا قبل لا ينقض","tipEn":"Small spotted rufous falcon that hovers in place before diving"}},"mammals":{"red_fox":{"img":"Portrait of a red fox in Rautas fjällurskog (cropped).jpg","tipAr":"ثعلب بني محمر، ذيله منفوش وطرفه أبيض","tipEn":"Reddish-brown fox with a bushy white-tipped tail","group":"wild_land"},"gazelle":{"img":"Gazella gazella.jpg","tipAr":"غزال رشيق بني فاتح، بطنه أبيض وخط غامق على الجنب","tipEn":"Slender light-brown gazelle, white belly, dark side stripe","group":"wild_land"},"camel":{"img":"Camelcalf-feeding.jpg","tipAr":"سنام واحد، رقبة طويلة، ورجول طويلة للرمل","tipEn":"One hump, long neck, long legs for sand","group":"pets_farm"},"cat":{"img":"Cat November 2010-1a.jpg","tipAr":"القطة اللي بالبيت — سجّل سلالتها تحت","tipEn":"The house cat — log its breed below","group":"pets_farm"},"hedgehog":{"img":"Hemiechinus auritus or Long-eared Hedgehog, Trans-Altai Gobi,Ömnögovi Province, South Mongolia.JPG","tipAr":"قنفذ صغير بأذنين طوال واضحة وشوك على الظهر","tipEn":"Small hedgehog with big obvious ears and a spiny back","group":"wild_land"},"bat":{"img":"Rousettus egypticus.jpg","tipAr":"خفاش بني بوجه يشبه الكلب، ياكل الفواكه ويطلع بالليل","tipEn":"Brown bat with a dog-like face, eats fruit, flies at night","group":"wild_land"},"dolphin":{"img":"Tursiops aduncus, Port River, Adelaide, Australia - 2003.jpg","tipAr":"دلفين رمادي بخشم قصير، يسبح بمجموعات قرب الساحل","tipEn":"Grey dolphin with a short beak, swims in groups near the coast","group":"marine_mammals"},"jerboa":{"img":"Jaculus jaculus.jpg","tipAr":"قارض صغير يقفز على رجلين طوال مثل الكنغر، وذيله طويل بطرف منفوش","tipEn":"Small hopping rodent with long kangaroo-like legs and a tufted tail","group":"wild_land"},"arabian_oryx":{"img":"Oryx.jpeg","tipAr":"أبيض بقرون طويلة مستقيمة، وعلامات سودا على الوجه والرجول","tipEn":"White antelope with long straight horns and dark face and leg markings","group":"wild_land"},"arabian_wolf":{"tipAr":"ذئب صغير نحيف لونه رملي، أذونه كبيرة","tipEn":"Small, lean, sandy-coloured wolf with large ears","group":"wild_land"},"cape_hare":{"img":"Cape Hare, near Prince Albert, Western Cape, South Africa - panoramio.jpg","tipAr":"أرنب بري بأذنين طوال جداً، ويركض بسرعة بالصحراء","tipEn":"Wild hare with very long ears, a fast desert runner","group":"wild_land"}},"insects":{"honeybee":{"img":"(MHNT) Apis mellifera (female) - on viburnum tinus flowers.jpg","tipAr":"نحلة بخطوط بنية وصفرا، تجمع الرحيق من الورد","tipEn":"Brown-and-yellow striped bee collecting nectar"},"ladybug":{"img":"BIEDRONA.JPG","tipAr":"خنفسة حمرا صغيرة فيها ٧ نقاط سودا","tipEn":"Small red beetle with 7 black spots"},"dragonfly":{"img":"Anax junius.JPG","tipAr":"جسم طويل وأربع أجنحة شفافة، يطير بسرعة فوق الماي","tipEn":"Long body and four clear wings, fast flier over water"},"butterfly":{"img":"Close wing position of Vanessa cardui, Linnaeus, 1758 – Painted Lady WLB.jpg","tipAr":"فراشة برتقالية فيها بقع سودا وأطراف بيضا","tipEn":"Orange butterfly with black patches and white-spotted tips"},"ant":{"img":"Lasius.niger.-.lindsey.jpg","tipAr":"نملة سودا صغيرة تمشي بطوابير","tipEn":"Small black ant that walks in trails"},"locust":{"img":"Desert.locust.arp.jpg","tipAr":"جرادة كبيرة صفرا أو وردية، تطير بأسراب","tipEn":"Large yellow or pinkish grasshopper that flies in swarms"},"mantis":{"img":"Mantis religiosa MHNT entière.jpg","tipAr":"حشرة خضرا أو بنية، رجولها الأمامية مطوية مثل الملقط","tipEn":"Green or brown insect with folded grabbing front legs"},"beetle":{"img":"Scarabaeus.sacer.jpg","tipAr":"جعران أسود يدحرج كرة روث","tipEn":"Black beetle that rolls a ball of dung"}}};
 (function applyCollExtra(){ for(const [cat,m] of Object.entries(COLL_EXTRA)) (SPECIES_DB[cat]||[]).forEach(sp=>Object.assign(sp,m[sp.id]||{})); })();
+/* v1.120 (6 Dec, Nuwaibi): the full Kuwait lists — birds (Avibase/KORC checklist), mammals, insects (+ scorpions & spiders) — replace the
+   40-species starter set. Old ids are kept, so nothing he already collected moves; an old tip/photo stays only when it is the same species. */
+(function applyKuwaitLists(){ const A=window.__SP_ANIMALS||{};
+  for(const c of ['birds','mammals','insects']){ const a=A[c]; if(!a||!a.species||!a.species.length) continue;
+    const old={}; (SPECIES_DB[c]||[]).forEach(x=>old[x.id]=x);
+    SPECIES_DB[c]=a.species.map(x=>{ const o=old[x.id]; if(!o) return x; const y={...x};
+      if(o.variants) y.variants=o.variants;
+      if(o.sci===x.sci){ ['tipAr','tipEn'].forEach(k=>{ if(o[k]&&!y[k]) y[k]=o[k]; }); if(o.img&&!y.img) y.img=o.img; }
+      return y; });
+    if(a.groups&&a.groups.length) ANIMAL_GROUPS[c]=a.groups; } })();
 const COLL_ID_MERGE={fish:{"balol":"hamour","sbeiti":"sparidentex_hasta","mzizi":"sparidentex_hasta","newaibi":"otolithes_ruber","sheem":"eleutheronema_tetradactylum","sheam":"acanthopagrus_arabicus","yellow_sheam":"acanthopagrus_arabicus","faskar":"acanthopagrus_bifasciatus","wahar":"platycephalus_indicus","shmahi":"johnius_carutta","bayah":"mugil_cephalus","yawafa":"nematalosa_nasus","bazeemi":"scolopsis_taeniata","khabbat":"chirocentrus_dorab","hagool":"tylosurus_crocodilus","qarqoofan":"rhabdosargus_haffara","zimrour":"terapon_puta"}};
 function collImgUrl(sp,w){ return sp&&sp.img?'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(sp.img)+'?width='+(w||240):null; }
 /* one thumbnail rule everywhere: your own photo, else the reference photo, else the emoji */
@@ -15731,6 +16027,7 @@ function collThumbHtml(sp,collected,ownPhoto){
   const u=collImgUrl(sp,160);
   if(u) return `<img class="ref" loading="lazy" src="${u}" alt="" onerror="this.replaceWith(document.createTextNode('${sp.icon||'🐟'}'))">${collected?'':'<span class="lock-ic">🔒</span>'}`;
   if(collIsFish(sp)) return fishArtHtml(sp,34,'in-thumb')+(collected?'':'<span class="lock-ic">🔒</span>');
+  const aa=animalArtHtml(sp,34,'in-thumb'); if(aa) return aa+(collected?'':'<span class="lock-ic">🔒</span>');
   return collected?(sp.icon||'🐟'):('<span class="lock-ic">🔒</span>'+(sp.icon||'🐟'));
 }
 /* folds a {speciesId:count} map from an older app version onto today's ids */
@@ -15781,6 +16078,12 @@ let collSort='rarity'; // rarity (default: Legendary->Common) | alpha | count | 
 let collSearch='';
 
 function collCategoryConfig(catId){ return ANIMAL_CATEGORIES.find(c=>c.id===catId); }
+/* v1.120 (6 Dec, his rule): a fish you can hook is a catch challenge; one nobody can hook (or banned: sharks, rays) only needs a sighting;
+   birds and insects are "caught" with the camera; mammals are seen */
+function collMode(catId,sp){ if(catId==='fish') return (sp&&sp.mode)||'catch'; return catId==='mammals'?'see':'photo'; }
+const COLL_MODE_LBL={catch:['🎣 تحدي: صيده','🎣 Catch it'],see:['👁️ يكفي تشوفه','👁️ Spot it'],photo:['📸 صيده بالكاميرا','📸 Photo it']};
+function collModeLbl(catId,sp){ const l=COLL_MODE_LBL[collMode(catId,sp)]; return LANG==='ar'?l[0]:l[1]; }
+function collCountLbl(cat,sp){ if(cat.id==='fish'&&collMode('fish',sp)==='see') return LANG==='ar'?'مرات المشاهدة':'times sighted'; return LANG==='ar'?cat.countLabelAr:cat.countLabelEn; }
 function collGroupList(catId){ return ANIMAL_GROUPS[catId]||[]; }
 function collGroupConfig(catId,groupId){ return collGroupList(catId).find(g=>g.id===groupId); }
 function collGroupName(g){ return LANG==='ar'?g.nameAr:g.nameEn; }
@@ -15882,7 +16185,7 @@ function collBack(){
   else if(target==='animals') renderCollAnimals();
 }
 document.getElementById('collectionsBackBtn').addEventListener('click',collBack);
-function enterCollections(){ collStack=['root']; collShowView('root'); renderCollRoot(); renderCollFinderCard(); renderSeaCard(); renderAquarium(document.getElementById('collAquarium'),true); }
+function enterCollections(){ collStack=['root']; collShowView('root'); renderCollRoot(); }
 /* Every Collections render function reads LANG live, but nothing re-ran
    them on a language switch — so whatever screen was already drawn just
    stayed in its old language until the user re-entered it. Re-render
@@ -16001,7 +16304,8 @@ function renderCollGroups(){
   const card=g=>{
     const list=all.filter(sp=>sp.group===g.id); if(!list.length) return '';
     const got=list.filter(sp=>collIsCollected(collRecord(sp.id))).length, pct=Math.round(got/list.length*100);
-    const art=collCurrentCat==='fish'&&FISH_GROUP_ART[g.id]?fishArtHtml(FISH_GROUP_ART[g.id],g.tier==='fav'?64:48):`<span class="ic">${g.icon}</span>`;
+    const gk=collCurrentCat!=='fish'&&(g.art||(AA_GROUP_KIND[collCurrentCat]||{})[g.id]);
+    const art=collCurrentCat==='fish'&&FISH_GROUP_ART[g.id]?fishArtHtml(FISH_GROUP_ART[g.id],g.tier==='fav'?64:48):(gk?animalArtHtml({id:g.id,__group:1},48,'',gk):`<span class="ic">${g.icon}</span>`);
     return `<div class="coll-cat-card coll-grp-card${g.tier==='fav'?' fav':''}" data-group="${g.id}">
       <div class="art">${art}${g.tier==='fav'?'<span class="fav-star">⭐</span>':''}</div>
       <div class="ttl">${escapeHtml(collGroupName(g))}</div>
@@ -16012,8 +16316,7 @@ function renderCollGroups(){
   const small=groups.filter(g=>g.tier==='small');
   const smallN=all.filter(sp=>small.some(g=>g.id===sp.group)).length;
   grid.innerHTML=`
-    <div class="coll-allsearch"><input type="search" class="setup-input" id="collAllSearch" placeholder="${ar?`🔎 ابحث بكل ${all.length} — بأي اسم تعرفه`:`🔎 Search all ${all.length} — any name you know`}" autocomplete="off">
-      ${collCurrentCat==='fish'?`<button type="button" class="coll-shape-btn" id="collShapeBtn">🎣 ${ar?'ما تعرف اسمها؟ دوّرها بالشكل':'Don’t know the name? Find it by shape'}</button>`:''}</div>
+    <div class="coll-allsearch"><input type="search" class="setup-input" id="collAllSearch" placeholder="${ar?`🔎 ابحث بكل ${all.length} — بأي اسم تعرفه`:`🔎 Search all ${all.length} — any name you know`}" autocomplete="off"></div>
     ${groups.filter(g=>g.tier!=='small').map(card).join('')}
     ${small.length?`<details class="coll-small-sec"${collSmallOpen?' open':''}><summary>🔬 ${ar?'سمك صغير ونادر ينصاد':'Tiny & rarely-caught fish'} <span class="num">(${smallN})</span><span class="chev">⌄</span></summary><div class="coll-grid coll-grid-2">${small.map(card).join('')}</div></details>`:''}`;
   grid.querySelectorAll('.coll-grp-card').forEach(el=>{
@@ -16157,7 +16460,7 @@ function renderCollSpeciesGrid(){
       <div class="thumb">${thumbInner}</div>
       <div class="name">${escapeHtml(collName(sp))}</div>
       ${sub?`<div class="alt">${escapeHtml(sub)}</div>`:''}
-      <div class="meta">${collected?(collCatchCount(rec)+' '+(LANG==='ar'?cat.countLabelAr:cat.countLabelEn)):(LANG==='ar'?'غير مجموع':'Not collected')}</div>
+      <div class="meta">${collected?(collCatchCount(rec)+' '+collCountLbl(cat,sp)):(LANG==='ar'?'غير مجموع':'Not collected')}</div>
     </div>`;
   }).join('');
   grid.querySelectorAll('.coll-species-card').forEach(cardEl=>{
@@ -16233,13 +16536,14 @@ async function renderCollSpeciesDetail(){
 
   const el=document.getElementById('collSpeciesDetail');
   el.innerHTML=`
-    <div class="coll-detail-photo ${photo?'':'is-reference'} ${!photo&&(sp.img||collIsFish(sp))?'has-ref':''} ${collected?'tier-'+sp.rarity:''}">
-      ${photo?`<img src="${photo.dataUrl}" alt="">`:(sp.img?`<img src="${collImgUrl(sp,480)}" alt="" onerror="this.replaceWith(document.createTextNode('${sp.icon||'🐟'}'))">`:(collIsFish(sp)?fishArtHtml(sp,110):sp.icon))}
-      <span class="coll-photo-tag ${photo?'mine':'reference'}">${photo?(LANG==='ar'?'📷 صورتي':'📷 My photo'):(sp.img?(LANG==='ar'?'صورة مرجعية · ويكيميديا':'Reference photo · Wikimedia'):(collIsFish(sp)?(LANG==='ar'?'رسمة توضيحية':'Illustration'):(LANG==='ar'?'صورة مرجعية':'Reference image')))}</span>
+    <div class="coll-detail-photo ${photo?'':'is-reference'} ${!photo&&(sp.img||collIsFish(sp)||aaKindOf(sp))?'has-ref':''} ${collected?'tier-'+sp.rarity:''}">
+      ${photo?`<img src="${photo.dataUrl}" alt="">`:(sp.img?`<img src="${collImgUrl(sp,480)}" alt="" onerror="this.replaceWith(document.createTextNode('${sp.icon||'🐟'}'))">`:(collIsFish(sp)?fishArtHtml(sp,110):(animalArtHtml(sp,110)||sp.icon)))}
+      <span class="coll-photo-tag ${photo?'mine':'reference'}">${photo?(LANG==='ar'?'📷 صورتي':'📷 My photo'):(sp.img?(LANG==='ar'?'صورة مرجعية · ويكيميديا':'Reference photo · Wikimedia'):(collIsFish(sp)||aaKindOf(sp)?(LANG==='ar'?'رسمة توضيحية':'Illustration'):(LANG==='ar'?'صورة مرجعية':'Reference image')))}</span>
     </div>
     <div class="coll-pill-row">
       <span class="coll-status-pill ${collected?'collected':'locked'}">${collected?(LANG==='ar'?'✅ مجموع':'✅ Collected'):(LANG==='ar'?'🔒 غير مجموع':'🔒 Not collected')}</span>
       <span class="coll-rarity-pill coll-rarity-${sp.rarity}">${tier.icon} ${LANG==='ar'?tier.nameAr:tier.nameEn}</span>
+      <span class="coll-status-pill" data-testid="coll-mode">${collModeLbl(collCurrentCat,sp)}</span>
     </div>
     <h2 style="text-align:center;margin:0 0 4px;color:var(--heading);">${escapeHtml(collName(sp))}</h2>
     ${collNamesHtml(sp)}
@@ -16249,7 +16553,7 @@ async function renderCollSpeciesDetail(){
       <div class="coll-counter-num" id="collCounterNum">${collCatchCount(rec)}</div>
       <button class="coll-counter-btn" id="collIncBtn">+</button>
     </div>
-    <div class="coll-counter-label">${LANG==='ar'?cat.countLabelAr:cat.countLabelEn}</div>
+    <div class="coll-counter-label">${collCountLbl(cat,sp)}</div>
     <div class="log-form" style="max-width:260px;margin:0 auto 18px;">
       <input type="number" min="1" step="1" inputmode="numeric" id="collBulkInput" placeholder="${LANG==='ar'?'رقم كبير؟ اكتبه هنا':'Got a big number? Type it here'}">
       <button id="collBulkAddBtn">${LANG==='ar'?'إضافة':'Add'}</button>
