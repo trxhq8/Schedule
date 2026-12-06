@@ -3431,7 +3431,7 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
   </div>
 </div>
 
-<script src="./planner-data.js?v=1b5fca6e"></script>
+<script src="./planner-data.js?v=7322a6ba"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -3484,7 +3484,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.121.0';
+const APP_VERSION='v1.122.0';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -6409,15 +6409,57 @@ const AA_K={
   dolphin:{g:'m',c:['#7a8a9a','#e4eaee','#4a5a6a','#2a2a2a'],sea:'dolphin'},
   porpoise:{g:'m',c:['#9aa4ac','#d8dee2','#6a747c','#2a2a2a'],sea:'porpoise'},
   whale:{g:'m',c:['#4a5a6e','#c8d4dc','#2a3a4e','#2a2a2a'],sea:'whale'},
-  dugong:{g:'m',c:['#a8988a','#c8bcb0','#7a6a5c','#2a2a2a'],sea:'dugong'}
+  dugong:{g:'m',c:['#a8988a','#c8bcb0','#7a6a5c','#2a2a2a'],sea:'dugong'},
+  // world mammals (v1.122, 6 Dec: his «العالم كله عادي»)
+  bigcat:{g:'m',c:['#d8a050','#f4e4c4','#6a4a2a','#3a2a1a'],e:'round',t:'tuft',l:2,sn:0,big:1},
+  bear:{g:'m',c:['#6a4a32','#8a6a4a','#3a2a1a','#2a2a2a'],e:'round',t:'short',l:1,sn:1,big:1,fat:1},
+  panda:{g:'m',c:['#f4f4f0','#ffffff','#1a1a1a','#1a1a1a'],e:'round',t:'short',l:1,sn:0,big:1,fat:1,x:'panda'},
+  raccoon:{g:'m',c:['#8a8a86','#c8c8c4','#2a2a2a','#2a2a2a'],e:'round',t:'ring',l:1,sn:1,x:'mask'},
+  otter:{g:'m',c:['#6a4a30','#a8845e','#3a2a1a','#2a2a2a'],e:'round',t:'thick',l:0,sn:0,slim:1},
+  mole:{g:'m',c:['#3a3434','#4a4444','#1a1a1a','#e8a0a0'],e:'none',t:'short',l:0,sn:2,small:1},
+  squirrel:{g:'m',c:['#b8683a','#f0dcc4','#5a3a1a','#2a2a2a'],e:'point',t:'squirrel',l:0,sn:0,small:1},
+  beaver:{g:'m',c:['#7a5030','#a87a50','#3a2414','#2a2a2a'],e:'round',t:'paddle',l:0,sn:0,fat:1},
+  porcupine:{g:'m',c:['#5a4a3a','#d8d0c0','#2a2018','#2a2a2a'],hog:1},
+  echidna:{g:'m',c:['#4a3a2a','#e8dcc8','#1a1410','#2a2a2a'],hog:1,beak:1},
+  monkey:{g:'m',c:['#9a7650','#e8d0b0','#5a4028','#e8b8a0'],prim:'monkey'},
+  ape:{g:'m',c:['#3a3434','#6a5e58','#1a1616','#8a7a70'],prim:'ape'},
+  lemur:{g:'m',c:['#9a9894','#f2f0ea','#2a2a2a','#e8a020'],prim:'lemur'},
+  kangaroo:{g:'m',c:['#b8845a','#ecd8c0','#6a4a2a','#2a2a2a'],prim:'roo'},
+  koala:{g:'m',c:['#9a9a9e','#e6e6e8','#5a5a5e','#2a2a2a'],prim:'koala'},
+  sloth:{g:'m',c:['#9a8668','#c8b898','#5a4a34','#2a2a2a'],prim:'sloth'},
+  wombat:{g:'m',c:['#8a7058','#b09878','#4a3a2a','#2a2a2a'],e:'round',t:'none',l:0,sn:1,fat:1},
+  possum:{g:'m',c:['#a8a29a','#e8e4de','#4a4440','#f0b0b0'],e:'round',t:'thin',l:0,sn:2,small:1},
+  antelope:{g:'m',c:['#b8885a','#f4ece0','#4a3420','#2a2a2a'],e:'point',t:'tuft',l:3,sn:1,x:'horn_spiral',slim:1},
+  deer:{g:'m',c:['#a8784a','#e8d4b8','#4a3020','#2a2a2a'],e:'point',t:'short',l:3,sn:1,x:'antlers',n:1},
+  giraffe:{g:'m',c:['#e8b860','#f4e4c4','#a86a2a','#2a2a2a'],e:'point',t:'tuft',l:3,sn:1,n:4,x:'patch',tall:1},
+  llama:{g:'m',c:['#e8dcc8','#ffffff','#8a7a62','#2a2a2a'],e:'long',t:'short',l:3,sn:1,n:3,x:'wool',tall:1},
+  pig:{g:'m',c:['#f0b0a8','#f8d0c8','#c07a70','#2a2a2a'],e:'flop',t:'curl',l:1,sn:1,fat:1,x:'snout'},
+  hippo:{g:'m',c:['#8a7a86','#c8a8b0','#5a4a56','#2a2a2a'],e:'round',t:'short',l:0,sn:2,big:1,fat:1},
+  zebra:{g:'m',c:['#f6f6f2','#ffffff','#1a1a1a','#1a1a1a'],e:'point',t:'tuft',l:3,sn:2,x:'zebra',n:2,big:1},
+  rhino:{g:'m',c:['#8a8a86','#a8a8a4','#5a5a56','#2a2a2a'],e:'point',t:'tuft',l:1,sn:2,big:1,fat:1,x:'horn_nose'},
+  tapir:{g:'m',c:['#2e2e30','#f0f0ec','#1a1a1a','#f0f0ec'],e:'round',t:'short',l:1,sn:3,fat:1,x:'saddle'},
+  elephant:{g:'m',c:['#8a8c90','#a8aaae','#5a5c60','#f4f0e6'],e:'elephant',t:'tuft',l:3,sn:0,big:1,fat:1,x:'trunk'},
+  seal:{g:'m',c:['#8a8e94','#c8ccd0','#5a5e64','#2a2a2a'],sea:'seal'},
+  walrus:{g:'m',c:['#a87a5a','#c89a78','#6a4a32','#f4efe2'],sea:'walrus'},
+  platypus:{g:'m',c:['#6a4a30','#a07a58','#2a2018','#3a3a3a'],sea:'platypus'},
+  armadillo:{g:'m',c:['#a89a86','#d8ccb8','#6a5c4a','#2a2a2a'],e:'point',t:'thin',l:0,sn:2,x:'bands'},
+  anteater:{g:'m',c:['#7a6a58','#c8b8a0','#1a1a1a','#f0ece4'],e:'none',t:'big',l:2,sn:4},
+  pangolin:{g:'m',c:['#8a6a40','#b08a5a','#5a4020','#2a2a2a'],e:'none',t:'thick',l:0,sn:2,x:'scales'},
+  aardvark:{g:'m',c:['#b89a80','#d8c0a8','#7a6050','#2a2a2a'],e:'long',t:'thick',l:1,sn:3,fat:1}
 };
 const AA_GROUP_KIND={birds:{raptors:'falcon',owls:'owl',waterbirds:'heron',ducks_geese:'duck',gulls_terns:'gull',waders:'wader',seabirds:'shearwater',desert_birds:'lark',garden_urban:'dove',songbirds:'songbird',game_birds:'quail',others:'kingfisher'},
   insects:{beetles:'beetle',butterflies_moths:'butterfly',bees_wasps_ants:'bee',flies_mosquitoes:'fly',dragonflies:'dragonfly',grasshoppers_crickets:'grasshopper',mantids:'mantis',cockroaches_termites:'cockroach',true_bugs:'bug',lacewings_antlions:'lacewing',other_insects:'earwig',arachnids:'scorpion',pollinators:'bee'},
-  mammals:{wild_land:'fox',small_mammals:'jerboa',bats:'bat',marine_mammals:'dolphin',pets_farm:'camel',canines:'fox',antelope_gazelles:'gazelle',camels:'camel',cats:'cat'}};
+  mammals:{wild_land:'fox',small_mammals:'jerboa',bats:'bat',marine_mammals:'dolphin',pets_farm:'camel',canines:'fox',antelope_gazelles:'gazelle',camels:'camel',cats:'bigcat',primates:'monkey',dogs_foxes:'fox',bears:'bear',small_carnivores:'raccoon',seals:'seal',whales_dolphins:'dolphin',elephants_sirenians:'elephant',horses_rhinos:'zebra',hoofed:'giraffe',rodents:'squirrel',rabbits_hares:'hare',insectivores:'hedgehog',xenarthrans_pangolins:'armadillo',marsupials:'kangaroo',monotremes:'platypus'}};
 function aaKindOf(sp){ if(!sp) return null; if(sp.kind&&AA_K[sp.kind]) return sp.kind; for(const cat in AA_GROUP_KIND){ const k=AA_GROUP_KIND[cat][sp.group]; if(k) return k; } return null; }
 function aaSpec(sp,kind){ const k=kind||aaKindOf(sp); const base=AA_K[k]; if(!base) return null; let c=base.c.slice();
-  if(sp&&sp.id&&!sp.__group){ const hh=hashSeed(sp.id); const dh=(hh%29)-14, dl=((hh>>3)%11)-5; c=[faHexShift(c[0],dh,dl),c[1],faHexShift(c[2],dh,dl/2),c[3]]; }
-  return {...base,k,c}; }
+  if(sp&&sp.id&&!sp.__group&&!['panda','zebra'].includes(k)){ const hh=hashSeed(sp.id); const dh=(hh%29)-14, dl=((hh>>3)%11)-5; c=[faHexShift(c[0],dh,dl),c[1],faHexShift(c[2],dh,dl/2),c[3]]; }
+  const S={...base,k,c};
+  if(k==='bigcat'&&sp){ const nm=((sp.nameEn||'')+' '+(sp.id||'')).toLowerCase();
+    if(/tiger/.test(nm)){ S.c=['#e08a30','#f6ece0','#1a1a1a','#2a2a2a']; S.x='stripes'; }
+    else if(/snow/.test(nm)){ S.c=['#d8d4cc','#f4f2ee','#4a4a48','#2a2a2a']; S.x='spots'; S.t='long'; }
+    else if(/leopard|jaguar|cheetah|ocelot|serval/.test(nm)){ S.x='spots'; S.t='long'; }
+    else if(/\blion\b/.test(nm)&&!/sea/.test(nm)) S.x='mane_lion'; }
+  return S; }
 const aaEye=(x,y,r)=>faEye(x,y,r);
 function aaBird(S){
   const [cb,cl,cw,ck]=S.c; let o='';
@@ -6515,6 +6557,35 @@ function aaInsect(S){
 }
 function aaMammal(S){
   const [cb,cl,cd,ca]=S.c; let o='';
+  if(S.sea==='platypus'){ o+=`<ellipse cx="54" cy="26" rx="9" ry="4.4" fill="${cd}"/><ellipse cx="34" cy="25" rx="17" ry="7" fill="${cb}"/><ellipse cx="33" cy="28" rx="13" ry="3.6" fill="${cl}"/><path d="M18 22 Q8 21 6 24 Q8 27 18 27Z" fill="${ca}"/><path d="M24 30 l-3 4 l5 -1 M40 30 l2 4 l3 -3" stroke="${cd}" stroke-width="1.6" fill="none"/>${aaEye(20,23,1.1)}`; return {svg:o,ar:1.6,vb:'0 0 64 40'}; }
+  if(S.sea==='seal'||S.sea==='walrus'){ const wal=S.sea==='walrus';
+    o+=`<path d="M10 22 Q12 12 24 14 Q44 16 54 26 L62 22 L60 30 L54 30 Q40 34 20 32 Q8 30 10 22Z" fill="${cb}"/><path d="M14 28 Q30 33 50 29" stroke="${cl}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M22 30 l-4 8 l9 -4Z" fill="${cd}"/>`+
+      (wal?`<path d="M12 25 l1 11 M16 25 l0 11" stroke="${ca}" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="13" cy="24" rx="5" ry="3.4" fill="${cl}"/>`:`<path d="M8 21 l-5 -1 M8 23 l-5 1" stroke="${cd}" stroke-width=".7"/>`)+
+      `<circle cx="9.4" cy="21.6" r="1.1" fill="#1a1a1a"/>`+aaEye(15,18,1.4); return {svg:o,ar:1.6,vb:'0 0 64 40'}; }
+  if(S.prim){ const p=S.prim; let t='';
+    if(p==='monkey') t=`<path d="M42 32 Q56 34 54 20 Q52 14 48 16" stroke="${cb}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    if(p==='lemur') t=`<path d="M40 34 Q58 36 56 14" stroke="${cl}" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="3 3"/><path d="M40 34 Q58 36 56 14" stroke="${cd}" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="3 3" stroke-dashoffset="3"/>`;
+    if(p==='roo') t=`<path d="M38 34 Q52 38 60 40" stroke="${cb}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    o+=t;
+    const big=p==='ape'?1.15:p==='roo'?1.1:1, bx=32, by=p==='roo'?24:26;
+    o+=`<path d="M${bx-5} ${by+9} L${bx-7} 40 M${bx+5} ${by+9} L${bx+(p==='roo'?11:7)} 40" stroke="${cb}" stroke-width="${p==='roo'?4:3}" stroke-linecap="round"/>`;
+    if(p==='roo') o+=`<path d="M${bx+9} 40 l7 0" stroke="${cd}" stroke-width="2.4" stroke-linecap="round"/>`;
+    o+=`<ellipse cx="${bx}" cy="${by}" rx="${9*big}" ry="${11*big}" fill="${cb}"/><ellipse cx="${bx}" cy="${by+2}" rx="${5.6*big}" ry="${7.6*big}" fill="${cl}"/>`;
+    const ax1=bx-(p==='sloth'?16:12), ax2=bx-(p==='ape'?11:9);
+    o+=`<path d="M${bx-7} ${by-4} Q${ax1} ${by+4} ${ax2} ${by+12} M${bx+7} ${by-4} Q${bx+12} ${by+4} ${bx+9} ${by+12}" stroke="${cb}" stroke-width="${p==='ape'?4:3}" fill="none" stroke-linecap="round"/>`;
+    const hy=by-13*big, hr=p==='koala'?7:6;
+    if(p==='koala') o+=`<circle cx="${bx-7}" cy="${hy-4}" r="4.4" fill="${cb}"/><circle cx="${bx+7}" cy="${hy-4}" r="4.4" fill="${cb}"/><circle cx="${bx-7}" cy="${hy-4}" r="2.4" fill="${cl}"/><circle cx="${bx+7}" cy="${hy-4}" r="2.4" fill="${cl}"/>`;
+    if(p==='roo') o+=`<path d="M${bx-3} ${hy-4} L${bx-5} ${hy-14} L${bx} ${hy-5}Z M${bx+3} ${hy-4} L${bx+5} ${hy-14} L${bx} ${hy-5}Z" fill="${cb}"/>`;
+    if(p==='monkey'||p==='ape') o+=`<circle cx="${bx-6.4}" cy="${hy}" r="2.4" fill="${p==='ape'?cd:ca}"/><circle cx="${bx+6.4}" cy="${hy}" r="2.4" fill="${p==='ape'?cd:ca}"/>`;
+    o+=`<circle cx="${bx}" cy="${hy}" r="${hr}" fill="${cb}"/>`;
+    if(p==='monkey'||p==='ape') o+=`<ellipse cx="${bx}" cy="${hy+1}" rx="${hr*.75}" ry="${hr*.7}" fill="${ca}"/>`;
+    if(p==='lemur') o+=`<path d="M${bx} ${hy-3} L${bx} ${hy+6}" stroke="${cd}" stroke-width="2"/><circle cx="${bx-2.6}" cy="${hy-.6}" r="2.2" fill="${cd}"/><circle cx="${bx+2.6}" cy="${hy-.6}" r="2.2" fill="${cd}"/>`;
+    if(p==='sloth') o+=`<ellipse cx="${bx}" cy="${hy+.6}" rx="${hr*.8}" ry="${hr*.6}" fill="${cl}"/><path d="M${bx-5} ${hy} l3.6 -.6 M${bx+5} ${hy} l-3.6 -.6" stroke="${cd}" stroke-width="2.2" stroke-linecap="round"/>`;
+    if(p==='koala') o+=`<ellipse cx="${bx}" cy="${hy+1.6}" rx="2" ry="2.8" fill="#2a2a2a"/>`;
+    if(p==='roo') o+=`<ellipse cx="${bx-4}" cy="${hy+2}" rx="4" ry="2.6" fill="${cb}"/><circle cx="${bx-7.4}" cy="${hy+1.6}" r="1" fill="#1a1a1a"/>`;
+    o+=aaEye(bx-2.4,hy-.6,p==='lemur'?1.5:1.2)+aaEye(bx+2.4,hy-.6,p==='lemur'?1.5:1.2);
+    if(p==='monkey'||p==='ape') o+=`<path d="M${bx-1.6} ${hy+3.4} Q${bx} ${hy+4.4} ${bx+1.6} ${hy+3.4}" stroke="#3a2a1a" stroke-width=".8" fill="none"/>`;
+    return {svg:o,ar:1.33,vb:'0 -8 64 48'}; }
   if(S.sea){ const W=S.sea==='whale'?60:S.sea==='dugong'?50:46, cy=24, x0=4;
     o+=`<path d="M${x0} ${cy} Q${x0+4} ${cy-10} ${x0+W*.5} ${cy-9} Q${x0+W*.85} ${cy-7} ${x0+W} ${cy-1} L${x0+W+4} ${cy-6} L${x0+W+3} ${cy+1} L${x0+W+4} ${cy+7} L${x0+W} ${cy+2} Q${x0+W*.6} ${cy+10} ${x0+8} ${cy+6} Q${x0} ${cy+4} ${x0} ${cy}Z" fill="${cb}"/>`+
       `<path d="M${x0+3} ${cy+2} Q${x0+W*.4} ${cy+9} ${x0+W*.8} ${cy+3}" stroke="${cl}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/>`+
@@ -6524,10 +6595,10 @@ function aaMammal(S){
       `<path d="M${x0+W*.3} ${cy+5} l-3 6 l6 -3Z" fill="${cd}"/>`+aaEye(x0+(S.sea==='whale'?10:8),cy-2,1.2);
     return {svg:o,ar:1.6,vb:'0 0 70 44'}; }
   if(S.bat){ o+=`<path d="M32 20 Q20 6 4 10 Q8 14 6 20 Q12 18 14 24 Q20 20 22 26 Q28 22 32 28 Q36 22 42 26 Q44 20 50 24 Q52 18 58 20 Q56 14 60 10 Q44 6 32 20Z" fill="${cd}"/><ellipse cx="32" cy="22" rx="5" ry="8" fill="${cb}"/><circle cx="32" cy="13" r="4.4" fill="${cb}"/><path d="M29 10 L28 4 L31 8Z M35 10 L36 4 L33 8Z" fill="${cb}"/>${aaEye(30.4,12.6,1)}${aaEye(33.6,12.6,1)}`; return {svg:o,ar:1.6,vb:'0 0 64 40'}; }
-  if(S.hog){ o+=`<path d="M14 30 Q14 14 32 12 Q50 12 52 30Z" fill="${cd}"/>${Array.from({length:14},(_,i)=>{const a=Math.PI*(i/13);const x=33-Math.cos(a)*19,y=30-Math.sin(a)*17;return `<path d="M${(33-Math.cos(a)*14).toFixed(1)} ${(30-Math.sin(a)*12).toFixed(1)} L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${cb}" stroke-width="1.6"/>`;}).join('')}<ellipse cx="18" cy="28" rx="8" ry="6" fill="${cl}"/><path d="M11 28 L5 30 L11 31Z" fill="${cl}"/><circle cx="5" cy="30" r="1.2" fill="#1a1a1a"/><ellipse cx="17" cy="21" rx="3" ry="4" fill="${cl}"/>${aaEye(13,26,1.2)}<path d="M20 32 l0 4 M44 32 l0 4" stroke="${cd}" stroke-width="2.4" stroke-linecap="round"/>`; return {svg:o,ar:1.6,vb:'0 0 64 40'}; }
+  if(S.hog){ o+=`<path d="M14 30 Q14 14 32 12 Q50 12 52 30Z" fill="${cd}"/>${Array.from({length:14},(_,i)=>{const a=Math.PI*(i/13);const x=33-Math.cos(a)*19,y=30-Math.sin(a)*17;return `<path d="M${(33-Math.cos(a)*14).toFixed(1)} ${(30-Math.sin(a)*12).toFixed(1)} L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${cb}" stroke-width="1.6"/>`;}).join('')}<ellipse cx="18" cy="28" rx="8" ry="6" fill="${cl}"/><path d="M11 28 L5 30 L11 31Z" fill="${cl}"/>${S.beak?'<path d="M6 29 L-3 31 L6 31Z" fill="'+cd+'"/>':''}<circle cx="5" cy="30" r="1.2" fill="#1a1a1a"/><ellipse cx="17" cy="21" rx="3" ry="4" fill="${cl}"/>${aaEye(13,26,1.2)}<path d="M20 32 l0 4 M44 32 l0 4" stroke="${cd}" stroke-width="2.4" stroke-linecap="round"/>`; return {svg:o,ar:1.6,vb:'0 0 64 40'}; }
   if(S.jer){ o+=`<path d="M40 22 Q56 20 60 6" stroke="${cb}" stroke-width="1.6" fill="none"/><path d="M58 4 l4 -2 l-1 5Z" fill="${cd}"/><path d="M60 6 l3 -3" stroke="#fff" stroke-width="1.6"/><ellipse cx="34" cy="24" rx="9" ry="8" fill="${cb}"/><ellipse cx="32" cy="27" rx="6" ry="5" fill="${cl}"/><path d="M36 30 L40 38 L33 38" stroke="${cb}" stroke-width="2.6" fill="none" stroke-linejoin="round"/><circle cx="24" cy="18" r="5.4" fill="${cb}"/><path d="M25 14 L24 3 L29 12Z" fill="${cb}"/><path d="M26 12 L25.5 6" stroke="#e8b0a0" stroke-width="1"/>${aaEye(22,17,1.5)}<path d="M28 27 l-3 4" stroke="${cb}" stroke-width="1.4"/>`; return {svg:o,ar:1.6,vb:'0 0 64 40'}; }
   const big=S.big?1.12:1, sm=S.small?.7:1; const L=[3,6,10,14][S.l||0]*(S.small?.8:1);
-  const rx=15*big*sm*(S.slim?.9:1), ry=7*big*sm, cx=36, cy=40-L-ry;
+  const rx=15*big*sm*(S.slim?.9:1), ry=7*big*sm*(S.fat?1.3:1), cx=36, cy=40-L-ry;
   // tail (behind)
   const tx=cx+rx-1, ty=cy-2;
   const tails={bushy:`<path d="M${tx} ${ty} Q${tx+10} ${ty+2} ${tx+14} ${ty+10} Q${tx+6} ${ty+8} ${tx} ${ty+4}Z" fill="${cb}"/><path d="M${tx+11} ${ty+6} Q${tx+14} ${ty+9} ${tx+14} ${ty+10} Q${tx+11} ${ty+9.5} ${tx+9} ${ty+8}Z" fill="${S.k==='fox'?'#fff':cd}"/>`,
@@ -6535,6 +6606,12 @@ function aaMammal(S){
     thin:`<path d="M${tx} ${ty+2} Q${tx+10} ${ty+4} ${tx+16} ${ty-2}" stroke="${S.c[0]}" stroke-width="1.2" fill="none"/>`,
     tuft:`<path d="M${tx} ${ty+1} Q${tx+4} ${ty+4} ${tx+4} ${ty+12}" stroke="${cb}" stroke-width="1.6" fill="none"/><path d="M${tx+3} ${ty+11} l2 4 l-3 -1Z" fill="${cd}"/>`,
     short:`<path d="M${tx} ${ty} l5 -2 l-1 4Z" fill="${cb}"/>`,puff:`<circle cx="${tx+1}" cy="${ty}" r="3" fill="${ca}"/>`,mid:`<path d="M${tx} ${ty+1} Q${tx+8} ${ty-2} ${tx+9} ${ty-8}" stroke="${cb}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+    ring:`<path d="M${tx} ${ty} Q${tx+10} ${ty+2} ${tx+13} ${ty+10}" stroke="${cb}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M${tx} ${ty} Q${tx+10} ${ty+2} ${tx+13} ${ty+10}" stroke="${cd}" stroke-width="4" fill="none" stroke-dasharray="2.4 2.4"/>`,
+    thick:`<path d="M${tx-2} ${ty-1} Q${tx+10} ${ty+1} ${tx+16} ${ty+6} Q${tx+8} ${ty+6} ${tx-2} ${ty+4}Z" fill="${cb}"/>`,
+    squirrel:`<path d="M${tx} ${ty+2} Q${tx+12} ${ty+2} ${tx+10} ${ty-12} Q${tx+4} ${ty-18} ${tx+1} ${ty-10} Q${tx+6} ${ty-8} ${tx+4} ${ty-2}Z" fill="${cb}"/>`,
+    paddle:`<ellipse cx="${tx+6}" cy="${ty+4}" rx="7" ry="2.6" fill="${cd}"/>`,
+    curl:`<path d="M${tx} ${ty} q4 -1 3 -4 q-2 -1 -2 1" stroke="${cb}" stroke-width="1.4" fill="none"/>`,
+    big:`<path d="M${tx-2} ${ty-2} Q${tx+14} ${ty-10} ${tx+18} ${ty+4} Q${tx+10} ${ty+10} ${tx-2} ${ty+5}Z" fill="${cd}"/>`,none:'',
     horse:`<path d="M${tx} ${ty} Q${tx+8} ${ty+2} ${tx+7} ${ty+16} Q${tx+3} ${ty+10} ${tx} ${ty+5}Z" fill="${cd}"/>`};
   o+=tails[S.t]||'';
   // legs
@@ -6546,117 +6623,49 @@ function aaMammal(S){
   if(S.x==='wool') o+=Array.from({length:7},(_,i)=>`<circle cx="${cx-rx+4+i*((rx*2-8)/6)}" cy="${cy-ry+2}" r="3" fill="#f4eee4"/>`).join('');
   else o+=`<ellipse cx="${cx-2}" cy="${cy+ry*.45}" rx="${rx*.7}" ry="${ry*.45}" fill="${cl}"/>`;
   if(S.x==='stripes') o+=[0,1,2].map(i=>`<path d="M${cx-2+i*5} ${cy-ry+1} l-1.6 ${ry*.9}" stroke="${cd}" stroke-width="1.4" opacity=".6"/>`).join('');
+  if(S.x==='spots') o+=Array.from({length:9},(_,i)=>`<circle cx="${(cx-rx*.7+(i%5)*rx*.35+(i>4?rx*.17:0)).toFixed(1)}" cy="${(cy-ry*.45+(i>4?ry*.5:0)).toFixed(1)}" r="1.3" fill="${cd}" opacity=".75"/>`).join('');
+  if(S.x==='patch') o+=Array.from({length:8},(_,i)=>`<rect x="${(cx-rx*.75+(i%4)*rx*.4).toFixed(1)}" y="${(cy-ry*.6+(i>3?ry*.55:0)).toFixed(1)}" width="3.6" height="3" rx="1" fill="${cd}" opacity=".8"/>`).join('');
+  if(S.x==='zebra') o+=Array.from({length:7},(_,i)=>`<path d="M${(cx-rx*.8+i*rx*.27).toFixed(1)} ${cy-ry+1} l-1.6 ${ry*1.6}" stroke="#1a1a1a" stroke-width="1.6"/>`).join('');
+  if(S.x==='bands') o+=Array.from({length:6},(_,i)=>`<path d="M${(cx-rx*.6+i*rx*.24).toFixed(1)} ${cy-ry+.6} l0 ${ry*1.6}" stroke="${cd}" stroke-width="1"/>`).join('');
+  if(S.x==='scales') o+=Array.from({length:12},(_,i)=>`<path d="M${(cx-rx*.8+(i%6)*rx*.3).toFixed(1)} ${(cy-ry*.5+Math.floor(i/6)*ry*.6).toFixed(1)} q2 3 4 0" stroke="${cd}" stroke-width="1" fill="none"/>`).join('');
+  if(S.x==='panda') o+=`<ellipse cx="${cx-rx*.45}" cy="${cy}" rx="${rx*.3}" ry="${ry}" fill="#1a1a1a"/>`;
   if(S.x==='saddle') o+=`<path d="M${cx-rx+3} ${cy-2} Q${cx} ${cy-ry-2} ${cx+rx-1} ${cy-1}" stroke="${ca}" stroke-width="3.2" fill="none"/>`;
   // neck + head
   const n=S.n||0, hr=(S.big?6:5)*sm*(S.k==='cat'||S.k==='wildcat'?1.05:1);
   const hx=cx-rx+1-n*2, hy=cy-ry+1-n*6-(S.l>=3?2:0);
   if(n||S.l>=3) o+=`<path d="M${cx-rx+6} ${cy-1} L${hx+2} ${hy+1}" stroke="${cb}" stroke-width="${(S.big?7:5)*sm}" stroke-linecap="round"/>`;
   if(S.x==='mane') o+=`<path d="M${cx-rx+8} ${cy-ry+1} Q${hx+6} ${hy-2} ${hx+3} ${hy-hr+1}" stroke="${cd}" stroke-width="2.6" fill="none"/>`;
+  if(S.x==='mane_lion') o+=`<circle cx="${hx+1}" cy="${hy}" r="${hr*1.75}" fill="${cd}"/>`;
   // ears
   const ear={point:`M${hx+1} ${hy-hr+1.5} L${hx+2.5} ${hy-hr-5} L${hx+5} ${hy-hr+2.4}Z`,cat:`M${hx-2} ${hy-hr+2} L${hx-1} ${hy-hr-3.6} L${hx+2} ${hy-hr+1}Z M${hx+2} ${hy-hr+1} L${hx+4.6} ${hy-hr-3.4} L${hx+5} ${hy-hr+2.6}Z`,
-    round:`M${hx+1} ${hy-hr+1.6} a2.4 2.4 0 1 1 4 1.6Z`,long:`M${hx+1} ${hy-hr+1.6} L${hx+3.4} ${hy-hr-9} L${hx+5} ${hy-hr+2}Z`,flop:`M${hx+2} ${hy-hr+1.6} Q${hx+7} ${hy-hr} ${hx+6} ${hy+2} L${hx+3} ${hy-1}Z`};
+    round:`M${hx+1} ${hy-hr+1.6} a2.4 2.4 0 1 1 4 1.6Z`,long:`M${hx+1} ${hy-hr+1.6} L${hx+3.4} ${hy-hr-9} L${hx+5} ${hy-hr+2}Z`,flop:`M${hx+2} ${hy-hr+1.6} Q${hx+7} ${hy-hr} ${hx+6} ${hy+2} L${hx+3} ${hy-1}Z`,elephant:`M${hx+1} ${hy-hr} Q${hx+12} ${hy-hr-2} ${hx+11} ${hy+4} Q${hx+6} ${hy+8} ${hx+2} ${hy+3}Z`,none:''};
   o+=`<path d="${ear[S.e]||ear.round}" fill="${S.e==='flop'?cd:cb}"/>`;
   // horns
   if(S.x==='horn_lyre') o+=`<path d="M${hx+1} ${hy-hr+1} Q${hx+4} ${hy-hr-7} ${hx+1} ${hy-hr-12} Q${hx+3} ${hy-hr-13} ${hx+3} ${hy-hr-11}" stroke="#3a2a1a" stroke-width="1.4" fill="none"/>`;
   if(S.x==='horn_long') o+=`<path d="M${hx} ${hy-hr+1} L${hx+12} ${hy-hr-16}" stroke="#2a2420" stroke-width="1.6"/>`;
   if(S.x==='horn_back') o+=`<path d="M${hx+1} ${hy-hr+1} Q${hx+6} ${hy-hr-6} ${hx+10} ${hy-hr-2}" stroke="#8a7a62" stroke-width="2" fill="none"/>`;
+  if(S.x==='horn_spiral') o+=`<path d="M${hx+1} ${hy-hr+1} l3 -4 l-1 -1 l3 -4 l-1 -1 l3 -4" stroke="#3a2a1a" stroke-width="1.4" fill="none"/>`;
+  if(S.x==='antlers') o+=`<path d="M${hx+1} ${hy-hr+1} L${hx+3} ${hy-hr-9} M${hx+2.4} ${hy-hr-5} L${hx-2} ${hy-hr-9} M${hx+3} ${hy-hr-9} L${hx+7} ${hy-hr-12} M${hx+3} ${hy-hr-7} L${hx+8} ${hy-hr-7}" stroke="#6a4a2a" stroke-width="1.4" stroke-linecap="round" fill="none"/>`;
   if(S.x==='horn_short') o+=`<path d="M${hx} ${hy-hr+1.4} q-1 -4 2 -5" stroke="#e8dcc0" stroke-width="1.8" fill="none"/>`;
   // head + snout
   const sn=S.sn||0;
   o+=`<circle cx="${hx}" cy="${hy}" r="${hr}" fill="${cb}"/>`;
   if(sn) o+=`<path d="M${hx-hr*.4} ${hy-hr*.55} L${hx-hr-sn*2.6} ${hy+.6} L${hx-hr-sn*2.6+1} ${hy+2.2} L${hx-hr*.3} ${hy+hr*.6}Z" fill="${cb}"/>`;
   if(S.face) o+=`<path d="M${hx-hr-sn*2.6+1} ${hy+1} L${hx+1} ${hy-2} M${hx-hr*.2} ${hy-hr*.7} L${hx+.4} ${hy+hr*.8}" stroke="${cd}" stroke-width="1.8"/>`;
+  if(S.x==='trunk') o+=`<path d="M${hx-hr+1} ${hy} Q${hx-hr-4} ${hy+4} ${hx-hr-3} ${hy+12} Q${hx-hr-2} ${hy+15} ${hx-hr} ${hy+14}" stroke="${cb}" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M${hx-hr+2} ${hy+3} q-1 4 -4 5" stroke="${ca}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  if(S.x==='horn_nose') o+=`<path d="M${hx-hr-sn*2.6+2} ${hy-.6} L${hx-hr-sn*2.6+1} ${hy-8} L${hx-hr-sn*2.6+5} ${hy-1}Z" fill="#d8d0c0"/>`;
+  if(S.x==='mask') o+=`<path d="M${hx-hr*.9} ${hy-1.6} L${hx+hr*.6} ${hy-2.2} L${hx+hr*.6} ${hy+.6} L${hx-hr*.9} ${hy+.8}Z" fill="${cd}"/>`;
+  if(S.x==='panda') o+=`<ellipse cx="${hx-hr*.3}" cy="${hy-hr*.2}" rx="1.8" ry="2.4" fill="#1a1a1a"/>`;
+  if(S.x==='snout') o+=`<ellipse cx="${hx-hr-sn*2.6+1}" cy="${hy+1.4}" rx="1.6" ry="2.2" fill="${cd}"/>`;
   if(S.k==='badger') o+=`<path d="M${hx-hr} ${hy-2} L${hx+hr} ${hy-3.4}" stroke="${ca}" stroke-width="2.2"/>`;
   o+=`<circle cx="${hx-hr-sn*2.6+.8}" cy="${hy+1.2}" r="${sm*1.1}" fill="#1a1a1a"/>`;
   o+=aaEye(hx-hr*.25,hy-hr*.25,(S.k==='cat'||S.small?1.3:1.1));
   if(S.dk) o+=`<circle cx="${hx}" cy="${hy}" r="${hr*.85}" fill="${cd}" opacity=".18"/>`;
-  return {svg:o,ar:1.33,vb:'0 -8 64 48'};
+  return S.tall?{svg:o,ar:1,vb:'0 -24 64 64'}:{svg:o,ar:1.33,vb:'0 -8 64 48'};
 }
 function animalArt(sp,kind){ const S=aaSpec(sp,kind); if(!S) return null; const r=S.g==='b'?aaBird(S):S.g==='i'?aaInsect(S):aaMammal(S);
   return {svg:`<svg viewBox="${r.vb}" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">${r.svg}</svg>`,ar:r.ar}; }
 function animalArtHtml(sp,hpx,cls,kind){ const a=animalArt(sp,kind); if(!a) return ''; return `<span class="fa ${cls||''}" style="height:${hpx}px;width:${Math.round(hpx*a.ar)}px">${a.svg}</span>`; }
-/* v1.121 (6 Dec, Fryalah): drawn art for the plants half of the collection — one flat drawing per kind (tree, palm, shrub,
-   succulent, cactus, herb, grass, flower, vine, houseplant leaf), in a pot when he grows it, on desert sand when he photographs it;
-   colours nudged per species (hash of the id) like the animal art. */
-const PA_K={
-  p_tree:{c:['#4f9a4a','#7cc46c','#8a5a3a','#2f6f3a']},
-  p_palm:{c:['#4a9a52','#82c47a','#a8784a','#6a4a2a']},
-  p_shrub:{c:['#4c8f46','#7cbc6c','#e0607e','#2f6a34']},
-  p_succulent:{c:['#7fb8a0','#b2e0c8','#d98aa0','#4f8a74']},
-  p_cactus:{c:['#5a9a5a','#8cc47c','#f2c84a','#2f5a2f']},
-  p_herb:{c:['#4fa04a','#8cd06c','#f4f4f4','#2e7030']},
-  p_grass:{c:['#8aa84a','#bccc72','#c98a9c','#5a7a2a']},
-  p_flower:{c:['#4c9a4a','#e8506a','#f6d04a','#2f6a34','#f08ab4']},
-  p_vine:{c:['#3f9a4a','#e4ea7a','#6cc46c','#2a6a34']},
-  p_leaf:{c:['#2f8a4a','#5cb46c','#1f6a3a','#b6e0aa']}
-};
-let PA_GROUP_KIND={}; // {catId:{groupId:kind}} filled from the plant groups' own `art`
-function paKindOf(sp){ if(!sp) return null; if(sp.kind&&PA_K[sp.kind]) return sp.kind; for(const cat in PA_GROUP_KIND){ const k=PA_GROUP_KIND[cat][sp.group]; if(k) return k; } return null; }
-function paColors(sp,k){ let c=PA_K[k].c.slice(); if(sp&&sp.id&&!sp.__group){ const hh=hashSeed(sp.id), dh=(hh%25)-12, dl=((hh>>3)%9)-4; c=[faHexShift(c[0],dh,dl),faHexShift(c[1],dh,dl),c[2],faHexShift(c[3],dh,dl/2),c[4]||c[1]]; } return c; }
-const paPot=()=>`<path d="M14.5 36 L33.5 36 L31.2 47 L16.8 47Z" fill="#c9764e"/><path d="M15.4 40 L32.6 40" stroke="#b5643f" stroke-width="1"/><rect x="12.6" y="33.4" width="22.8" height="4.2" rx="1.3" fill="#b0603c"/>`;
-const paSand=()=>`<ellipse cx="24" cy="44.6" rx="18" ry="2.8" fill="#dcc79c"/><ellipse cx="17" cy="44.2" rx="4" ry=".9" fill="#c8b07e" opacity=".7"/>`;
-function paLeafPath(x,y,len,w,ang,fill,rib){ return `<g transform="translate(${x} ${y}) rotate(${ang})"><path d="M0 0 Q${-w} ${-len*.45} 0 ${-len} Q${w} ${-len*.45} 0 0Z" fill="${fill}"/>${rib?`<path d="M0 -1 L0 ${-len*.9}" stroke="${rib}" stroke-width=".7" opacity=".7"/>`:''}</g>`; }
-function paHeart(x,y,s,ang,fill,vein){ return `<g transform="translate(${x} ${y}) rotate(${ang}) scale(${s})"><path d="M0 0 C-4.5 -3.5 -4.5 -8.5 0 -6.5 C4.5 -8.5 4.5 -3.5 0 0Z" fill="${fill}"/>${vein?`<path d="M0 -.6 Q-.6 -3.6 0 -6" stroke="${vein}" stroke-width=".8" fill="none" opacity=".8"/>`:''}</g>`; }
-const PA_DRAW={
-  p_tree(c){ return `<path d="M21.8 36 Q22.8 28 22.3 21 L25.7 21 Q25.2 28 26.2 36Z" fill="${c[2]}"/><path d="M23.6 24 L19.5 19 M24.6 23 L28.5 18.5" stroke="${c[2]}" stroke-width="1.6" stroke-linecap="round"/>
-    <circle cx="15.5" cy="16" r="7.5" fill="${c[3]}"/><circle cx="32.5" cy="15.5" r="7.8" fill="${c[3]}"/><circle cx="24" cy="10" r="9" fill="${c[0]}"/><circle cx="16.5" cy="14" r="6.8" fill="${c[0]}"/><circle cx="31.5" cy="13.5" r="7" fill="${c[0]}"/><circle cx="24" cy="18" r="7" fill="${c[0]}"/>
-    <circle cx="21" cy="7.5" r="3.4" fill="${c[1]}" opacity=".85"/><circle cx="14.5" cy="12" r="2.4" fill="${c[1]}" opacity=".8"/><circle cx="30" cy="10.5" r="2.6" fill="${c[1]}" opacity=".8"/>`; },
-  p_palm(c){ let o=`<path d="M23.2 36 Q21.4 25 24.6 12" stroke="${c[2]}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
-    for(let i=0;i<6;i++){ const y=33-i*3.6, x=23.1-(Math.sin(i*.55)*1.5)+(i*0.22); o+=`<path d="M${(x-1.6).toFixed(1)} ${y.toFixed(1)} L${(x+1.7).toFixed(1)} ${(y-.9).toFixed(1)}" stroke="${c[3]}" stroke-width=".8"/>`; }
-    const F=[[-150,13],[-120,14],[-60,14],[-30,13],[-95,10],[-175,10],[-5,10]];
-    F.forEach(([a,l],i)=>{ const r=a*Math.PI/180, ex=24.6+Math.cos(r)*l, ey=12+Math.sin(r)*l*.75+ (Math.abs(a+90)>40?5:0);
-      o+=`<path d="M24.6 12 Q${(24.6+Math.cos(r)*l*.55).toFixed(1)} ${(12+Math.sin(r)*l*.7-2).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${i%2?c[0]:c[1]}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`; });
-    return o+`<circle cx="24.6" cy="12.4" r="1.8" fill="${c[3]}"/><circle cx="23" cy="14.6" r="1" fill="#c9783a"/><circle cx="25.8" cy="14.9" r="1" fill="#c9783a"/>`; },
-  p_shrub(c){ let o=`<path d="M8 36 Q5.5 25 13.5 21.5 Q15.5 12.5 24 13 Q32.5 11.5 35 20 Q43 23 40 36Z" fill="${c[3]}"/><path d="M10 35 Q8.5 26 15 23 Q17 15 24 15.5 Q31 14.5 33.5 21.5 Q40 24.5 38 35Z" fill="${c[0]}"/>`;
-    [[15,23,3],[22,17,3.2],[29,18,3],[34,25,2.6],[13,30,2.4],[25,25,2.6]].forEach(([x,y,r])=>o+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${c[1]}" opacity=".75"/>`);
-    [[13,26],[19,20],[27,15.5],[33,22],[36,30],[22,29],[29,27],[16,32]].forEach(([x,y])=>o+=`<circle cx="${x}" cy="${y}" r="1.3" fill="${c[2]}"/>`);
-    return o; },
-  p_succulent(c){ let o=''; const cx=24, cy=25.5;
-    for(let i=0;i<9;i++){ const a=-180+i*22.5; o+=paLeafPath(cx,cy,13.5,5,a+90,c[0]); }
-    for(let i=0;i<9;i++){ const a=-180+i*22.5; o+=`<g transform="translate(${cx} ${cy}) rotate(${a+90})"><circle cx="0" cy="-12.9" r="1.1" fill="${c[2]}"/></g>`; }
-    for(let i=0;i<7;i++){ const a=-170+i*26; o+=paLeafPath(cx,cy,9.5,4,a+90,c[1]); }
-    for(let i=0;i<5;i++){ const a=-150+i*30; o+=paLeafPath(cx,cy,5.5,2.8,a+90,c[3]); }
-    return o; },
-  p_cactus(c){ const sp=(x,y)=>`<path d="M${x} ${y} l-1 -1 M${x} ${y} l1 -1" stroke="${c[3]}" stroke-width=".55"/>`;
-    let o=`<ellipse cx="24" cy="25" rx="7.5" ry="10.5" fill="${c[0]}"/><ellipse cx="15.5" cy="14" rx="5.2" ry="7.4" transform="rotate(-28 15.5 14)" fill="${c[0]}"/><ellipse cx="32.5" cy="12.5" rx="5.2" ry="7.2" transform="rotate(24 32.5 12.5)" fill="${c[1]}"/>
-      <ellipse cx="22" cy="22" rx="2.6" ry="5" fill="${c[1]}" opacity=".55"/>`;
-    [[21,19],[27,21],[22,27],[27,29],[24,33],[14,11],[17,16],[31,9],[34,15],[19,24]].forEach(([x,y])=>o+=sp(x,y));
-    return o+`<circle cx="34.5" cy="5.6" r="2.2" fill="${c[2]}"/><circle cx="12.6" cy="7.4" r="1.9" fill="${c[2]}"/><circle cx="34.5" cy="5.6" r=".8" fill="#e08a2a"/>`; },
-  p_herb(c){ let o=''; const S=[[18,-12,15],[24,0,22],[30,12,16],[21,-5,18],[27,6,19]];
-    S.forEach(([x,a,h])=>{ const tx=x+Math.sin(a*Math.PI/180)*h*.6, ty=36-h;
-      o+=`<path d="M${x} 36 Q${x} ${36-h*.5} ${tx.toFixed(1)} ${ty.toFixed(1)}" stroke="${c[3]}" stroke-width="1.1" fill="none"/>`;
-      for(let k=1;k<=3;k++){ const yy=36-h*k/3.4, xx=x+(tx-x)*k/3.4; o+=paLeafPath(xx,yy,5.2,2.6,-58+a,k%2?c[0]:c[1],c[3])+paLeafPath(xx,yy,5.2,2.6,58+a,k%2?c[1]:c[0],c[3]); }
-      o+=paLeafPath(tx,ty+.5,4.6,2.4,a,c[1]); });
-    return o+`<circle cx="24" cy="12.5" r="1" fill="${c[2]}"/><circle cx="25.6" cy="13.8" r=".9" fill="${c[2]}"/>`; },
-  p_grass(c){ let o=''; const B=[[-38,30],[-28,26],[-18,30],[-8,24],[0,31],[8,24],[18,29],[28,26],[38,29],[-46,20],[46,20]];
-    B.forEach(([a,h],i)=>{ const r=a*Math.PI/180, ex=24+Math.sin(r)*h, ey=36-Math.cos(r)*h*.95+(Math.abs(a)>30?5:0);
-      o+=`<path d="M${24+a/18} 36 Q${(24+Math.sin(r)*h*.4).toFixed(1)} ${(36-h*.6).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${[c[0],c[1],c[3]][i%3]}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`; });
-    [[-14,30],[4,33],[20,29]].forEach(([a,h])=>{ const r=a*Math.PI/180, ex=24+Math.sin(r)*h*1.1, ey=36-h;
-      o+=`<path d="M24 34 Q${(24+Math.sin(r)*h*.5).toFixed(1)} ${(36-h*.7).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${c[3]}" stroke-width=".8" fill="none"/><path d="M${(24+Math.sin(r)*h*.85).toFixed(1)} ${(36-h*.82).toFixed(1)} Q${(ex+3).toFixed(1)} ${(ey+2).toFixed(1)} ${(ex+1.5).toFixed(1)} ${(ey-4).toFixed(1)}" stroke="${c[2]}" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".9"/>`; });
-    return o; },
-  p_flower(c){ let o=''; const F=[[17,14,-14],[25,7,2],[32,16,14]];
-    F.forEach(([x,y,a])=>{ o+=`<path d="M24 36 Q${(24+(x-24)*.4).toFixed(1)} 24 ${x} ${y}" stroke="${c[3]}" stroke-width="1.3" fill="none"/>`; });
-    o+=paLeafPath(23,34,10,3.4,-40,c[0],c[3])+paLeafPath(25,34,10,3.4,40,c[0],c[3])+paLeafPath(24,30,8,2.8,-12,c[0],c[3]);
-    F.forEach(([x,y],i)=>{ for(let p=0;p<6;p++){ const r=p/6*Math.PI*2; o+=`<circle cx="${(x+Math.cos(r)*3.1).toFixed(1)}" cy="${(y+Math.sin(r)*3.1).toFixed(1)}" r="2.4" fill="${i===1?c[1]:c[4]}"/>`; } o+=`<circle cx="${x}" cy="${y}" r="2" fill="${c[2]}"/>`; });
-    return o; },
-  p_vine(c){ let o=`<path d="M17 35 Q10 40 11 47 M31 35 Q38 39 36.5 47 M22 35 Q20 41 21 46" stroke="${c[3]}" stroke-width="1" fill="none"/>`;
-    [[11.5,41,1,-20],[11,46.5,.9,10],[36.8,41,1,20],[36.2,46.6,.9,-10],[21,45.8,.85,0]].forEach(([x,y,s,a])=>o+=paHeart(x,y,s,a,c[0],c[1]));
-    [[16,32,1.25,-35],[24,29,1.35,0],[31,32,1.25,35],[20,26,1.15,-15],[28,25.5,1.15,18],[24,21,1.1,4],[13,34.5,1.05,-60],[35,34.5,1.05,60]].forEach(([x,y,s,a],i)=>o+=paHeart(x,y,s,a,i%2?c[0]:c[2],c[1]));
-    return o; },
-  p_leaf(c){ let o=''; const L=[[-48,22,c[2]],[48,21,c[2]],[-22,27,c[0]],[22,26,c[0]],[0,30,c[1]]];
-    L.forEach(([a,l,f])=>{ const r=a*Math.PI/180, bx=24+Math.sin(r)*l*.45, by=36-Math.cos(r)*l*.45;
-      o+=`<path d="M24 35 L${bx.toFixed(1)} ${by.toFixed(1)}" stroke="${c[3]}" stroke-width="1.2"/>`;
-      o+=`<g transform="translate(${bx.toFixed(1)} ${by.toFixed(1)}) rotate(${a})"><path d="M0 0 C-9 -3 -10 -14 0 -${(l*.62).toFixed(1)} C10 -14 9 -3 0 0Z" fill="${f}"/><path d="M0 -.5 L0 -${(l*.58).toFixed(1)}" stroke="${c[3]}" stroke-width=".8" opacity=".85"/>
-        <path d="M-6.4 -6 L-2.4 -7 M6.4 -6 L2.4 -7 M-6.6 -10.6 L-2.6 -11 M6.6 -10.6 L2.6 -11" stroke="#fff" stroke-width="1.1" opacity=".9"/></g>`; });
-    return o; }
-};
-/* sp.pot: 1 = he grows it (pot), 0 = photographed in the open (sand) */
-function plantArt(sp,kind){ const k=kind||paKindOf(sp); if(!k||!PA_DRAW[k]) return null; const c=paColors(sp,k), pot=sp&&sp.pot!==undefined?!!sp.pot:true;
-  const body=PA_DRAW[k](c);
-  const svg=pot?`${k==='p_vine'?paPot()+body:paPot()+`<g>${body}</g>`}`:`${paSand()}<g transform="translate(0 ${k==='p_vine'?0:7.5})">${body}</g>`;
-  return {svg:`<svg viewBox="0 0 48 48" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">${svg}</svg>`,ar:1}; }
-function plantArtHtml(sp,hpx,cls,kind){ const a=plantArt(sp,kind); if(!a) return ''; return `<span class="fa ${cls||''}" style="height:${hpx}px;width:${Math.round(hpx*a.ar)}px">${a.svg}</span>`; }
-
 
 /* a drawing sized to a box: height in px, width follows the drawing */
 function fishArtHtml(sp,hpx,cls){ const a=fishArt(sp); return `<span class="fa ${cls||''}" style="height:${hpx}px;width:${Math.round(hpx*a.ar)}px">${a.svg}</span>`; }
