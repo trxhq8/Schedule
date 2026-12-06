@@ -3322,6 +3322,16 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
       <div class="coll-grid coll-grid-2" id="collAnimalsGrid"></div>
     </div>
 
+    <!-- level 1: plant categories (Fryalah, v1.121) -->
+    <div class="coll-view" id="collView-plants">
+      <div class="coll-progress-wrap">
+        <div class="coll-progress-label" id="collPlantsProgressLabel"></div>
+        <div class="coll-progress-bar"><div class="coll-progress-fill" id="collPlantsProgressFill"></div></div>
+      </div>
+      <div class="coll-stats-grid" id="collPlantsStats"></div>
+      <div class="coll-grid coll-grid-2" id="collPlantsGrid"></div>
+    </div>
+
     <!-- level 2: groups within a category (pure navigation, no collection state) -->
     <div class="coll-view" id="collView-groups">
       <h2 class="coll-cat-title" id="collGroupsTitle"></h2>
@@ -3421,7 +3431,7 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
   </div>
 </div>
 
-<script src="./planner-data.js?v=7e6d8143"></script>
+<script src="./planner-data.js?v=1b5fca6e"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -3474,7 +3484,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.120.1';
+const APP_VERSION='v1.121.0';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -4735,7 +4745,7 @@ Object.assign(I18N.ar,{
   cta_open:'افتح',cta_setup:'جهّزه',cta_manage:'إدارة',
   link_open_diet:'صفحة الأكل',link_open_training:'صفحة التمرين',link_manage_habits:'إدارة العادات',link_water_goal:'حدد هدفك',
   hub_title:'👤 حسابي',hub_sub:'ملفك وتقدمك وأصدقاؤك ومقتنياتك والمتجر والإعدادات.',
-  hub_desc_profile:'مستواك وإنجازاتك',hub_desc_progress:'أسبوعك ووزنك',hub_desc_social:'أضف أصدقاء وتنافس',hub_desc_collections:'الحيوانات اللي جمعتها',hub_desc_store:'خلفيات وإطارات بعملاتك',hub_desc_settings:'الخلفية والنسخ الاحتياطي والخروج',
+  hub_desc_profile:'مستواك وإنجازاتك',hub_desc_progress:'أسبوعك ووزنك',hub_desc_social:'أضف أصدقاء وتنافس',hub_desc_collections:'الحيوانات والنباتات اللي جمعتها',hub_desc_store:'خلفيات وإطارات بعملاتك',hub_desc_settings:'الخلفية والنسخ الاحتياطي والخروج',
   card_settings:'الإعدادات',
   schedule_title:'📅 الجدول',schedule_sub:'وين وأي وقت تصير أشياء يومك — التزامات متكررة وملاحظات لكل يوم.',
   challenges_title:'🎯 التحديات',challenges_sub:'أهداف أسبوعية وشهرية تعطيك نقاط وعملات لما تخلصها.',
@@ -4784,7 +4794,7 @@ Object.assign(I18N.en,{
   cta_open:'Open',cta_setup:'Set up',cta_manage:'Manage',
   link_open_diet:'Nutrition',link_open_training:'Training',link_manage_habits:'Manage habits',link_water_goal:'Set your goal',
   hub_title:'👤 You',hub_sub:'Your profile, progress, friends, collection, store and settings.',
-  hub_desc_profile:'Level and achievements',hub_desc_progress:'Your week and weight',hub_desc_social:'Add friends and compete',hub_desc_collections:'Animals you’ve collected',hub_desc_store:'Backgrounds and frames for coins',hub_desc_settings:'Background, backup, sign out',
+  hub_desc_profile:'Level and achievements',hub_desc_progress:'Your week and weight',hub_desc_social:'Add friends and compete',hub_desc_collections:'Animals and plants you’ve collected',hub_desc_store:'Backgrounds and frames for coins',hub_desc_settings:'Background, backup, sign out',
   card_settings:'Settings',
   schedule_title:'📅 Schedule',schedule_sub:'When things happen in your day — recurring commitments and notes for any date.',
   challenges_title:'🎯 Challenges',challenges_sub:'Weekly and monthly goals that pay XP and coins when you finish them.',
@@ -6565,6 +6575,88 @@ function aaMammal(S){
 function animalArt(sp,kind){ const S=aaSpec(sp,kind); if(!S) return null; const r=S.g==='b'?aaBird(S):S.g==='i'?aaInsect(S):aaMammal(S);
   return {svg:`<svg viewBox="${r.vb}" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">${r.svg}</svg>`,ar:r.ar}; }
 function animalArtHtml(sp,hpx,cls,kind){ const a=animalArt(sp,kind); if(!a) return ''; return `<span class="fa ${cls||''}" style="height:${hpx}px;width:${Math.round(hpx*a.ar)}px">${a.svg}</span>`; }
+/* v1.121 (6 Dec, Fryalah): drawn art for the plants half of the collection — one flat drawing per kind (tree, palm, shrub,
+   succulent, cactus, herb, grass, flower, vine, houseplant leaf), in a pot when he grows it, on desert sand when he photographs it;
+   colours nudged per species (hash of the id) like the animal art. */
+const PA_K={
+  p_tree:{c:['#4f9a4a','#7cc46c','#8a5a3a','#2f6f3a']},
+  p_palm:{c:['#4a9a52','#82c47a','#a8784a','#6a4a2a']},
+  p_shrub:{c:['#4c8f46','#7cbc6c','#e0607e','#2f6a34']},
+  p_succulent:{c:['#7fb8a0','#b2e0c8','#d98aa0','#4f8a74']},
+  p_cactus:{c:['#5a9a5a','#8cc47c','#f2c84a','#2f5a2f']},
+  p_herb:{c:['#4fa04a','#8cd06c','#f4f4f4','#2e7030']},
+  p_grass:{c:['#8aa84a','#bccc72','#c98a9c','#5a7a2a']},
+  p_flower:{c:['#4c9a4a','#e8506a','#f6d04a','#2f6a34','#f08ab4']},
+  p_vine:{c:['#3f9a4a','#e4ea7a','#6cc46c','#2a6a34']},
+  p_leaf:{c:['#2f8a4a','#5cb46c','#1f6a3a','#b6e0aa']}
+};
+let PA_GROUP_KIND={}; // {catId:{groupId:kind}} filled from the plant groups' own `art`
+function paKindOf(sp){ if(!sp) return null; if(sp.kind&&PA_K[sp.kind]) return sp.kind; for(const cat in PA_GROUP_KIND){ const k=PA_GROUP_KIND[cat][sp.group]; if(k) return k; } return null; }
+function paColors(sp,k){ let c=PA_K[k].c.slice(); if(sp&&sp.id&&!sp.__group){ const hh=hashSeed(sp.id), dh=(hh%25)-12, dl=((hh>>3)%9)-4; c=[faHexShift(c[0],dh,dl),faHexShift(c[1],dh,dl),c[2],faHexShift(c[3],dh,dl/2),c[4]||c[1]]; } return c; }
+const paPot=()=>`<path d="M14.5 36 L33.5 36 L31.2 47 L16.8 47Z" fill="#c9764e"/><path d="M15.4 40 L32.6 40" stroke="#b5643f" stroke-width="1"/><rect x="12.6" y="33.4" width="22.8" height="4.2" rx="1.3" fill="#b0603c"/>`;
+const paSand=()=>`<ellipse cx="24" cy="44.6" rx="18" ry="2.8" fill="#dcc79c"/><ellipse cx="17" cy="44.2" rx="4" ry=".9" fill="#c8b07e" opacity=".7"/>`;
+function paLeafPath(x,y,len,w,ang,fill,rib){ return `<g transform="translate(${x} ${y}) rotate(${ang})"><path d="M0 0 Q${-w} ${-len*.45} 0 ${-len} Q${w} ${-len*.45} 0 0Z" fill="${fill}"/>${rib?`<path d="M0 -1 L0 ${-len*.9}" stroke="${rib}" stroke-width=".7" opacity=".7"/>`:''}</g>`; }
+function paHeart(x,y,s,ang,fill,vein){ return `<g transform="translate(${x} ${y}) rotate(${ang}) scale(${s})"><path d="M0 0 C-4.5 -3.5 -4.5 -8.5 0 -6.5 C4.5 -8.5 4.5 -3.5 0 0Z" fill="${fill}"/>${vein?`<path d="M0 -.6 Q-.6 -3.6 0 -6" stroke="${vein}" stroke-width=".8" fill="none" opacity=".8"/>`:''}</g>`; }
+const PA_DRAW={
+  p_tree(c){ return `<path d="M21.8 36 Q22.8 28 22.3 21 L25.7 21 Q25.2 28 26.2 36Z" fill="${c[2]}"/><path d="M23.6 24 L19.5 19 M24.6 23 L28.5 18.5" stroke="${c[2]}" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="15.5" cy="16" r="7.5" fill="${c[3]}"/><circle cx="32.5" cy="15.5" r="7.8" fill="${c[3]}"/><circle cx="24" cy="10" r="9" fill="${c[0]}"/><circle cx="16.5" cy="14" r="6.8" fill="${c[0]}"/><circle cx="31.5" cy="13.5" r="7" fill="${c[0]}"/><circle cx="24" cy="18" r="7" fill="${c[0]}"/>
+    <circle cx="21" cy="7.5" r="3.4" fill="${c[1]}" opacity=".85"/><circle cx="14.5" cy="12" r="2.4" fill="${c[1]}" opacity=".8"/><circle cx="30" cy="10.5" r="2.6" fill="${c[1]}" opacity=".8"/>`; },
+  p_palm(c){ let o=`<path d="M23.2 36 Q21.4 25 24.6 12" stroke="${c[2]}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
+    for(let i=0;i<6;i++){ const y=33-i*3.6, x=23.1-(Math.sin(i*.55)*1.5)+(i*0.22); o+=`<path d="M${(x-1.6).toFixed(1)} ${y.toFixed(1)} L${(x+1.7).toFixed(1)} ${(y-.9).toFixed(1)}" stroke="${c[3]}" stroke-width=".8"/>`; }
+    const F=[[-150,13],[-120,14],[-60,14],[-30,13],[-95,10],[-175,10],[-5,10]];
+    F.forEach(([a,l],i)=>{ const r=a*Math.PI/180, ex=24.6+Math.cos(r)*l, ey=12+Math.sin(r)*l*.75+ (Math.abs(a+90)>40?5:0);
+      o+=`<path d="M24.6 12 Q${(24.6+Math.cos(r)*l*.55).toFixed(1)} ${(12+Math.sin(r)*l*.7-2).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${i%2?c[0]:c[1]}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`; });
+    return o+`<circle cx="24.6" cy="12.4" r="1.8" fill="${c[3]}"/><circle cx="23" cy="14.6" r="1" fill="#c9783a"/><circle cx="25.8" cy="14.9" r="1" fill="#c9783a"/>`; },
+  p_shrub(c){ let o=`<path d="M8 36 Q5.5 25 13.5 21.5 Q15.5 12.5 24 13 Q32.5 11.5 35 20 Q43 23 40 36Z" fill="${c[3]}"/><path d="M10 35 Q8.5 26 15 23 Q17 15 24 15.5 Q31 14.5 33.5 21.5 Q40 24.5 38 35Z" fill="${c[0]}"/>`;
+    [[15,23,3],[22,17,3.2],[29,18,3],[34,25,2.6],[13,30,2.4],[25,25,2.6]].forEach(([x,y,r])=>o+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${c[1]}" opacity=".75"/>`);
+    [[13,26],[19,20],[27,15.5],[33,22],[36,30],[22,29],[29,27],[16,32]].forEach(([x,y])=>o+=`<circle cx="${x}" cy="${y}" r="1.3" fill="${c[2]}"/>`);
+    return o; },
+  p_succulent(c){ let o=''; const cx=24, cy=25.5;
+    for(let i=0;i<9;i++){ const a=-180+i*22.5; o+=paLeafPath(cx,cy,13.5,5,a+90,c[0]); }
+    for(let i=0;i<9;i++){ const a=-180+i*22.5; o+=`<g transform="translate(${cx} ${cy}) rotate(${a+90})"><circle cx="0" cy="-12.9" r="1.1" fill="${c[2]}"/></g>`; }
+    for(let i=0;i<7;i++){ const a=-170+i*26; o+=paLeafPath(cx,cy,9.5,4,a+90,c[1]); }
+    for(let i=0;i<5;i++){ const a=-150+i*30; o+=paLeafPath(cx,cy,5.5,2.8,a+90,c[3]); }
+    return o; },
+  p_cactus(c){ const sp=(x,y)=>`<path d="M${x} ${y} l-1 -1 M${x} ${y} l1 -1" stroke="${c[3]}" stroke-width=".55"/>`;
+    let o=`<ellipse cx="24" cy="25" rx="7.5" ry="10.5" fill="${c[0]}"/><ellipse cx="15.5" cy="14" rx="5.2" ry="7.4" transform="rotate(-28 15.5 14)" fill="${c[0]}"/><ellipse cx="32.5" cy="12.5" rx="5.2" ry="7.2" transform="rotate(24 32.5 12.5)" fill="${c[1]}"/>
+      <ellipse cx="22" cy="22" rx="2.6" ry="5" fill="${c[1]}" opacity=".55"/>`;
+    [[21,19],[27,21],[22,27],[27,29],[24,33],[14,11],[17,16],[31,9],[34,15],[19,24]].forEach(([x,y])=>o+=sp(x,y));
+    return o+`<circle cx="34.5" cy="5.6" r="2.2" fill="${c[2]}"/><circle cx="12.6" cy="7.4" r="1.9" fill="${c[2]}"/><circle cx="34.5" cy="5.6" r=".8" fill="#e08a2a"/>`; },
+  p_herb(c){ let o=''; const S=[[18,-12,15],[24,0,22],[30,12,16],[21,-5,18],[27,6,19]];
+    S.forEach(([x,a,h])=>{ const tx=x+Math.sin(a*Math.PI/180)*h*.6, ty=36-h;
+      o+=`<path d="M${x} 36 Q${x} ${36-h*.5} ${tx.toFixed(1)} ${ty.toFixed(1)}" stroke="${c[3]}" stroke-width="1.1" fill="none"/>`;
+      for(let k=1;k<=3;k++){ const yy=36-h*k/3.4, xx=x+(tx-x)*k/3.4; o+=paLeafPath(xx,yy,5.2,2.6,-58+a,k%2?c[0]:c[1],c[3])+paLeafPath(xx,yy,5.2,2.6,58+a,k%2?c[1]:c[0],c[3]); }
+      o+=paLeafPath(tx,ty+.5,4.6,2.4,a,c[1]); });
+    return o+`<circle cx="24" cy="12.5" r="1" fill="${c[2]}"/><circle cx="25.6" cy="13.8" r=".9" fill="${c[2]}"/>`; },
+  p_grass(c){ let o=''; const B=[[-38,30],[-28,26],[-18,30],[-8,24],[0,31],[8,24],[18,29],[28,26],[38,29],[-46,20],[46,20]];
+    B.forEach(([a,h],i)=>{ const r=a*Math.PI/180, ex=24+Math.sin(r)*h, ey=36-Math.cos(r)*h*.95+(Math.abs(a)>30?5:0);
+      o+=`<path d="M${24+a/18} 36 Q${(24+Math.sin(r)*h*.4).toFixed(1)} ${(36-h*.6).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${[c[0],c[1],c[3]][i%3]}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`; });
+    [[-14,30],[4,33],[20,29]].forEach(([a,h])=>{ const r=a*Math.PI/180, ex=24+Math.sin(r)*h*1.1, ey=36-h;
+      o+=`<path d="M24 34 Q${(24+Math.sin(r)*h*.5).toFixed(1)} ${(36-h*.7).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${c[3]}" stroke-width=".8" fill="none"/><path d="M${(24+Math.sin(r)*h*.85).toFixed(1)} ${(36-h*.82).toFixed(1)} Q${(ex+3).toFixed(1)} ${(ey+2).toFixed(1)} ${(ex+1.5).toFixed(1)} ${(ey-4).toFixed(1)}" stroke="${c[2]}" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".9"/>`; });
+    return o; },
+  p_flower(c){ let o=''; const F=[[17,14,-14],[25,7,2],[32,16,14]];
+    F.forEach(([x,y,a])=>{ o+=`<path d="M24 36 Q${(24+(x-24)*.4).toFixed(1)} 24 ${x} ${y}" stroke="${c[3]}" stroke-width="1.3" fill="none"/>`; });
+    o+=paLeafPath(23,34,10,3.4,-40,c[0],c[3])+paLeafPath(25,34,10,3.4,40,c[0],c[3])+paLeafPath(24,30,8,2.8,-12,c[0],c[3]);
+    F.forEach(([x,y],i)=>{ for(let p=0;p<6;p++){ const r=p/6*Math.PI*2; o+=`<circle cx="${(x+Math.cos(r)*3.1).toFixed(1)}" cy="${(y+Math.sin(r)*3.1).toFixed(1)}" r="2.4" fill="${i===1?c[1]:c[4]}"/>`; } o+=`<circle cx="${x}" cy="${y}" r="2" fill="${c[2]}"/>`; });
+    return o; },
+  p_vine(c){ let o=`<path d="M17 35 Q10 40 11 47 M31 35 Q38 39 36.5 47 M22 35 Q20 41 21 46" stroke="${c[3]}" stroke-width="1" fill="none"/>`;
+    [[11.5,41,1,-20],[11,46.5,.9,10],[36.8,41,1,20],[36.2,46.6,.9,-10],[21,45.8,.85,0]].forEach(([x,y,s,a])=>o+=paHeart(x,y,s,a,c[0],c[1]));
+    [[16,32,1.25,-35],[24,29,1.35,0],[31,32,1.25,35],[20,26,1.15,-15],[28,25.5,1.15,18],[24,21,1.1,4],[13,34.5,1.05,-60],[35,34.5,1.05,60]].forEach(([x,y,s,a],i)=>o+=paHeart(x,y,s,a,i%2?c[0]:c[2],c[1]));
+    return o; },
+  p_leaf(c){ let o=''; const L=[[-48,22,c[2]],[48,21,c[2]],[-22,27,c[0]],[22,26,c[0]],[0,30,c[1]]];
+    L.forEach(([a,l,f])=>{ const r=a*Math.PI/180, bx=24+Math.sin(r)*l*.45, by=36-Math.cos(r)*l*.45;
+      o+=`<path d="M24 35 L${bx.toFixed(1)} ${by.toFixed(1)}" stroke="${c[3]}" stroke-width="1.2"/>`;
+      o+=`<g transform="translate(${bx.toFixed(1)} ${by.toFixed(1)}) rotate(${a})"><path d="M0 0 C-9 -3 -10 -14 0 -${(l*.62).toFixed(1)} C10 -14 9 -3 0 0Z" fill="${f}"/><path d="M0 -.5 L0 -${(l*.58).toFixed(1)}" stroke="${c[3]}" stroke-width=".8" opacity=".85"/>
+        <path d="M-6.4 -6 L-2.4 -7 M6.4 -6 L2.4 -7 M-6.6 -10.6 L-2.6 -11 M6.6 -10.6 L2.6 -11" stroke="#fff" stroke-width="1.1" opacity=".9"/></g>`; });
+    return o; }
+};
+/* sp.pot: 1 = he grows it (pot), 0 = photographed in the open (sand) */
+function plantArt(sp,kind){ const k=kind||paKindOf(sp); if(!k||!PA_DRAW[k]) return null; const c=paColors(sp,k), pot=sp&&sp.pot!==undefined?!!sp.pot:true;
+  const body=PA_DRAW[k](c);
+  const svg=pot?`${k==='p_vine'?paPot()+body:paPot()+`<g>${body}</g>`}`:`${paSand()}<g transform="translate(0 ${k==='p_vine'?0:7.5})">${body}</g>`;
+  return {svg:`<svg viewBox="0 0 48 48" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">${svg}</svg>`,ar:1}; }
+function plantArtHtml(sp,hpx,cls,kind){ const a=plantArt(sp,kind); if(!a) return ''; return `<span class="fa ${cls||''}" style="height:${hpx}px;width:${Math.round(hpx*a.ar)}px">${a.svg}</span>`; }
+
 
 /* a drawing sized to a box: height in px, width follows the drawing */
 function fishArtHtml(sp,hpx,cls){ const a=fishArt(sp); return `<span class="fa ${cls||''}" style="height:${hpx}px;width:${Math.round(hpx*a.ar)}px">${a.svg}</span>`; }
@@ -16019,6 +16111,23 @@ const COLL_EXTRA={"birds":{"hudhud":{"img":"Common Hoopoe Photograph By Shantanu
       if(o.sci===x.sci){ ['tipAr','tipEn'].forEach(k=>{ if(o[k]&&!y[k]) y[k]=o[k]; }); if(o.img&&!y.img) y.img=o.img; }
       return y; });
     if(a.groups&&a.groups.length) ANIMAL_GROUPS[c]=a.groups; } })();
+/* v1.121 (6 Dec, Fryalah, his order): the PLANTS half — indoor houseplants sold in Kuwait, outdoor gardens & farming, and Kuwait's wild flora.
+   Same views as animals; saved under collections:plants:<cat> so nothing touches the animal docs or their achievements.
+   mode: grow = «🌱 ازرعها» (he grows it), snap = «📸 صوّرها» (he finds and photographs it, never uproots a wild plant). */
+const PLANT_CATEGORIES=[
+  {id:'plants_indoor', icon:'🪴', nameAr:'نباتات داخلية', nameEn:'Indoor plants', countLabelAr:'مرات الزراعة', countLabelEn:'times grown', countIcon:'🌱', countAchLabelAr:'أكثر زراعة', countAchLabelEn:'Most grown',
+    measurements:[{key:'height', unit:'cm', labelAr:'أعلى ارتفاع', labelEn:'Tallest'}]},
+  {id:'plants_garden', icon:'🌳', nameAr:'حدائق وزراعة', nameEn:'Gardens & farming', countLabelAr:'مرات الزراعة', countLabelEn:'times grown', countIcon:'🌱', countAchLabelAr:'أكثر زراعة', countAchLabelEn:'Most grown',
+    measurements:[{key:'height', unit:'cm', labelAr:'أعلى ارتفاع', labelEn:'Tallest'}]},
+  {id:'plants_wild', icon:'🏜️', nameAr:'برية الكويت', nameEn:'Kuwait wild plants', countLabelAr:'مرات التصوير', countLabelEn:'times photographed', countIcon:'📸', countAchLabelAr:'أكثر تصوير', countAchLabelEn:'Most photographed',
+    measurements:[{key:'height', unit:'cm', labelAr:'أعلى ارتفاع', labelEn:'Tallest'}]}
+];
+function collIsPlantCat(catId){ return PLANT_CATEGORIES.some(c=>c.id===catId); }
+function collStoreKey(catId){ return (collIsPlantCat(catId)?'collections:plants:':'collections:animals:')+catId; }
+(function applyPlantLists(){ const A=window.__SP_PLANTS||{};
+  for(const c of PLANT_CATEGORIES){ const a=A[c.id]; if(!a||!a.species) continue;
+    SPECIES_DB[c.id]=a.species; ANIMAL_GROUPS[c.id]=a.groups||[];
+    PA_GROUP_KIND[c.id]={}; (a.groups||[]).forEach(g=>{ if(g.art) PA_GROUP_KIND[c.id][g.id]=g.art; }); } })();
 const COLL_ID_MERGE={fish:{"balol":"hamour","sbeiti":"sparidentex_hasta","mzizi":"sparidentex_hasta","newaibi":"otolithes_ruber","sheem":"eleutheronema_tetradactylum","sheam":"acanthopagrus_arabicus","yellow_sheam":"acanthopagrus_arabicus","faskar":"acanthopagrus_bifasciatus","wahar":"platycephalus_indicus","shmahi":"johnius_carutta","bayah":"mugil_cephalus","yawafa":"nematalosa_nasus","bazeemi":"scolopsis_taeniata","khabbat":"chirocentrus_dorab","hagool":"tylosurus_crocodilus","qarqoofan":"rhabdosargus_haffara","zimrour":"terapon_puta"}};
 function collImgUrl(sp,w){ return sp&&sp.img?'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(sp.img)+'?width='+(w||240):null; }
 /* one thumbnail rule everywhere: your own photo, else the reference photo, else the emoji */
@@ -16026,6 +16135,7 @@ function collThumbHtml(sp,collected,ownPhoto){
   if(ownPhoto) return /^data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+$/.test(ownPhoto)?`<img src="${ownPhoto}" alt="">`:(sp.icon||'🐟');
   const u=collImgUrl(sp,160);
   if(u) return `<img class="ref" loading="lazy" src="${u}" alt="" onerror="this.replaceWith(document.createTextNode('${sp.icon||'🐟'}'))">${collected?'':'<span class="lock-ic">🔒</span>'}`;
+  if(collIsPlantCat(collCurrentCat)){ const pa=plantArtHtml(sp,34,'in-thumb'); if(pa) return pa+(collected?'':'<span class="lock-ic">🔒</span>'); }
   if(collIsFish(sp)) return fishArtHtml(sp,34,'in-thumb')+(collected?'':'<span class="lock-ic">🔒</span>');
   const aa=animalArtHtml(sp,34,'in-thumb'); if(aa) return aa+(collected?'':'<span class="lock-ic">🔒</span>');
   return collected?(sp.icon||'🐟'):('<span class="lock-ic">🔒</span>'+(sp.icon||'🐟'));
@@ -16077,13 +16187,13 @@ let collFilter='all';  // all | collected | uncollected
 let collSort='rarity'; // rarity (default: Legendary->Common) | alpha | count | best
 let collSearch='';
 
-function collCategoryConfig(catId){ return ANIMAL_CATEGORIES.find(c=>c.id===catId); }
+function collCategoryConfig(catId){ return ANIMAL_CATEGORIES.find(c=>c.id===catId)||PLANT_CATEGORIES.find(c=>c.id===catId); }
 /* v1.120 (6 Dec, his rule): a fish you can hook is a catch challenge; one nobody can hook (or banned: sharks, rays) only needs a sighting;
    birds and insects are "caught" with the camera; mammals are seen */
-function collMode(catId,sp){ if(catId==='fish') return (sp&&sp.mode)||'catch'; return catId==='mammals'?'see':'photo'; }
-const COLL_MODE_LBL={catch:['🎣 تحدي: صيده','🎣 Catch it'],see:['👁️ يكفي تشوفه','👁️ Spot it'],photo:['📸 صيده بالكاميرا','📸 Photo it']};
+function collMode(catId,sp){ if(catId==='fish') return (sp&&sp.mode)||'catch'; if(collIsPlantCat(catId)) return (sp&&sp.mode==='grow')?'grow':'snap'; return catId==='mammals'?'see':'photo'; }
+const COLL_MODE_LBL={catch:['🎣 تحدي: صيده','🎣 Catch it'],see:['👁️ يكفي تشوفه','👁️ Spot it'],photo:['📸 صيده بالكاميرا','📸 Photo it'],grow:['🌱 ازرعها','🌱 Grow it'],snap:['📸 صوّرها','📸 Photo it']};
 function collModeLbl(catId,sp){ const l=COLL_MODE_LBL[collMode(catId,sp)]; return LANG==='ar'?l[0]:l[1]; }
-function collCountLbl(cat,sp){ if(cat.id==='fish'&&collMode('fish',sp)==='see') return LANG==='ar'?'مرات المشاهدة':'times sighted'; return LANG==='ar'?cat.countLabelAr:cat.countLabelEn; }
+function collCountLbl(cat,sp){ if(cat.id==='fish'&&collMode('fish',sp)==='see') return LANG==='ar'?'مرات المشاهدة':'times sighted'; if(collIsPlantCat(cat.id)) return collMode(cat.id,sp)==='grow'?(LANG==='ar'?'مرات الزراعة':'times grown'):(LANG==='ar'?'مرات التصوير':'times photographed'); return LANG==='ar'?cat.countLabelAr:cat.countLabelEn; }
 function collGroupList(catId){ return ANIMAL_GROUPS[catId]||[]; }
 function collGroupConfig(catId,groupId){ return collGroupList(catId).find(g=>g.id===groupId); }
 function collGroupName(g){ return LANG==='ar'?g.nameAr:g.nameEn; }
@@ -16092,7 +16202,7 @@ function collSpeciesInfo(catId,speciesId){ return collSpeciesList(catId).find(s=
 function collName(sp){ return LANG==='ar'?sp.nameAr:sp.nameEn; }
 function collCatName(cat){ return LANG==='ar'?cat.nameAr:cat.nameEn; }
 async function collLoadCategory(catId){
-  const raw=await storageGet('collections:animals:'+catId);
+  const raw=await storageGet(collStoreKey(catId));
   collCatData=raw?JSON.parse(raw):{};
   // backfill: anything already caught has necessarily paid its first-catch
   // reward already, so mark it before a − to zero could make it look new
@@ -16106,7 +16216,7 @@ async function collSaveCategory(catId){
   // snapshot NOW: if the user switches category during the await below,
   // collCatData is replaced, and the mirror must still get THIS category's data
   const snapshot=collCatData;
-  await storageSet('collections:animals:'+catId, JSON.stringify(snapshot));
+  await storageSet(collStoreKey(catId), JSON.stringify(snapshot));
 }
 function collRecord(speciesId){ return collCatData[speciesId]||{catches:[],hasPhoto:false,variantState:{}}; }
 /* a catch entry may stand for several catches (`n`, default 1) — a bulk add
@@ -16158,6 +16268,7 @@ function renderCollCrumbs(){
   const label=v=>{
     if(v==='root') return t('card_collections');
     if(v==='animals') return ar?'حيوانات':'Animals';
+    if(v==='plants') return ar?'نباتات':'Plants';
     if(v==='groups'){ const c=collCategoryConfig(collCurrentCat); return c?collCatName(c):(document.getElementById('collGroupsTitle').textContent||'…'); }
     if(v==='category') return document.getElementById('collCatTitle').textContent||'…';
     if(v==='species'){ const sp=collSpeciesInfo(collCurrentCat,collCurrentSpecies); return sp?collName(sp):'…'; }
@@ -16183,6 +16294,7 @@ function collBack(){
   if(target==='category') renderCollSpeciesGrid();
   else if(target==='groups') renderCollGroups();
   else if(target==='animals') renderCollAnimals();
+  else if(target==='plants') renderCollPlants();
 }
 document.getElementById('collectionsBackBtn').addEventListener('click',collBack);
 function enterCollections(){ collStack=['root']; collShowView('root'); renderCollRoot(); }
@@ -16194,6 +16306,7 @@ function refreshCollectionsCurrentView(){
   const top=collStack[collStack.length-1];
   if(top==='root') renderCollRoot();
   else if(top==='animals') renderCollAnimals();
+  else if(top==='plants') renderCollPlants();
   else if(top==='groups') renderCollGroups();
   else if(top==='category') renderCollCategory();
   else if(top==='species') renderCollSpeciesDetail();
@@ -16203,10 +16316,26 @@ function renderCollRoot(){
   const grid=document.getElementById('collRootGrid');
   grid.innerHTML=`
     <div class="coll-cat-card" id="collGoAnimals"><span class="ic">🐾</span><div class="ttl">${LANG==='ar'?'حيوانات':'Animals'}</div></div>
-    <div class="coll-cat-card disabled" id="collGoPlants"><span class="soon-tag">${LANG==='ar'?'قريباً':'Soon'}</span><span class="ic">🌱</span><div class="ttl">${LANG==='ar'?'نباتات':'Plants'}</div></div>
+    <div class="coll-cat-card" id="collGoPlants"><span class="ic">🌱</span><div class="ttl">${LANG==='ar'?'نباتات':'Plants'}</div></div>
   `;
   document.getElementById('collGoAnimals').addEventListener('click',()=>{ collGoTo('animals'); renderCollAnimals(); });
-  document.getElementById('collGoPlants').addEventListener('click',()=>{ showToast(LANG==='ar'?'قسم النباتات قادم قريباً 🌱':'Plants section is coming soon 🌱'); });
+  document.getElementById('collGoPlants').addEventListener('click',()=>{ collGoTo('plants'); renderCollPlants(); });
+}
+/* v1.121 (Fryalah): Plants › indoor / gardens / wild — progress per category, read-only (never writes a record) */
+async function renderCollPlants(){
+  const ar=LANG==='ar', grid=document.getElementById('collPlantsGrid'); if(!grid) return;
+  const cats=PLANT_CATEGORIES.filter(c=>collSpeciesList(c.id).length);
+  grid.innerHTML=cats.map(cat=>`<div class="coll-cat-card coll-grp-card" data-cat="${cat.id}"><div class="art">${plantArtHtml({id:cat.id,__group:1,pot:cat.id!=='plants_wild'},52,'',cat.id==='plants_indoor'?'p_leaf':cat.id==='plants_garden'?'p_tree':'p_shrub')}</div><div class="ttl">${collCatName(cat)}</div><div class="gbar"><i id="collPlantBar-${cat.id}" style="width:0%"></i></div><div class="sub" dir="ltr" id="collCatProgress-${cat.id}">…</div></div>`).join('')||`<p class="sub">${ar?'ما فيه بيانات بعد':'No data yet'}</p>`;
+  grid.querySelectorAll('[data-cat]').forEach(el=>el.addEventListener('click',async()=>{ collCurrentCat=el.dataset.cat; await collLoadCategory(collCurrentCat); collGoTo('groups'); renderCollGroups(); }));
+  let all=0,got=0,grown=0,snapped=0;
+  for(const cat of cats){ let data={}; try{ const raw=await storageGet(collStoreKey(cat.id)); data=raw?JSON.parse(raw):{}; }catch(e){}
+    const list=collSpeciesList(cat.id); let g=0; list.forEach(sp=>{ const r=data[sp.id]; if(r&&collIsCollected(r)){ g++; if(collMode(cat.id,sp)==='grow') grown++; else snapped++; } });
+    all+=list.length; got+=g; const e=document.getElementById('collCatProgress-'+cat.id); if(e) e.textContent=g+' / '+list.length;
+    const b=document.getElementById('collPlantBar-'+cat.id); if(b) b.style.width=(list.length?Math.round(g/list.length*100):0)+'%'; }
+  const pl=document.getElementById('collPlantsProgressLabel'), pf=document.getElementById('collPlantsProgressFill');
+  if(pl) pl.textContent=(ar?'🌱 نباتات':'🌱 Plants')+': '+got+' / '+all; if(pf) pf.style.width=(all?Math.round(got/all*100):0)+'%';
+  const sb=document.getElementById('collPlantsStats');
+  if(sb) sb.innerHTML=`<div class="coll-stat-chip"><b>🏆 ${got}</b>${ar?'نوع مجموع':'species collected'}</div><div class="coll-stat-chip"><b>🌱 ${grown}</b>${ar?'زرعتها':'grown'}</div><div class="coll-stat-chip"><b>📸 ${snapped}</b>${ar?'صوّرتها':'photographed'}</div>`;
 }
 
 /* single source of truth for collection totals — used by the Animals grid
@@ -16305,7 +16434,7 @@ function renderCollGroups(){
     const list=all.filter(sp=>sp.group===g.id); if(!list.length) return '';
     const got=list.filter(sp=>collIsCollected(collRecord(sp.id))).length, pct=Math.round(got/list.length*100);
     const gk=collCurrentCat!=='fish'&&(g.art||(AA_GROUP_KIND[collCurrentCat]||{})[g.id]);
-    const art=collCurrentCat==='fish'&&FISH_GROUP_ART[g.id]?fishArtHtml(FISH_GROUP_ART[g.id],g.tier==='fav'?64:48):(gk?animalArtHtml({id:g.id,__group:1},48,'',gk):`<span class="ic">${g.icon}</span>`);
+    const art=collIsPlantCat(collCurrentCat)?(plantArtHtml({id:g.id,__group:1,pot:collCurrentCat!=='plants_wild'},48,'',g.art)||`<span class="ic">${g.icon}</span>`):collCurrentCat==='fish'&&FISH_GROUP_ART[g.id]?fishArtHtml(FISH_GROUP_ART[g.id],g.tier==='fav'?64:48):(gk?animalArtHtml({id:g.id,__group:1},48,'',gk):`<span class="ic">${g.icon}</span>`);
     return `<div class="coll-cat-card coll-grp-card${g.tier==='fav'?' fav':''}" data-group="${g.id}">
       <div class="art">${art}${g.tier==='fav'?'<span class="fav-star">⭐</span>':''}</div>
       <div class="ttl">${escapeHtml(collGroupName(g))}</div>
@@ -16536,9 +16665,9 @@ async function renderCollSpeciesDetail(){
 
   const el=document.getElementById('collSpeciesDetail');
   el.innerHTML=`
-    <div class="coll-detail-photo ${photo?'':'is-reference'} ${!photo&&(sp.img||collIsFish(sp)||aaKindOf(sp))?'has-ref':''} ${collected?'tier-'+sp.rarity:''}">
-      ${photo?`<img src="${photo.dataUrl}" alt="">`:(sp.img?`<img src="${collImgUrl(sp,480)}" alt="" onerror="this.replaceWith(document.createTextNode('${sp.icon||'🐟'}'))">`:(collIsFish(sp)?fishArtHtml(sp,110):(animalArtHtml(sp,110)||sp.icon)))}
-      <span class="coll-photo-tag ${photo?'mine':'reference'}">${photo?(LANG==='ar'?'📷 صورتي':'📷 My photo'):(sp.img?(LANG==='ar'?'صورة مرجعية · ويكيميديا':'Reference photo · Wikimedia'):(collIsFish(sp)||aaKindOf(sp)?(LANG==='ar'?'رسمة توضيحية':'Illustration'):(LANG==='ar'?'صورة مرجعية':'Reference image')))}</span>
+    <div class="coll-detail-photo ${photo?'':'is-reference'} ${!photo&&(sp.img||collIsFish(sp)||aaKindOf(sp)||paKindOf(sp))?'has-ref':''} ${collected?'tier-'+sp.rarity:''}">
+      ${photo?`<img src="${photo.dataUrl}" alt="">`:(sp.img?`<img src="${collImgUrl(sp,480)}" alt="" onerror="this.replaceWith(document.createTextNode('${sp.icon||'🐟'}'))">`:(collIsPlantCat(collCurrentCat)?(plantArtHtml(sp,110)||sp.icon):collIsFish(sp)?fishArtHtml(sp,110):(animalArtHtml(sp,110)||sp.icon)))}
+      <span class="coll-photo-tag ${photo?'mine':'reference'}">${photo?(LANG==='ar'?'📷 صورتي':'📷 My photo'):(sp.img?(LANG==='ar'?'صورة مرجعية · ويكيميديا':'Reference photo · Wikimedia'):(collIsFish(sp)||aaKindOf(sp)||paKindOf(sp)?(LANG==='ar'?'رسمة توضيحية':'Illustration'):(LANG==='ar'?'صورة مرجعية':'Reference image')))}</span>
     </div>
     <div class="coll-pill-row">
       <span class="coll-status-pill ${collected?'collected':'locked'}">${collected?(LANG==='ar'?'✅ مجموع':'✅ Collected'):(LANG==='ar'?'🔒 غير مجموع':'🔒 Not collected')}</span>
@@ -16563,7 +16692,7 @@ async function renderCollSpeciesDetail(){
     ${collHistoryHtml(rec,cat)}
 
     <div class="setup-card">
-      <h3 style="font-size:0.85rem;">${LANG==='ar'?'📝 سجّل هالصيدة بالتفصيل (اختياري)':'📝 Log this catch in detail (optional)'}</h3>
+      <h3 style="font-size:0.85rem;">${collIsPlantCat(collCurrentCat)?(LANG==='ar'?'📝 سجّلها بالتفصيل (اختياري)':'📝 Log it in detail (optional)'):(LANG==='ar'?'📝 سجّل هالصيدة بالتفصيل (اختياري)':'📝 Log this catch in detail (optional)')}</h3>
       <div class="coll-log-form">
         ${logInputsHtml}
         ${collCurrentCat==='fish'?`<input type="text" id="collLogBait" maxlength="40" list="collBaitList" placeholder="${LANG==='ar'?'🪱 الطعم (روبيان، يوافة…)':'🪱 Bait (shrimp, lure…)'}">
@@ -16609,7 +16738,7 @@ async function renderCollSpeciesDetail(){
 function collHistoryHtml(rec,cat){
   const ar=LANG==='ar', list=(rec.catches||[]).filter(c=>c&&(c.bait||c.spot||(c.measurements&&Object.keys(c.measurements).length))).slice(-6).reverse();
   if(!list.length) return '';
-  return `<div class="coll-hist"><h3>${ar?'🗒️ آخر صيداتك':'🗒️ Your recent catches'}</h3>${list.map(c=>{
+  return `<div class="coll-hist"><h3>${collIsPlantCat(collCurrentCat)?(ar?'🗒️ آخر تسجيلاتك':'🗒️ Your recent logs'):(ar?'🗒️ آخر صيداتك':'🗒️ Your recent catches')}</h3>${list.map(c=>{
     const ms=cat.measurements.filter(m=>c.measurements&&typeof c.measurements[m.key]==='number').map(m=>`<span dir="ltr">${c.measurements[m.key]} ${m.unit}</span>`).join(' · ');
     return `<div class="ch-row"><span class="d">${collFmtDate(c.date)}</span>${ms?`<span>${ms}</span>`:''}${c.bait?`<span>🪱 ${escapeHtml(c.bait)}</span>`:''}${c.spot?`<span>📍 ${escapeHtml(c.spot)}</span>`:''}</div>`; }).join('')}</div>`;
 }
