@@ -3484,7 +3484,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.123.0';
+const APP_VERSION='v1.123.1';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -17091,12 +17091,16 @@ function collCompressImage(file){
 .lic{display:inline-flex;width:1.08em;height:1.08em;vertical-align:-0.17em;flex:none;line-height:0}
 .lic svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .bottom-nav-item .ic .lic{width:1.5rem;height:1.5rem;vertical-align:middle}
-.bottom-nav-item .ic .lic svg{stroke-width:1.75}
+.bottom-nav-item .ic .lic svg{stroke-width:2}
 .brand .lic{width:1.6rem;height:1.6rem}
 .icon-btn .lic{width:1.15rem;height:1.15rem;vertical-align:middle}
 .profile-bar-avatar .lic{width:55%;height:55%;opacity:.8}
-.lic-gold{color:#e0a826}.lic-fire{color:#ef6c2f}.lic-ok{color:#2fa565}.lic-warn{color:#e2a13a}
-.lic-bad{color:#d9534f}.lic-water{color:#3d8fd6}.lic-love{color:#e0566b}.lic-calm{color:#7d8fb3}
+.lic svg{fill:currentColor;fill-opacity:.16}
+.lic-gold{color:#f2b311}.lic-fire{color:#f46a25}.lic-ok{color:#1fb866}.lic-warn{color:#f59e0b}
+.lic-bad{color:#ef4444}.lic-water{color:#1e9bf0}.lic-love{color:#ec4870}.lic-calm{color:#8b7cf6}
+.lic-blue{color:#3b82f6}.lic-teal{color:#14b8a6}.lic-purple{color:#a855f7}.lic-pink{color:#ec4899}
+.lic-indigo{color:#6366f1}.lic-brown{color:#c27a2c}.lic-grey{color:inherit}
+.lic-grey svg,.lic.lic-plain svg{fill:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
 <script>
@@ -17130,6 +17134,19 @@ const EMJ={ // emoji → [lucide icon name(s), tone]
 '🐪':['PawPrint'],'🦌':['PawPrint'],'🐴':['PawPrint'],'🪵':['TreePine'],'🛒':['ShoppingCart'],'🛍':['ShoppingBag'],'💯':['BadgeCheck','ok'],'🏮':['Lamp'],'🪑':['Armchair'],'♂':['User'],
 '🟢':['Circle','ok'],'🔵':['Circle','water'],'🔴':['Circle','bad'],'🟣':['Circle'],'🟡':['Circle','gold'],'🟠':['Circle','fire']
 };
+const NT={ // icon name → colour when the emoji row gives none (8 Dec: «ما احب باهت، لازم شوي ملون»)
+blue:'CalendarDays NotebookPen ClipboardList Pin Users BookOpen Library Pencil PenLine Upload Download Inbox Mail MessageCircle Newspaper FileText Link ChartColumn Map Globe Settings Save Search Smartphone Laptop Keyboard Bot Clock Timer AlarmClock Hourglass Repeat RefreshCw SkipForward Eye Pointer Car',
+red:'Stethoscope Target Pill Bandage HeartPulse Ban Trash2 Swords Sword PhoneOff',
+teal:'Fish Shell Turtle Sailboat Anchor Compass MapPin Waves',
+purple:'User Moon PersonStanding BedDouble Brain Dna Puzzle Castle Gem Crown Clapperboard Palette Lock LockOpen Shield',
+gold:'Sun Star Sparkles Sparkle Coins Wallet Trophy Medal Lightbulb Hand Bell Gift PartyPopper ThumbsUp BadgeCheck',
+green:'Sprout Leaf TreeDeciduous TreePine Salad LeafyGreen Wheat Banana Grape Cherry Landmark CircleDot TrendingUp House Store DoorOpen',
+orange:'Flame Dumbbell BicepsFlexed Footprints Bike Volleyball Mountain MountainSnow Beef EggFried Croissant Utensils Soup Nut Backpack Package Tag ShoppingCart ShoppingBag Hammer Wrench Brush Zap Thermometer Lamp Armchair',
+pink:'Heart Smile Frown Cat Rabbit Rat PawPrint Bird Feather Bug Worm Ribbon Camera Image Mic Volume1 Volume2',
+sky:'Droplet CupSoda Milk Coffee Wind Scale FlaskConical Microscope BatteryFull',
+grey:'X Check Plus ArrowUp ArrowRight ArrowLeft Undo2 ArrowLeftRight ArrowUpDown ArrowUpRight ChevronDown Circle CircleHelp'
+};
+const TONE={}; for(const [t,l] of Object.entries(NT)) for(const n of l.split(' ')) TONE[n]=t==='orange'?'fire':t==='green'?'ok':t==='sky'?'water':t==='red'?'bad':t;
 const SKIP=new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','SELECT','OPTION','IFRAME','SVG','CANVAS','CODE','PRE','NOSCRIPT','TITLE']);
 const keys=Object.keys(EMJ).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
 const RE=new RegExp('('+keys.join('|')+')[\\uFE0E\\uFE0F]?(?:\\u200D[\\u2640\\u2642]\\uFE0F?)?','gu');
@@ -17144,7 +17161,8 @@ function svgOf(name){
 function iconHtml(e){
   const m=EMJ[e]; if(!m) return null;
   const s=svgOf(m[0]); if(!s) return null;
-  return '<i class="lic'+(m[1]?' lic-'+m[1]:'')+'" aria-hidden="true">'+s+'</i>';
+  const t=m[1]||TONE[m[0]]||'indigo';
+  return '<i class="lic lic-'+t+'" aria-hidden="true">'+s+'</i>';
 }
 function skip(el){
   for(let p=el;p&&p!==document.body;p=p.parentElement){
