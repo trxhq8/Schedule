@@ -2388,7 +2388,7 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
   <!-- TO DO -->
   <section class="panel root-panel" id="panel-today">
     <div class="back-row"><button class="back-btn" data-i18n="back_home"></button><span></span></div>
-    <div class="panel-head"><h2 data-i18n="schedule_title"></h2><p class="panel-sub" data-i18n="schedule_sub"></p></div>
+    <div class="panel-head"><h2 data-i18n="schedule_title"></h2></div>
     <div id="scheduleIntro" class="hidden"></div>
 
     <!-- content (always visible, even before any setup) -->
@@ -3484,7 +3484,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.122.1';
+const APP_VERSION='v1.123.0';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -4747,7 +4747,7 @@ Object.assign(I18N.ar,{
   hub_title:'👤 حسابي',hub_sub:'ملفك وتقدمك وأصدقاؤك ومقتنياتك والمتجر والإعدادات.',
   hub_desc_profile:'مستواك وإنجازاتك',hub_desc_progress:'أسبوعك ووزنك',hub_desc_social:'أضف أصدقاء وتنافس',hub_desc_collections:'الحيوانات والنباتات اللي جمعتها',hub_desc_store:'خلفيات وإطارات بعملاتك',hub_desc_settings:'الخلفية والنسخ الاحتياطي والخروج',
   card_settings:'الإعدادات',
-  schedule_title:'📅 الجدول',schedule_sub:'وين وأي وقت تصير أشياء يومك — التزامات متكررة وملاحظات لكل يوم.',
+  schedule_title:'📅 الجدول',schedule_sub:'',
   challenges_title:'🎯 التحديات',challenges_sub:'أهداف أسبوعية وشهرية تعطيك نقاط وعملات لما تخلصها.',
   home_todo_title:'🩺 صحتك اليوم',home_todo_sub:'الأكل والتمرين والماء والعادات والوزن — كم خلصت منها اليوم.',
   home_plan_title:'📅 خطة اليوم',home_plan_empty:'ما عندك شي بالجدول اليوم.',home_plan_add:'➕ أضف شي لجدولك',home_plan_open:'افتح الجدول',
@@ -4796,7 +4796,7 @@ Object.assign(I18N.en,{
   hub_title:'👤 You',hub_sub:'Your profile, progress, friends, collection, store and settings.',
   hub_desc_profile:'Level and achievements',hub_desc_progress:'Your week and weight',hub_desc_social:'Add friends and compete',hub_desc_collections:'Animals and plants you’ve collected',hub_desc_store:'Backgrounds and frames for coins',hub_desc_settings:'Background, backup, sign out',
   card_settings:'Settings',
-  schedule_title:'📅 Schedule',schedule_sub:'When things happen in your day — recurring commitments and notes for any date.',
+  schedule_title:'📅 Schedule',schedule_sub:'',
   challenges_title:'🎯 Challenges',challenges_sub:'Weekly and monthly goals that pay XP and coins when you finish them.',
   home_todo_title:'🩺 Today’s health',home_todo_sub:'Food, training, water, habits and weight — how much you’ve done today.',
   home_plan_title:'📅 Today’s plan',home_plan_empty:'Nothing on your schedule today.',home_plan_add:'➕ Add something to your schedule',home_plan_open:'Open schedule',
@@ -10366,7 +10366,7 @@ function renderTodoSection(){
   const ar=LANG==='ar';
   intro.classList.remove('hidden');
   intro.innerHTML=hasCommits
-    ? `<p class="schedule-hint">${ar?'👆 اضغط على أي يوم بالتقويم عشان تشوف خطته أو تضيف ملاحظات بالساعة.':'👆 Tap any day on the calendar to see its plan or add hourly notes.'}</p>`
+    ? ``
     : `<div class="dash-card schedule-empty"><div class="dash-card-title">${ar?'جدولك فاضي ليلحين':'Your schedule is empty'}</div>
         <p class="panel-sub" style="margin:0 0 4px;">${ar?'ضيف الأشياء اللي تتكرر كل أسبوع (دوام، جامعة، نادي) — وتطلع لك كل يوم بالرئيسية. وتقدر تضغط أي يوم بالتقويم وتضيف ملاحظة له.':'Add things that repeat every week (work, college, gym) — they show up on Home each day. You can also tap any day on the calendar to add a note for it.'}</p>
         <button type="button" class="cta-btn" data-nav="schedule-add">${ar?'➕ أضف أول التزام':'➕ Add your first commitment'}</button></div>`;
@@ -17085,5 +17085,96 @@ function collCompressImage(file){
   // otherwise onAuthStateChanged (registered above) drives showing the sign-in screen or booting the app
 })();
 </script>
+<!-- v1.123.0 (8 Dec, his ask «ابي الايموجي بشكل احترافي»): every emoji on the site becomes a Lucide line icon (currentColor).
+     One map (EMJ) → one helper. Text inputs, selects, iframes (agent pages) and svg are left alone. Unmapped emoji stay until added to EMJ. -->
+<style>
+.lic{display:inline-flex;width:1.08em;height:1.08em;vertical-align:-0.17em;flex:none;line-height:0}
+.lic svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bottom-nav-item .ic .lic{width:1.5rem;height:1.5rem;vertical-align:middle}
+.bottom-nav-item .ic .lic svg{stroke-width:1.75}
+.brand .lic{width:1.6rem;height:1.6rem}
+.icon-btn .lic{width:1.15rem;height:1.15rem;vertical-align:middle}
+.profile-bar-avatar .lic{width:55%;height:55%;opacity:.8}
+.lic-gold{color:#e0a826}.lic-fire{color:#ef6c2f}.lic-ok{color:#2fa565}.lic-warn{color:#e2a13a}
+.lic-bad{color:#d9534f}.lic-water{color:#3d8fd6}.lic-love{color:#e0566b}.lic-calm{color:#7d8fb3}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+<script>
+{
+const EMJ={ // emoji → [lucide icon name(s), tone]
+'📅':['CalendarDays'],'🗓':['CalendarDays'],'🗒':['NotebookPen'],'📝':['NotebookPen'],'📋':['ClipboardList'],'📌':['Pin'],'📍':['MapPin'],
+'🩺':['Stethoscope'],'🎯':['Target'],'🐟':['Fish'],'🐠':['Fish'],'🐡':['Fish'],'🎣':['Fish'],'👤':['User'],'👥':['Users'],
+'☀':['Sun'],'🌙':['Moon'],'⭐':['Star','gold'],'🌟':['Star','gold'],'★':['Star','gold'],'✨':['Sparkles','gold'],'✦':['Sparkle','gold'],
+'🪙':['Coins','gold'],'💰':['Wallet','gold'],'💎':['Gem'],'🏆':['Trophy','gold'],'🏅':['Medal','gold'],'🥇':['Medal','gold'],'🥉':['Medal'],'👑':['Crown','gold'],
+'✅':['CircleCheckBig','ok'],'✓':['Check','ok'],'✔':['Check','ok'],'⚠':['TriangleAlert','warn'],'🚫':['Ban','bad'],'✕':['X'],'✖':['X'],
+'🔥':['Flame','fire'],'⚡':['Zap','gold'],'💧':['Droplet','water'],'🥤':['CupSoda','water'],'🥛':['Milk'],'🧃':['CupSoda'],'☕':['Coffee'],
+'🍽':['Utensils'],'🍴':['Utensils'],'🥗':['Salad'],'🥩':['Beef'],'🍳':['EggFried'],'🍞':['Croissant'],'🍚':['Wheat'],'🌾':['Wheat'],'🍌':['Banana'],'🍇':['Grape'],
+'🍓':['Cherry'],'🫐':['Cherry'],'🥜':['Nut'],'🍯':['Droplet'],'🧂':['Soup'],'🥬':['LeafyGreen'],'🫒':['Leaf'],'🧈':['Utensils'],'🥞':['Utensils'],'🍤':['Fish'],
+'💪':['BicepsFlexed'],'🦾':['BicepsFlexed'],'🏋':['Dumbbell'],'🦵':['Footprints'],'🧘':['PersonStanding','calm'],'🧍':['PersonStanding'],'🙆':['PersonStanding'],'🤸':['PersonStanding'],
+'🚶':['Footprints'],'🏃':['Footprints'],'🧗':['Mountain'],'🏊':['Waves'],'🚴':['Bike'],'⚽':['Volleyball'],'🏐':['Volleyball'],'🏀':['Volleyball'],'🎾':['Volleyball'],'🥋':['Shield'],
+'😴':['BedDouble','calm'],'😌':['Smile'],'🙂':['Smile'],'🥰':['Smile'],'😅':['Smile'],'😩':['Frown'],'🤔':['CircleHelp'],'🤷':['CircleHelp'],
+'⚖':['Scale'],'💊':['Pill'],'🩹':['Bandage'],'🧪':['FlaskConical'],'🔬':['Microscope'],'🧬':['Dna'],'🫀':['HeartPulse','love'],'❤':['Heart','love'],'🤍':['Heart'],'🧠':['Brain'],
+'🕌':['Landmark'],'🕋':['Landmark'],'📿':['CircleDot'],'📖':['BookOpen'],'📚':['Library'],'🌱':['Sprout','ok'],'🌿':['Leaf','ok'],'🪴':['Sprout','ok'],'🌳':['TreeDeciduous','ok'],
+'➕':['Plus'],'✏':['Pencil'],'✍':['PenLine'],'⬆':['ArrowUp'],'➡':['ArrowRight'],'↩':['Undo2'],'↔':['ArrowLeftRight'],'↕':['ArrowUpDown'],'↗':['ArrowUpRight'],'🔙':['ArrowLeft'],
+'🔁':['Repeat'],'🔄':['RefreshCw'],'⏭':['SkipForward'],'⏱':['Timer'],'⏳':['Hourglass'],'⏰':['AlarmClock'],'🕐':['Clock'],
+'🔒':['Lock'],'🔐':['Lock'],'🔓':['LockOpen'],'🛡':['Shield'],'🗡':['Sword'],'⚔':['Swords'],'🎒':['Backpack'],'🎁':['Gift'],'🎉':['PartyPopper','gold'],'🎗':['Ribbon'],
+'👍':['ThumbsUp'],'👌':['ThumbsUp'],'👁':['Eye'],'👀':['Eye'],'👇':['ChevronDown'],'👆':['Pointer'],'👋':['Hand'],'✋':['Hand'],'🙋':['Hand','gold'],
+'📸':['Camera'],'📷':['Camera'],'🖼':['Image'],'🎨':['Palette'],'🎬':['Clapperboard'],'🎙':['Mic'],'🔊':['Volume2'],'🔈':['Volume1'],
+'📤':['Upload'],'📥':['Download'],'📬':['Inbox'],'📧':['Mail'],'💬':['MessageCircle'],'📰':['Newspaper'],'📄':['FileText'],'📦':['Package'],'🏷':['Tag'],'🔗':['Link'],
+'📈':['TrendingUp','ok'],'📉':['TrendingDown','bad'],'📊':['ChartColumn'],'🗺':['Map'],'🧭':['Compass'],'🌍':['Globe'],'🏠':['House'],'🏪':['Store'],'🏰':['Castle'],'🚪':['DoorOpen'],
+'⚙':['Settings'],'🛠':['Wrench'],'🔧':['Wrench'],'🪚':['Hammer'],'🧹':['Brush'],'🗑':['Trash2'],'💾':['Save'],'🔎':['Search'],'🔔':['Bell'],'💡':['Lightbulb','gold'],
+'📵':['PhoneOff'],'📴':['PhoneOff'],'📲':['Smartphone'],'💻':['Laptop'],'⌨':['Keyboard'],'🔋':['BatteryFull'],'🤖':['Bot'],'🧩':['Puzzle'],'🚗':['Car'],'⛵':['Sailboat'],'⚓':['Anchor'],
+'🌊':['Waves','water'],'🏜':['MountainSnow'],'🏔':['Mountain'],'🌡':['Thermometer'],'💨':['Wind'],'🌑':['Moon'],'🌒':['Moon'],'🌓':['Moon'],'🌔':['Moon'],'🌕':['Moon'],'🌖':['Moon'],'🌗':['Moon'],'🌘':['Moon'],
+'🐦':['Bird'],'🦅':['Bird'],'🦩':['Bird'],'🪽':['Feather'],'🐱':['Cat'],'🐾':['PawPrint'],'🐋':['Fish'],'🦈':['Fish'],'🐬':['Fish'],'🪸':['Shell'],'🐢':['Turtle'],'🐍':['Worm'],'🪱':['Worm'],
+'🐜':['Bug'],'🦗':['Bug'],'🪲':['Bug'],'🐞':['Bug'],'🐝':['Bug'],'🦂':['Bug'],'🐭':['Rat'],'🐇':['Rabbit'],'🦔':['PawPrint'],'🦇':['PawPrint'],'🐺':['PawPrint'],'🦊':['PawPrint'],'🐻':['PawPrint'],
+'🐪':['PawPrint'],'🦌':['PawPrint'],'🐴':['PawPrint'],'🪵':['TreePine'],'🛒':['ShoppingCart'],'🛍':['ShoppingBag'],'💯':['BadgeCheck','ok'],'🏮':['Lamp'],'🪑':['Armchair'],'♂':['User'],
+'🟢':['Circle','ok'],'🔵':['Circle','water'],'🔴':['Circle','bad'],'🟣':['Circle'],'🟡':['Circle','gold'],'🟠':['Circle','fire']
+};
+const SKIP=new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','SELECT','OPTION','IFRAME','SVG','CANVAS','CODE','PRE','NOSCRIPT','TITLE']);
+const keys=Object.keys(EMJ).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+const RE=new RegExp('('+keys.join('|')+')[\\uFE0E\\uFE0F]?(?:\\u200D[\\u2640\\u2642]\\uFE0F?)?','gu');
+const cache={};
+function svgOf(name){
+  if(cache[name]!==undefined) return cache[name];
+  const L=window.lucide, node=L&&L.icons&&L.icons[name]; if(!node) return cache[name]=null;
+  const kids=(node[0]==='svg')?node[2]:node;
+  const inner=kids.map(([t,a])=>'<'+t+' '+Object.entries(a).map(([k,v])=>k+'="'+v+'"').join(' ')+'/>').join('');
+  return cache[name]='<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+inner+'</svg>';
+}
+function iconHtml(e){
+  const m=EMJ[e]; if(!m) return null;
+  const s=svgOf(m[0]); if(!s) return null;
+  return '<i class="lic'+(m[1]?' lic-'+m[1]:'')+'" aria-hidden="true">'+s+'</i>';
+}
+function skip(el){
+  for(let p=el;p&&p!==document.body;p=p.parentElement){
+    if(SKIP.has(p.tagName)||SKIP.has(p.nodeName.toUpperCase())||p.isContentEditable||(p.dataset&&p.dataset.noIc!==undefined)||(p.classList&&p.classList.contains('cc-sum'))) return true;
+  }
+  return false;
+}
+function fix(root){
+  if(!window.lucide) return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{RE.lastIndex=0;return RE.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+  const list=[]; let n; while((n=w.nextNode())) list.push(n);
+  for(const t of list){
+    const el=t.parentElement; if(!el||skip(el)) continue;
+    RE.lastIndex=0; let changed=false;
+    const html=t.nodeValue.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(RE,(all,e)=>{const h=iconHtml(e); if(!h) return all; changed=true; return h;});
+    if(!changed) continue;
+    const span=document.createElement('span'); span.className='lic-run'; span.innerHTML=html;
+    t.replaceWith(...span.childNodes);
+  }
+  // titles and aria-labels shown as tooltips keep their text; buttons that were a single emoji get an accessible name already via title/aria-label
+}
+let pend=false; const q=new Set();
+const mo=new MutationObserver(ms=>{for(const m of ms){ if(m.type==='characterData'){ if(m.target.parentElement) q.add(m.target.parentElement); } else for(const a of m.addedNodes){ if(a.nodeType===1) q.add(a); else if(a.nodeType===3&&a.parentElement) q.add(a.parentElement); } }
+  if(!pend){pend=true; requestAnimationFrame(()=>{pend=false; const all=[...q]; q.clear(); mo.disconnect(); try{ for(const r of all) if(r.isConnected) fix(r); }catch(e){} mo.observe(document.body,{childList:true,subtree:true,characterData:true}); });}});
+function start(){ try{ fix(document.body); }catch(e){} mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }
+function wait(i){ if(window.lucide) start(); else if(i<100) setTimeout(()=>wait(i+1),100); }
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>wait(0)); else wait(0);
+window.licIcon=iconHtml;
+}
+</script>
+
 </body>
 </html>
