@@ -3255,7 +3255,7 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
   <section class="panel root-panel" id="panel-hub">
     <div class="back-row"><button class="back-btn" data-i18n="back_home"></button><span></span></div>
     <div class="panel-head hub-head"><h2>🐟 <span data-i18n="hub_agents_title"></span></h2><button type="button" class="hub-refresh" id="hubRefreshBtn" data-testid="hub-refresh" aria-label="حدّث" title="حدّث">↻</button></div>
-    <iframe id="hubIsland" class="hub-island" data-src="hq.html?v=544f5da0be" title="مقر الوكلاء" data-testid="hub-island" allow="fullscreen"></iframe>
+    <iframe id="hubIsland" class="hub-island" data-src="hq.html?v=d2921dc255" title="مقر الوكلاء" data-testid="hub-island" allow="fullscreen"></iframe>
     <div class="dash-card hub-quick" data-testid="hub-quick">
       <div class="hub-q-h">⚡ <span data-i18n="hub_quick"></span></div>
       <textarea id="hubQuickText" class="setup-input" rows="2" maxlength="1000" ></textarea>
@@ -3484,7 +3484,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.123.1';
+const APP_VERSION='v1.124.0';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -5593,7 +5593,7 @@ function cmAgentOf(c){ if(PUB||!c) return ''; const src=c._src||c;
   if(src.agent==='none') return ''; if(src.agent&&HUB_KEYS.includes(src.agent)) return src.agent; return cmAgentGuess(src.label||c.label); }
 const cmAgentRank=k=>k==='hamour'?1:(k==='hariri'||k==='saboor')?2:3;
 // v1.116.0: the agent's own fish face from the HQ (faces/<key>.webp, cut from his AI cast), the emoji only if the picture fails
-const FISH_FACE_V='1';
+const FISH_FACE_V='2';
 function fishFaceImg(k,m){ return HUB_META[k]?`<img src="faces/${k}.webp?v=${FISH_FACE_V}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove('has-face');this.replaceWith(document.createTextNode(${escapeHtml(JSON.stringify(m.e))}))">`:''; }
 function cmAgentAv(k){ if(!k) return ''; const m=hubMeta(k), img=fishFaceImg(k,m);
   return `<span class="cm-av${img?' has-face':''}" role="button" tabindex="0" data-agent-open="${k}" style="--hub-c:${m.c}" title="${escapeHtml(m.name)}" aria-label="${escapeHtml(m.name)}" data-testid="cm-av-${k}">${img||escapeHtml(m.e)}</span>`; }
