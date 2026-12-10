@@ -1767,11 +1767,7 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
     #foodContent > *{ grid-column:2; }
     #foodContent > #exercisePromptBanner{ grid-column:1 / -1; }
     #foodContent > #todaySquareCard{ grid-column:1; grid-row:span 8; }
-    /* Training: today's workout beside the week */
-    #workoutContent:not(.hidden){ display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); column-gap:24px; align-items:start; }
-    #workoutContent > *{ grid-column:1 / -1; }
-    #workoutContent > #workoutToday{ grid-column:1; grid-row:span 3; }
-    #workoutContent > #workoutLegend, #workoutContent > #workoutGrid{ grid-column:2; }
+    /* Training (v1.124.2, his ask 10 Dec): today's workout on top, the week UNDER it, never beside */
     /* Schedule: your day beside the month */
     #todoContent{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); column-gap:24px; align-items:start; }
     #todoContent > *{ grid-column:2; }
@@ -3484,7 +3480,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.124.1';
+const APP_VERSION='v1.124.2';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
