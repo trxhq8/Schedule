@@ -3484,7 +3484,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.124.0';
+const APP_VERSION='v1.124.1';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -11131,7 +11131,12 @@ function dayOnly(d){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()); 
 function isoOfDate(d){ return isoDateStr(d.getFullYear(),d.getMonth(),d.getDate()); }
 function dateOfIso(s){ const p=String(s).split('-').map(Number); return new Date(p[0],(p[1]||1)-1,p[2]||1); }
 function trackKeyOfDate(d){ return 'daily-track:'+dateKeyOf(d); }
-function loopOff(ws,d){ return (ws.loop.offDays||[]).includes((d.getDay()+1)%7); }
+function loopOffRaw(ws,d){ return (ws.loop.offDays||[]).includes((d.getDay()+1)%7); }
+/* a fixed day off is a rest only when it was earned: a workout done in the 3 days before it.
+   After days with no training the off day becomes the loop's next step (his ask 10 Dec:
+   «مريح صار لي ٣ أيام، ليش حاط لي رست؟»). Future days stay off (the week grid assumes he trains). */
+function loopRestEarned(ws,d){ for(let b=1;b<=3;b++){ const x=dayOnly(d); x.setDate(x.getDate()-b); if(x<loopStartDate(ws)) return true; const r=loopRec(x); if(r===undefined) return true; if(r&&r.workoutDone) return true; } return false; }
+function loopOff(ws,d){ if(!loopOffRaw(ws,d)) return false; if(dayOnly(d)>dayOnly(new Date())) return true; return loopRestEarned(ws,d); }
 function loopStartDate(ws){ return dateOfIso(ws.loop.start.date); }
 function loopPickTypes(ws){ return [...new Set(ws.loop.order.filter(k=>k!=='rest'))]; }
 function loopTrainingDaysPerWeek(ws){ const o=ws.loop.order; return Math.round((7-(ws.loop.offDays||[]).length)*o.filter(k=>k!=='rest').length/o.length); }
@@ -11252,7 +11257,7 @@ function loopRerender(){
 function loopUnansweredDays(){
   const ws=P.workoutSetup; if(!isLoopWs(ws)||_loopLoaded!==loopSig(ws)||navigator.onLine===false) return [];
   const out=[], st=loopStartDate(ws), lim=Math.min(CATCHUP_DAYS,catchUpBackLimit());
-  for(let b=lim;b>=1;b--){ const d=dayOnly(pastDayDate(b)); if(d<st||loopOff(ws,d)) continue;
+  for(let b=lim;b>=1;b--){ const d=dayOnly(pastDayDate(b)); if(d<st||loopOffRaw(ws,d)) continue;
     const rec=loopRec(d); if(rec===undefined||(rec&&(rec.workoutDone||rec.workoutSkipped))) continue;
     if(loopExpected(ws,d)==='rest') continue;
     out.push(b); }
@@ -12374,7 +12379,7 @@ function updateNamedStreak(key){ return updateNamedStreakForDate(key,new Date())
 /* loop: a fixed day off or a day whose step was 'rest' doesn't break the workout streak */
 function loopNeutralDay(d){
   const ws=P.workoutSetup, dd=dayOnly(d);
-  if(loopOff(ws,dd)) return true;
+  if(loopOffRaw(ws,dd)) return true;
   if(dd<loopStartDate(ws)) return false;
   const rec=loopRec(dd); if(rec&&rec.workoutDone) return false;
   return loopExpected(ws,dd)==='rest';
