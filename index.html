@@ -3481,7 +3481,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.126.0';
+const APP_VERSION='v1.126.1';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -5558,12 +5558,12 @@ const CM_AGENT_KW=[
   ['hamour',['قرآن','قران','quran','ورد','حفظ','تسميع','حلقة','الوجه','تجويد','درس','أذكار','اذكار','سورة','إتقان','اتقان','سرد','تفسير','=حديث','فقه','مصحف','تلاوة']],
   ['hariri',['جيم','gym','تمرين','أكل','اكل','وجبة','فطور','غدا','عشا','ماي','بروتين','كرياتين','نوم']],
   ['saboor',['class','كلاس','مذاكرة','كويز','quiz','اختبار','cs','ma','ph','fyp','محاضرة','moodle','lab','لاب','مختبر','جامعة','كلية','واجب','exam','midterm','final']],
-  ['hoot',['سيارة','زيت','برادو','بانزين','بنزين']],
-  ['yaryoor',['خشب','مطبخ','درج','كهربا','تركيب','طفاية','درنفيس','بطانية حريق','شور']],
+  ['hoot',['سيارة','abs','زيت','برادو','بانزين','بنزين']],
+  ['yaryoor',['خشب','مطبخ','درج','كهربا','تركيب','طفاية','درنفيس','بطانية حريق','شور','تيمو']],
   ['mazlaqana',['المعالي','معالي']], // v1.119.2: a Ma3ali item is Mazlaqana's, before Zory's reel words
   ['zoori',['ريل','ريلز','reel','reels','tiktok','تيك توك','تصوير','مونتاج','ستوري','نشر','انستقرام','إنستقرام']],
   ['zubaidi',['فلوس','مصروف','مربعات','صدقة']],
-  ['faryala',['نبات','زراعة','شتلة','سقي']],
+  ['faryala',['نبات','زراعة','شتلة','شتلات','سقي','شجير','براعم','زرع']],
   ['shaari',['حلم']],
   ['nuwaibi',['حيوان','حيوانات','بيطري','صقر','قنص','مقناص']],
   ['bayyah',['تركي','لغة','فيزا','بلغاريا']],
@@ -5584,7 +5584,11 @@ function cmAgentGuess(label){ const raw=String(label||''), L=cmNorm(raw);
   if(!raw.trim()) return '';
   for(const [k,n] of CM_AGENT_NAMES) if(L.includes(cmNorm(n))) return k;
   if(CM_MANGSI_ALIAS.some(w=>/^[a-z0-9]+$/.test(w)?new RegExp('(^|[^a-z0-9])'+w+'([^a-z0-9]|$)').test(L):L.includes(cmNorm(w)))) return 'mangsi';
-  const le=cmLeadEmoji(raw); if(le) return le;
+  const le=cmLeadEmoji(raw);
+  // v1.125.1: 📸 is only Zory's when it is content; a photo an agent asked for (plants, car, build, animal) keeps its owner
+  if(le==='zoori'){ const hit=k=>CM_AGENT_KW.find(x=>x[0]===k)[1].some(w=>cmKwHit(L,w));
+    if(!hit('zoori')) for(const k of ['faryala','hoot','yaryoor','nuwaibi']) if(hit(k)) return k; }
+  if(le) return le;
   for(const [k,ws] of CM_AGENT_KW){ if(ws.some(w=>cmKwHit(L,w))) return k; if(k==='hamour'&&cmSurahHit(L,raw)) return k; }
   return 'mangsi'; }
 function cmAgentOf(c){ if(PUB||!c) return ''; const src=c._src||c;
