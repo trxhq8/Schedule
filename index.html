@@ -1947,6 +1947,7 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
   .ap-bar b{ flex:1; min-width:0; font-family:var(--font-head); font-size:1.05rem; color:var(--heading); text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .ap-claude{ flex-shrink:0; font-size:.8rem; font-weight:700; color:var(--ink-soft); text-decoration:none; padding:7px 11px; border:1px solid var(--line); border-radius:999px; }
   .ap-claude[hidden]{ display:none; }
+  .hub-head .ap-claude{ margin-inline-start:auto; }
   .ap-body{ flex:1; min-height:0; position:relative; background:var(--bg); }
   .ap-urg{ display:flex; align-items:center; gap:10px; padding:8px 12px; background:#b5533a; color:#fff; font-weight:700; line-height:1.4; flex-shrink:0; }
   .ap-urg[hidden]{ display:none; }
@@ -3269,7 +3270,7 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
   </section>
   <!-- 📄 an agent's own page, hosted privately in his Firestore (never in this public repo), sandboxed -->
   <section class="panel" id="panel-agentpage" data-testid="agent-page">
-    <div class="ap-bar"><button type="button" class="ap-x" id="apClose" aria-label="close" data-testid="ap-close">✕</button><b id="apName"></b><a id="apClaude" class="ap-claude" target="_blank" rel="noopener noreferrer" data-testid="ap-claude">↗ بكلود</a></div>
+    <div class="ap-bar"><button type="button" class="ap-x" id="apClose" aria-label="close" data-testid="ap-close">✕</button><b id="apName"></b><a id="apClaude" class="ap-claude" target="_blank" rel="noopener noreferrer" data-testid="ap-claude" hidden>📣 نادِ</a></div>
     <div class="ap-urg" id="apUrg" hidden data-testid="ap-urgent"><span id="apUrgT"></span><button type="button" id="apUrgBtn" data-testid="ap-urgent-done"></button></div>
     <div class="ap-body" id="apBody"></div>
   </section>
@@ -3480,7 +3481,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.125.0';
+const APP_VERSION='v1.126.0';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -9558,7 +9559,7 @@ async function apRender(){
   document.getElementById('apName').textContent=`${hubMeta(k).e} ${questAgentName(k)}`;
   /* v1.112.0 (23 Nov, his words «لما ادخل على هريري… يقول لي افتح كلود»): the old claude.ai copy of a page keeps its OWN data, so what he
      logged there never reached the site. The site page is the only one now: no «open in Claude» link, a retry instead. */
-  const cl=document.getElementById('apClaude'); cl.hidden=true;
+  agentCallSet(document.getElementById('apClaude'),k);
   document.getElementById('apClose').onclick=()=>goBack('agentpage');
   body.innerHTML=`<div class="hub-empty">${ar?'يفتح…':'Opening…'}</div>`;
   apCur={k, token, M:{}, subs:new Map(), dirty:0, frame:null};
@@ -9597,6 +9598,14 @@ function renderHubChips(){
 // a tap on an agent opens its page INSIDE the site (stored privately in his Firestore); an agent with no stored page yet
 // gets its planner page, whose «صفحة <name> ↗» card is a real link. This window itself never goes to claude.ai
 // (on iPad that split the screen into the Claude app + a blank «Done» sheet).
+// «نادِ»: opens the agent's own chat directly (no model call, no credit). Computer = the Claude app; phone/iPad = the claude.ai link in a new window, never in this one.
+const AGENT_CHATS={"mangsi":["859f0226-42a1-4b34-ba06-f1c8c405058f","01Bm5yqosTMCWjy9Q4FSGnvT"],"sbaiti":["19fc8298-295f-4fed-b458-0f7e17c95b63","01Bm5yqkd6ZQAAyjbQQyWhH1"],"saboor":["338ba1ba-0494-4033-8611-1518633a32c1","01Bm5yqm7zsEaPsz3CrTJ3qP"],"bayyah":["098408a7-6b4d-4359-9e4c-1445eee6e094","01Bm5yqnxKGJchMCXw2ZFA1i"],"hoot":["b4c8b348-94c8-4fb9-995c-d1a20a35f9db","01Bm5yqmq6A9H4Pif4UF45sF"],"hamour":["07b8c22b-11ba-4c2a-8522-660592521c1c","01Bm5yqoowFnQqBoeZiSgw8K"],"nuwaibi":["b051b523-3efb-49de-9743-75b5bfb631c8","01Bm5yqpoN41Ps5FHjgNML9z"],"faryala":["b9738909-40c7-43f0-88e3-bbbb793fdf8a","01Bm5yqnu25KeLDK734n37D1"],"zubaidi":["efe20f34-3b04-4745-a693-47de95b556e7","01Bm5yqmPUnjpF57nzRMNt1i"],"zoori":["56fa08eb-bdc4-4c32-8200-897594fb4b0c","01Bm5yqkwZZGhjnJb2mMkdEn"],"yaryoor":["2b0152dc-7e1e-48c5-b417-d98e092ac03f","01Bm5yqpKsq7wqTRVAG2TbMq"],"hariri":["ee541634-81b9-4b91-8c03-91fa3a477fa7","01Bm5yqpNfWjc2EN74hDocbg"],"bushalambo":["94b259c7-cf59-490e-a1b7-6e3551d00cbc","01Bm5yqmmFyimzfenYw4Mj9F"],"mazlaqana":["3bf374df-9616-47f6-9b6b-f7ad318ba134","01Bm5yqkWPzN14etPKT4gjtE"],"shaari":["a3c7cef0-9e93-420d-ae55-14f212fbce8f","01Bm5yqmYXFsouNWYJjeVgtj"]};
+function agentCallOnTouch(){ return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); }
+function agentCallSet(el,k){ const c=Object.prototype.hasOwnProperty.call(AGENT_CHATS,k)?AGENT_CHATS[k]:null; if(!el) return; el.hidden=!c; if(!c){ el.removeAttribute('href'); return; }
+  el.textContent=LANG==='ar'?'📣 نادِ':'📣 Call';
+  if(agentCallOnTouch()){ el.href='https://claude.ai/code/session_'+c[1]; el.target='_blank'; el.rel='noopener noreferrer'; }
+  else { el.href='claude://claude.ai/epitaxy/local_'+c[0]; el.removeAttribute('target'); } }
+function agentCallHtml(k){ const el=document.createElement('a'); el.className='ap-claude'; agentCallSet(el,k); return el.hidden?'':el.outerHTML; }
 function hubOpenAgent(k){ hubCurAgent=k; navTo(apIndex[k]?'agentpage':'hubagent'); }
 function renderHubGrid(){
   const g=document.getElementById('hubGrid'); if(!g) return;
@@ -9726,7 +9735,7 @@ async function renderHubAgent(){
   const home=hubHome(a);
   const inSite=!!apIndex[a];
   v.innerHTML=`${inSite?`<button type="button" class="dash-card hub-home" style="--hub-c:${m.c};width:100%;font:inherit;cursor:pointer" data-ap-open="1" data-testid="hub-home-site"><span class="hh-av">${escapeHtml(m.e)}</span><span class="hh-t">📄 ${ar?'صفحة':'Page:'} ${escapeHtml(m.name)}</span><span class="setup-btn hh-go">${ar?'افتح صفحته':'Open the page'}</span></button>`:''}${!inSite&&home?`<a class="dash-card hub-home" style="--hub-c:${m.c}" href="${escapeHtml(home)}" target="_blank" rel="noopener noreferrer" data-testid="hub-home"><span class="hh-av">${escapeHtml(m.e)}</span><span class="hh-t">🏠 ${ar?'صفحة':'Page:'} ${escapeHtml(m.name)}</span><span class="setup-btn hh-go" data-testid="hub-home-open">${ar?'افتح صفحته':'Open the page'} ↗</span></a>`:''}
-    <div class="hub-head">${hubAv(a,true)}<div><h2>${escapeHtml(m.name)}</h2><div class="hub-r">${escapeHtml(m.role)}${r.updatedAt?` · ${ar?'آخر تحديث':'updated'} ${escapeHtml(hubWhen(r.updatedAt)||String(r.updatedAt))}`:''}</div></div></div>
+    <div class="hub-head">${hubAv(a,true)}<div><h2>${escapeHtml(m.name)}</h2><div class="hub-r">${escapeHtml(m.role)}${r.updatedAt?` · ${ar?'آخر تحديث':'updated'} ${escapeHtml(hubWhen(r.updatedAt)||String(r.updatedAt))}`:''}</div></div>${agentCallHtml(a)}</div>
     ${(()=>{ const st=cmStanding()[a]; return st?`<div class="hub-urgent hub-sched" data-testid="hub-sched">⏳ ${ar?'ينتظرك':'Waiting for'}: ${escapeHtml(st.join(' · '))}</div>`:''; })()}
     <div class="dash-card hub-sec" data-testid="hub-quests"><h3>🗺️ ${ar?'مهامه':'Quests'}</h3>${urg?`<button type="button" class="qs-item main hub-urg-q" data-urgtick="1" role="checkbox" aria-checked="false" data-testid="hub-urgent"><span class="qs-c"></span><span class="qs-t">🙋 ${escapeHtml(urg)}</span></button>`:''}${qs.length?qs.sort((x,y)=>(y.main?1:0)-(x.main?1:0)||(x.done?1:0)-(y.done?1:0)).map(q=>`<button type="button" class="qs-item ${q.main?'main':'side'}${q.done?' done':''}" data-hqid="${escapeHtml(q.id)}" role="checkbox" aria-checked="${q.done?'true':'false'}"><span class="qs-c">${q.done?'✓':''}</span><span class="qs-t">${q.main?'⭐ ':''}${escapeHtml(q.text)}</span></button>`).join(''):(urg?'':none(ar?'ما عنده مهام':'No quests'))}</div>
     <div class="dash-card hub-sec hub-compose"><h3>📤 ${ar?'أمر جديد':'New order'}</h3><textarea id="hubAgentText" class="setup-input" rows="2" maxlength="1000" placeholder="${escapeHtml(ar?`شنو تبي من ${m.name}؟`:`What do you need from ${m.name}?`)}">${escapeHtml(draft)}</textarea><button type="button" class="setup-btn hub-send" id="hubAgentSend" data-testid="hub-agent-send">📤 ${t('hub_send')}</button></div>
