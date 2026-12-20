@@ -64,6 +64,39 @@ function text(lang, kind, x) {
   return ['My Planner', ''];
 }
 
+/* ---- "its time has come": one push per timed schedule row, from the row's own agent ----
+   Reads the profile's commitments; skips rows already ticked or skipped today. prefs.items === false turns it off. */
+const ITEM_EARLY_MIN = 5; // the PC triggers a run just before the row starts
+const AGENT_AR = { mangsi: 'منقسي', knowledge: 'منقسي', hamour: 'هامور', hariri: 'هريري', saboor: 'الصبور', hoot: 'الحوت', yaryoor: 'يريور', zoori: 'زوري', zubaidi: 'زبيدي', shaari: 'شعري', faryala: 'فريالة', sbaiti: 'سبيطي', mazlaqana: 'مزلقانة', nuwaibi: 'نويبي', bayyah: 'بياح', bushalambo: 'بوشلمبو' };
+// the label decides first (a name in it, then its subject), then the agent saved on the row
+const AGENT_KW = [['mazlaqana', /المعالي|ma3ali/i], ['nuwaibi', /حيوانات|🐾/u], ['bayyah', /لغة جديدة|بلغاري/], ['hamour', /حلقة|قرآن|quran|📜|حفظ|ورد|الضحى|درس بعد المغرب/iu], ['hariri', /صيدلية|جلدية|مستشفى|تمرين|جيم|قياسات|التلفون يشحن/], ['saboor', /الفاينل|فيزياء|ماث|مذاكرة/], ['hoot', /الشويخ|سيارة|دفرنس|تواير|كراج/], ['faryala', /زرع|نبات|شجير/], ['zoori', /ريل|reels?/i]];
+const ownerName = c => {
+  const L = String(c.label), named = L.includes('جلسة تطوير') ? 'سبيطي' : Object.values(AGENT_AR).find(n => L.includes(n));
+  const kw = AGENT_KW.find(([, re]) => re.test(L));
+  return named || AGENT_AR[(kw && kw[0]) || c.agent] || 'منقسي';
+};
+const parseDoc = d => { if (!d.exists) return null; const v = d.data(); if (typeof v.value !== 'string') return v.value || v; try { return JSON.parse(v.value); } catch (e) { return null; } };
+function itemsDue(profile, track, sent, lp) {
+  const today = `${lp.y}-${pad(lp.m)}-${pad(lp.d)}`, nowMin = lp.H * 60 + lp.M;
+  const idx = (new Date(today + 'T12:00:00Z').getUTCDay() + 1) % 7; // the app's week starts on Saturday
+  const list = (profile && ((profile.todoSetup && profile.todoSetup.commitments) || profile._commitments)) || [];
+  const t = track || {}, out = [];
+  for (const c of list) {
+    if (!c || !c.label || !Array.isArray(c.days) || !c.days.includes(idx)) continue;
+    if ((c.fromDate && today < c.fromDate) || (c.toDate && today > c.toDate)) continue;
+    if (!/^\d{1,2}:\d{2}$/.test(c.from || '')) continue; // a row with no time never notifies
+    const at = toMin(c.from);
+    const late = nowMin - at; if (late < -ITEM_EARLY_MIN || late > LATE_OK_MIN) continue;
+    const k = `c:${c.label}|${c.from}`;
+    if ((t.commitDone && t.commitDone[k]) || (t.commitSkip && t.commitSkip[k])) continue;
+    let h = 0; for (const ch of String(c.label)) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+    const tag = `item-${String(c.from).replace(':', '')}-${h.toString(36)}`, key = `${tag}:${today}`;
+    if ((sent && sent[key]) || out.some(o => o.key === key)) continue;
+    out.push({ key, tag, title: `⏰ ${ownerName(c)}: الحين وقتك`, body: `${c.label} · ${c.from}${c.to ? '–' + c.to : ''}` });
+  }
+  return out;
+}
+
 /* every reminder that is due for this user right now */
 async function dueFor(push) {
   const tz = push.tz || 'Asia/Kuwait';
@@ -110,7 +143,7 @@ async function sendTo(tokens, n) {
   return { bad, ok: res.successCount };
 }
 
-(async () => {
+if (require.main !== module) module.exports = { itemsDue }; else (async () => {
   if (!init()) return;
   const db = admin.firestore();
   const refs = await db.collection('users').listDocuments();
@@ -122,6 +155,12 @@ async function sendTo(tokens, n) {
     if (!push.prefs || !push.prefs.enabled || !(push.tokens || []).length) continue;
     users++;
     const { out, today } = await dueFor(push);
+    if (push.prefs.items !== false) {
+      try {
+        const [pf, tr] = await Promise.all([ref.collection('data').doc('profile').get(), ref.collection('data').doc('daily-track:' + today.split('-').map(Number).join('-')).get()]);
+        out.push(...itemsDue(parseDoc(pf), parseDoc(tr), push.sent, localParts(push.tz || 'Asia/Kuwait')));
+      } catch (e) { console.log('schedule rows skipped:', e.message); }
+    }
     // "Send me a test" from the app's Reminders settings
     const testAt = push.testAt && push.testAt.toDate ? push.testAt.toDate() : null;
     const testSent = push.testSentAt && push.testSentAt.toDate ? push.testSentAt.toDate() : null;
