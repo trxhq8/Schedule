@@ -8,7 +8,7 @@
 
    BUMP APP_VERSION every time you deploy a real update — it changes the cache
    name, which makes the old cache get deleted automatically on activate. */
-const APP_VERSION = 'v1.126.2';
+const APP_VERSION = 'v1.126.3';
 const CACHE_NAME = `my-planner-${APP_VERSION}`;
 const STATIC_CACHE = 'my-planner-static-v1'; // libraries/fonts with versioned URLs — kept across deploys
 const PRECACHE_URLS = [
@@ -119,7 +119,12 @@ self.addEventListener('push', (event) => {
     renotify: !!d.tag,
     data: { url: d.url || './' }
   };
-  event.waitUntil(self.registration.showNotification(title, options));
+  // v1.126.3: a number on the app icon that stays until he opens the app
+  event.waitUntil(self.registration.showNotification(title, options).then(async () => {
+    if (!self.navigator.setAppBadge) return;
+    const list = await self.registration.getNotifications().catch(() => []);
+    await self.navigator.setAppBadge(Math.max(1, list.length));
+  }).catch(() => {}));
 });
 
 self.addEventListener('notificationclick', (event) => {

@@ -3481,7 +3481,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.126.2';
+const APP_VERSION='v1.126.3';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -9921,6 +9921,8 @@ async function hubDropPull(){
 }
 setInterval(()=>{ hubDropPull(); },120000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeout(hubDropPull,1500); });
+const clearIconBadge=()=>{ if(!document.hidden&&navigator.clearAppBadge) navigator.clearAppBadge().catch(()=>{}); };
+document.addEventListener('visibilitychange',clearIconBadge); clearIconBadge();
 document.getElementById('hubQuickSend').addEventListener('click',async e=>{ const b=e.currentTarget, ta=document.getElementById('hubQuickText'); b.disabled=true;
   if(await hubSendOrder(hubQuickAgent,ta.value)){ ta.value=''; renderHubGrid(); } b.disabled=false; });
 document.getElementById('hubJsonPreviewBtn').addEventListener('click',async()=>{ await loadHub(); renderHubPreview(hubPlan(document.getElementById('hubJsonText').value)); });

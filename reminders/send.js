@@ -10,6 +10,8 @@
      FIRESTORE_EMULATOR_HOST   point at the emulator (local testing)
      NOW=ISO-date              pretend it's this moment (local testing) */
 const admin = require('firebase-admin');
+const crypto = require('crypto');
+const zlib = require('zlib');
 
 const DRY = process.env.DRY_RUN === '1';
 const APP_URL = 'https://trxhq8.github.io/Schedule/';
@@ -97,6 +99,71 @@ function itemsDue(profile, track, sent, lp) {
   return out;
 }
 
+/* ---- v1.126.3 (20 Dec, his request): after-prayer checklist, «an agent needs you», and the night check ----
+   Only for an account that has the private agents' hub. Nothing from here is written to the log but kinds and counts. */
+const AFTER_PRAYER_MIN = 20, NIGHT_MIN = 21 * 60 + 30, DROP_URL = 'https://raw.githubusercontent.com/trxhq8/Schedule/drop/hub.enc.json';
+const PRAYER_HABIT = { Fajr: 'h_pray_fajr', Dhuhr: 'h_pray_dhuhr', Asr: 'h_pray_asr', Maghrib: 'h_pray_maghrib', Isha: 'h_pray_isha' };
+const hash36 = t => { let h = 0; for (const ch of String(t)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h.toString(36); };
+function openDrop(box, k) {
+  const b = x => Buffer.from(x, 'base64'), ct = b(box.ct);
+  const d = crypto.createDecipheriv('aes-256-gcm', b(k), b(box.iv));
+  d.setAuthTag(ct.subarray(ct.length - 16));
+  let out = Buffer.concat([d.update(ct.subarray(0, ct.length - 16)), d.final()]);
+  if (box.z) out = zlib.gunzipSync(out);
+  return JSON.parse(out.toString('utf8'));
+}
+function afterPrayerDue(times, track, sent, today, nowMin) {
+  const hb = (track && track.habits) || {}, out = [];
+  for (const [en, ar] of PRAYERS) {
+    const at = toMin(times[en]); if (at == null || hb[PRAYER_HABIT[en]]) continue;
+    const late = nowMin - at - AFTER_PRAYER_MIN, key = `after-${en}:${today}`;
+    if (late < 0 || late > LATE_OK_MIN || (sent && sent[key])) continue;
+    out.push({ key, tag: 'after-' + en, title: `✅ صليت ${ar}؟ علّم عليها`, body: 'افتح مخططي وعبّ اللي سويته لين الحين' });
+  }
+  return out;
+}
+function handsDue(agents, sent, today, nowMin) {
+  if (nowMin < 6 * 60 || nowMin >= 23 * 60) return [];
+  const out = [];
+  for (const r of agents || []) {
+    if (!r || !r.agent || !r.urgent) continue;
+    const t = r.urgentAt ? Date.parse(r.urgentAt) : NaN; if (isFinite(t) && NOW.getTime() < t) continue;
+    const tag = `hand-${r.agent}-${hash36(String(r.urgent).replace(/[\d٠-٩]+/g, '#'))}`, key = `${tag}:${today}`;
+    if (sent && sent[key]) continue;
+    out.push({ key, tag, title: `🙋 ${AGENT_AR[r.agent] || 'وكيلك'} يبيك`, body: String(r.urgent).slice(0, 160) });
+  }
+  return out;
+}
+function nightDue(profile, track, sent, today, nowMin) {
+  const late = nowMin - NIGHT_MIN; if (late < 0 || late > LATE_OK_MIN) return [];
+  const t = track || {}, hb = t.habits || {}, p = profile || {}, out = [];
+  const push = (who, miss, ok) => { const key = `night-${who}:${today}`; if (!(sent && sent[key])) out.push({ key, tag: 'night-' + who, title: `🌙 ${AGENT_AR[who]}: تقرير اليوم`, body: miss.length ? 'ناقصك: ' + miss.join(' · ') : ok }); };
+  const meals = Array.isArray(t.meals) ? t.meals : [], target = Number((p.foodSetup && p.foodSetup.waterTarget) || p._waterTarget) || 3;
+  const h = [];
+  if (!t.weightLoggedToday) h.push('الوزن');
+  if (!meals.length || meals.some(m => !m)) h.push(`الأكل (${meals.filter(Boolean).length}/${meals.length || '؟'})`);
+  if ((Number(t.water) || 0) < target) h.push(`الماي (${Number(t.water) || 0}/${target} لتر)`);
+  if (!t.workoutDone) h.push('التمرين');
+  push('hariri', h, 'كفو، يومك كامل 💪');
+  const skip = /جوال|nophone/i, rel = /حفظ|قرآن|قراءة|أذكار|duhha|ضحى|sunnah|wtr|وتر|الفجر|الظهر|العصر|المغرب|العشاء/i;
+  const miss = (p.habits || []).filter(x => x && !hb[x.id]).map(x => String(x.name || x.label || x.title || '').replace(/[^\p{L}\p{N}\s]/gu, '').trim()).filter(n => n && rel.test(n) && !skip.test(n));
+  push('hamour', miss, 'ما شاء الله، وردك كامل 🌿');
+  push('zubaidi', [], 'شنو صرفت اليوم؟ عطني إياه قبل النوم');
+  return out;
+}
+async function privateHands(ref) { // the newer of: what the site saved, or the encrypted drop waiting for the site
+  const get = n => ref.collection('data').doc(n).get();
+  const [saved, keyDoc, seqDoc] = await Promise.all([get('hubAgents'), get('hubDropKey'), get('hubDropSeq')]);
+  const own = parseDoc(saved), k = (parseDoc(keyDoc) || {}).k;
+  if (!k) return null;
+  try {
+    const r = await fetch(DROP_URL + '?t=' + Date.now()); const box = r.ok ? await r.json() : null;
+    const done = seqDoc.exists ? Number(seqDoc.data().value) || 0 : 0;
+    if (box && box.seq > done) { const b = openDrop(box, k); if (Array.isArray(b.agents)) return b.agents; }
+  } catch (e) { console.log('drop not read:', e.code || e.name); }
+  return Array.isArray(own) ? own : Object.values(own || {});
+}
+
 /* every reminder that is due for this user right now */
 async function dueFor(push) {
   const tz = push.tz || 'Asia/Kuwait';
@@ -130,20 +197,22 @@ async function dueFor(push) {
 }
 
 async function sendTo(tokens, n) {
-  if (DRY) { console.log('  [dry-run]', n.title, '—', n.body); return { bad: [] }; }
+  if (DRY) { console.log('  [dry-run]', n.title, '—', n.body); return { bad: [], ok: 1 }; }
   const res = await admin.messaging().sendEachForMulticast({
     tokens,
-    webpush: { headers: { Urgency: 'high', TTL: '3600' }, data: { title: n.title, body: n.body, url: APP_URL, tag: n.tag } }
+    webpush: { headers: { Urgency: 'high', TTL: '21600' }, data: { title: n.title, body: n.body, url: APP_URL, tag: n.tag } }
   });
-  const bad = [];
+  const bad = [], codes = [];
   res.responses.forEach((r, i) => {
     const code = r.error && r.error.code;
+    codes.push(r.success ? 'ok' : code || 'error');
     if (code === 'messaging/registration-token-not-registered' || code === 'messaging/invalid-registration-token' || code === 'messaging/invalid-argument') bad.push(tokens[i]);
   });
+  console.log(`  ${n.tag.split('-')[0]}: ${codes.join(', ')}`); // per device, no tokens, no text
   return { bad, ok: res.successCount };
 }
 
-if (require.main !== module) module.exports = { itemsDue }; else (async () => {
+if (require.main !== module) module.exports = { itemsDue, openDrop, afterPrayerDue, handsDue, nightDue }; else (async () => {
   if (!init()) return;
   const db = admin.firestore();
   const refs = await db.collection('users').listDocuments();
@@ -158,8 +227,15 @@ if (require.main !== module) module.exports = { itemsDue }; else (async () => {
     if (push.prefs.items !== false) {
       try {
         const [pf, tr] = await Promise.all([ref.collection('data').doc('profile').get(), ref.collection('data').doc('daily-track:' + today.split('-').map(Number).join('-')).get()]);
-        out.push(...itemsDue(parseDoc(pf), parseDoc(tr), push.sent, localParts(push.tz || 'Asia/Kuwait')));
-      } catch (e) { console.log('schedule rows skipped:', e.message); }
+        const lp = localParts(push.tz || 'Asia/Kuwait'), nowMin = lp.H * 60 + lp.M, track = parseDoc(tr);
+        out.push(...itemsDue(parseDoc(pf), track, push.sent, lp));
+        const hands = await privateHands(ref);
+        if (hands) {
+          out.push(...handsDue(hands, push.sent, today, nowMin), ...nightDue(parseDoc(pf), track, push.sent, today, nowMin));
+          const tm = push.prayerCfg ? await prayerTimes(push.prayerCfg, lp) : null;
+          if (tm) out.push(...afterPrayerDue(tm, track, push.sent, today, nowMin));
+        }
+      } catch (e) { console.log('rows/hands skipped:', e.message); }
     }
     // "Send me a test" from the app's Reminders settings
     const testAt = push.testAt && push.testAt.toDate ? push.testAt.toDate() : null;
@@ -174,7 +250,7 @@ if (require.main !== module) module.exports = { itemsDue }; else (async () => {
     for (const n of out) {
       const r = await sendTo(tokens, n);
       if (r.bad.length) tokens = tokens.filter(t => !r.bad.includes(t));
-      sentMap[n.key] = true; sent++;
+      if (r.ok || n.test) { sentMap[n.key] = true; sent++; } // nothing got through: try again next run
     }
     // keep a few days of "already sent" keys
     const cutoff = new Date(NOW.getTime() - 3 * 864e5).toISOString().slice(0, 10);
@@ -183,7 +259,7 @@ if (require.main !== module) module.exports = { itemsDue }; else (async () => {
     if (out.some(n => n.test)) upd.testSentAt = admin.firestore.FieldValue.serverTimestamp();
     Object.keys(upd.sent).forEach(k => { if (k.startsWith('test:')) delete upd.sent[k]; });
     await ref.collection('data').doc('push').set(upd, { merge: true });
-    console.log(`user ${ref.id.slice(0, 6)}…: ${out.map(n => n.tag).join(', ')} (${today})`);
+    console.log(`user ${ref.id.slice(0, 6)}…: ${out.map(n => n.tag.split('-')[0]).join(', ')} (${today})`);
   }
   console.log(`done: ${users} user(s) with reminders on, ${sent} reminder(s) sent`);
 })().catch(e => { console.error(e); process.exit(1); });
