@@ -1771,7 +1771,8 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
     /* Schedule: your day beside the month */
     #todoContent{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); column-gap:24px; align-items:start; }
     #todoContent > *{ grid-column:2; }
-    #todoContent > #schToday{ grid-column:1; grid-row:1 / span 6; }
+    #todoContent > #schToday{ grid-column:1; grid-row:1 / span 8; }
+    #todoContent > #schKey{ order:9; margin:16px 0 0; } /* wide: under the month */
   }
   /* Training › today's workout, right on the page */
   .wt-card{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; box-shadow:var(--shadow); margin-bottom:16px; }
@@ -1786,6 +1787,28 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
   .wt-card.flash{ animation:ccFlash 1.2s ease; }
   /* Schedule › your day first */
   .sch-today{ margin-bottom:14px; }
+  /* v1.127.0: «المهم الجاي» — one-off items (exams, trips, appointments) under the month */
+  #schKey{ padding:14px; margin-bottom:14px; min-width:0; }
+  #schKey .sk-h{ font-size:.72rem; font-weight:800; color:var(--ink-soft); margin:12px 2px 6px; }
+  #schKey .sk-w > .sk-h:first-child{ margin-top:0; }
+  #schKey .sk-g{ display:grid; grid-template-columns:1fr; gap:8px; }
+  #schKey .sk-g.two{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sk-i{ --sk:#3b82c4; display:flex; align-items:center; gap:10px; width:100%; min-width:0; min-height:56px; box-sizing:border-box; padding:8px 10px; border:1px solid var(--line); border-inline-start:4px solid var(--sk); border-radius:14px; background:color-mix(in srgb,var(--sk) 9%,transparent); color:var(--heading); font:inherit; text-align:start; cursor:pointer; }
+  .sk-i.exam{ --sk:#d9534f; } .sk-i.trip{ --sk:#1f9d8f; } .sk-i.appt{ --sk:#c98a1b; }
+  .sk-d{ flex:none; width:38px; text-align:center; line-height:1.15; font-size:.64rem; font-weight:700; color:var(--ink-soft); }
+  .sk-d b{ display:block; font-size:1.2rem; color:var(--heading); font-variant-numeric:tabular-nums; }
+  .sk-b{ flex:1; min-width:0; }
+  .sk-l{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:.86rem; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
+  .sk-s{ display:block; margin-top:2px; font-size:.72rem; color:var(--ink-soft); }
+  .sk-n{ flex:none; font-size:.72rem; font-weight:800; padding:4px 9px; border-radius:999px; background:var(--sk); color:#fff; white-space:nowrap; }
+  .sk-strip{ display:none; }
+  @media(max-width:1099px){ /* phone / upright iPad: one swipe row above the day, so nothing is buried under it */
+    #schKey .sk-w{ display:flex; gap:8px; overflow-x:auto; scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; scrollbar-width:none; margin-inline:-14px; padding-inline:14px; scroll-padding-inline:14px; }
+    #schKey .sk-w::-webkit-scrollbar{ display:none; }
+    #schKey .sk-h, #schKey .sk-n{ display:none; } #schKey .sk-g, #schKey .sk-g.two{ display:contents; } .sk-strip{ display:inline; }
+    #schKey .sk-i{ flex:0 0 216px; width:216px; scroll-snap-align:start; align-items:center; padding:8px 10px; }
+  }
+  .two .sk-i{ padding:8px; gap:8px; align-items:flex-start; } .two .sk-l{ font-size:.8rem; }
   .sch-date{ font-family:var(--font-body); font-weight:600; color:var(--ink-soft); font-size:.78rem; margin-inline-start:6px; }
   .sch-list{ display:flex; flex-direction:column; }
   .sch-row{ display:flex; align-items:center; gap:10px; padding:9px 2px; border-top:1px solid var(--line); cursor:pointer; font-size:.88rem; }
@@ -2390,6 +2413,7 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
 
     <!-- content (always visible, even before any setup) -->
     <div id="todoContent">
+      <div class="dash-card hidden" id="schKey" data-testid="sch-key"></div>
       <div class="dash-card sch-today" id="schToday" data-testid="sch-today"></div>
       <div class="home-card" id="dailyRoutineToggleCard" style="margin-bottom:16px;cursor:pointer;">
         <span class="ic">🗓️</span><div class="ttl" data-i18n="daily_routine_title"></div>
@@ -3481,7 +3505,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.126.3';
+const APP_VERSION='v1.127.0';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -14504,8 +14528,42 @@ function renderCalendar(){
   document.getElementById('calTodayBtn').classList.toggle('hidden',calViewMonth===today.getMonth()&&calViewYear===today.getFullYear());
   renderScheduleToday();
 }
+/* v1.127.0: the one-off things of the next 35 days, nearest first. Nothing is stored or hard-coded here: a row counts when it
+   sits on ONE date, its name is not repeated on 3+ rows, and it is not daily work (study, hifz, gym, an agent's session…).
+   🌟 at the start of a label always shows it; an exam always shows. A finished one drops off. */
+const SK_ROUTINE=/حفظ|تكرار|مراجعة|مذاكرة|ورد|الضحى|قيلولة|نوم|تمرين|جلسة|بلغاري|درس|سقي|سقاية|فحص الإصبع|قياسات|مونتاج|كابشن|ريل|ستوري|توصيل|الطريق ل|التلفون|\bquran\b/i;
+const SK_EXAM=/(^|[^\u0621-\u064A])(فاينل|اختبار|امتحان|كويز|ميدتيرم)(?![\u0621-\u064A])|\b(final|exam|midterm|quiz)\b/i;
+const SK_STUDY=/مذاكرة|مراجعة|الصبور|تحضير|\bstudy\b/i;
+const SK_TRIP=/سفر|الطلعة|كشت|مبيت|شاليه|العبدلي|رحلة|\btrip\b/;
+const SK_APPT=/موعد|صيدلية|مستشفى|عيادة|دكتور|مكالمة|🏥|\bappointment\b/i;
+function keyDates(days){
+  const all=(P.todoSetup&&P.todoSetup.commitments)||[], cnt={}, out=[], now=new Date(), mins=now.getHours()*60+now.getMinutes();
+  const nm=c=>String(c.label||'').trim(); all.forEach(c=>{ cnt[nm(c)]=(cnt[nm(c)]||0)+1; });
+  const gone={...(dailyTrack.commitDone||{}),...(dailyTrack.commitSkip||{})};
+  for(let i=0;i<days;i++){ const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
+    commitmentsForDate(d).forEach(c=>{ const s=c._src||c, L=nm(c), star=L.startsWith('🌟');
+      if(!star&&!(s.fromDate&&s.fromDate===s.toDate)) return;
+      const exam=SK_EXAM.test(L)&&!SK_STUDY.test(L);
+      if(!star&&!exam&&(cnt[L]>2||SK_ROUTINE.test(L)||SK_STUDY.test(L))) return;
+      const sp=commitTimeSpan(c); if(!i&&(gone[commitKey(c)]||(sp&&sp.end<=mins))) return;
+      out.push({i,d,c,t:sp?sp.start:-1,kind:exam?'exam':SK_TRIP.test(L)?'trip':SK_APPT.test(L)?'appt':''}); }); }
+  return out.sort((a,b)=>a.i-b.i||a.t-b.t);
+}
+function renderKeyDates(){
+  const el=document.getElementById('schKey'); if(!el) return;
+  const ar=LANG==='ar', list=PUB?[]:keyDates(35); el.classList.toggle('hidden',!list.length); if(!list.length){ el.innerHTML=''; return; }
+  const inD=i=>ar?(i===0?'اليوم':i===1?'باچر':i===2?'بعد يومين':i<11?`بعد ${i} أيام`:`بعد ${i} يوم`):(i===0?'Today':i===1?'Tomorrow':`In ${i} days`);
+  const row=(x,small)=>{ const wd=x.d.toLocaleDateString(ar?'ar-EG':'en-GB',{weekday:ar?'long':'short'}), mo=x.d.toLocaleDateString(ar?'ar-EG':'en-GB',{month:'short'}), tm=x.c.from?formatTime12h(x.c.from):(ar?'طول اليوم':'All day');
+    return `<button type="button" class="sk-i ${x.kind}" data-sk="${x.d.getFullYear()}-${x.d.getMonth()}-${x.d.getDate()}" data-testid="sk-item"><span class="sk-d"><b>${x.d.getDate()}</b>${escapeHtml(mo)}</span><span class="sk-b"><span class="sk-l" dir="auto">${escapeHtml(String(x.c.label).replace(/^🌟\s*/,'').replace(/\s*\([^)]*\)\s*$/,''))}</span><span class="sk-s">${escapeHtml(wd)} · ${tm}<span class="${small?'':'sk-strip'}"><br>${inD(x.i)}</span></span></span>${small?'':`<span class="sk-n">${inD(x.i)}</span>`}</button>`; };
+  const wk=list.filter(x=>x.i<7), mon=list.filter(x=>x.i>=7);
+  el.innerHTML=`<div class="dash-card-title"><span>🌟 ${ar?'المهم الجاي':'Coming up'}</span></div><div class="sk-w">`
+    +(wk.length?`<div class="sk-h">${ar?'هالأسبوع':'This week'}</div><div class="sk-g">${wk.map(x=>row(x)).join('')}</div>`:'')
+    +(mon.length?`<div class="sk-h">${ar?'هالشهر':'This month'}</div><div class="sk-g two">${mon.map(x=>row(x,1)).join('')}</div>`:'')+'</div>';
+  el.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>openCalendarDay(...b.dataset.sk.split('-').map(Number)));
+}
 /* the Schedule page opens on today: what's done, what's next, then the month */
 async function renderScheduleToday(){
+  try{ renderKeyDates(); }catch(e){ console.warn('key dates',e); }
   const el=document.getElementById('schToday'); if(!el) return;
   const ar=LANG==='ar', now=new Date(), mins=now.getHours()*60+now.getMinutes();
   let items=[]; try{ items=await getScheduleItemsForDate(now); }catch(e){}
