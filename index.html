@@ -3481,7 +3481,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.126.1';
+const APP_VERSION='v1.126.2';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -5548,17 +5548,17 @@ const CM_AGENT_NAMES=[['hariri','هريري'],['saboor','الصبور'],['hoot',
    keyword groups (+ surah names for Hamour) → Mangsi (fallback). Arabic is normalised (أإآ→ا, ة→ه, ى→ي, no tashkeel).
    Arabic keywords of ≤3 letters, and any keyword starting with '=', match whole words only (prefix ال/و/وال/بال/لل
    allowed) — so «مدرسة» never hits «درس». */
-const CM_MANGSI_ALIAS=['🚗','توصيل','معالي','ma3ali'];
+const CM_MANGSI_ALIAS=['توصيل'];
 const CM_LEAD_EMOJI={'📖':'hamour','🏋':'hariri','💻':'saboor','🧪':'saboor','📸':'zoori','🎬':'zoori','🪵':'yaryoor','🔧':'yaryoor','🛠':'yaryoor','🪴':'faryala','🌱':'faryala','💰':'zubaidi','🐾':'nuwaibi'};
 // the 114 surahs (without «ال», normalised). Those that are also everyday words or names count only next to a Qur'an cue.
 const CM_SURAH_CLEAR=['فاتحه','بقره','اعراف','انفال','توبه','انبياء','مومنون','مؤمنون','عنكبوت','سجده','صافات','زمر','فصلت','شوري','جاثيه','احقاف','ذاريات','رحمن','مجادله','ممتحنه','منافقون','تغابن','حاقه','معارج','مزمل','مدثر','مرسلات','نازعات','تكوير','انفطار','مطففين','انشقاق','غاشيه','عاديات','قارعه','تكاثر','ماعون','كافرون','مسد','فلق'];
 const CM_SURAH_CTX=['ال عمران','عمران','نساء','مائده','مايده','انعام','يونس','هود','يوسف','رعد','ابراهيم','حجر','نحل','اسراء','كهف','مريم','طه','حج','نور','فرقان','شعراء','نمل','قصص','روم','لقمان','احزاب','سبا','فاطر','يس','ص','غافر','زخرف','دخان','محمد','فتح','حجرات','ق','طور','نجم','قمر','واقعه','حديد','حشر','صف','جمعه','طلاق','تحريم','ملك','قلم','نوح','جن','قيامه','انسان','نبا','عبس','بروج','طارق','اعلي','فجر','بلد','شمس','ليل','ضحي','شرح','تين','علق','قدر','بينه','زلزله','عصر','همزه','فيل','قريش','كوثر','نصر','اخلاص','ناس'];
 const CM_QURAN_CUE=['سوره','ايه','ايات','جزء','مراجعه','حفظ','تسميع','تلاوه','تفسير','تجويد','حلقه','قران','مصحف','ختمه','ورد'];
 const CM_AGENT_KW=[
-  ['hamour',['قرآن','قران','quran','ورد','حفظ','تسميع','حلقة','الوجه','تجويد','درس','أذكار','اذكار','سورة','إتقان','اتقان','سرد','تفسير','=حديث','فقه','مصحف','تلاوة']],
-  ['hariri',['جيم','gym','تمرين','أكل','اكل','وجبة','فطور','غدا','عشا','ماي','بروتين','كرياتين','نوم']],
+  ['hamour',['قرآن','قران','quran','ورد','حفظ','تسميع','حلقة','الوجه','تجويد','درس','أذكار','اذكار','سورة','إتقان','اتقان','سرد','تفسير','=حديث','فقه','مصحف','تلاوة','الضحى','duhha']],
+  ['hariri',['جيم','gym','تمرين','أكل','اكل','وجبة','فطور','غدا','عشا','ماي','بروتين','كرياتين','نوم','صيدلية','جلدية','مستشفى','طبيب','قياسات']],
   ['saboor',['class','كلاس','مذاكرة','كويز','quiz','اختبار','cs','ma','ph','fyp','محاضرة','moodle','lab','لاب','مختبر','جامعة','كلية','واجب','exam','midterm','final']],
-  ['hoot',['سيارة','abs','زيت','برادو','بانزين','بنزين']],
+  ['hoot',['سيارة','abs','زيت','برادو','بانزين','بنزين','دفرنس','تواير','كراج','تشحيم']],
   ['yaryoor',['خشب','مطبخ','درج','كهربا','تركيب','طفاية','درنفيس','بطانية حريق','شور','تيمو']],
   ['mazlaqana',['المعالي','معالي']], // v1.119.2: a Ma3ali item is Mazlaqana's, before Zory's reel words
   ['zoori',['ريل','ريلز','reel','reels','tiktok','تيك توك','تصوير','مونتاج','ستوري','نشر','انستقرام','إنستقرام']],
@@ -5588,6 +5588,7 @@ function cmAgentGuess(label){ const raw=String(label||''), L=cmNorm(raw);
   // v1.125.1: 📸 is only Zory's when it is content; a photo an agent asked for (plants, car, build, animal) keeps its owner
   if(le==='zoori'){ const hit=k=>CM_AGENT_KW.find(x=>x[0]===k)[1].some(w=>cmKwHit(L,w));
     if(!hit('zoori')) for(const k of ['faryala','hoot','yaryoor','nuwaibi']) if(hit(k)) return k; }
+  if(le==='yaryoor'&&CM_AGENT_KW.find(x=>x[0]==='hoot')[1].some(w=>cmKwHit(L,w))) return 'hoot'; // v1.126.2: 🔧 on the car itself is Hoot's
   if(le) return le;
   for(const [k,ws] of CM_AGENT_KW){ if(ws.some(w=>cmKwHit(L,w))) return k; if(k==='hamour'&&cmSurahHit(L,raw)) return k; }
   return 'mangsi'; }
