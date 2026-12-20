@@ -3505,7 +3505,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.127.0';
+const APP_VERSION='v1.127.1';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -12153,6 +12153,7 @@ function onRemoteDailyTrack(){
   _dtRemoteT=setTimeout(()=>{
     try{ if(document.getElementById('panel-home').classList.contains('active')) refreshHome(); }catch(e){}
     try{ renderHomeTodoProgress(); }catch(e){}
+    try{ cmTickRefresh(); renderKeyDates(); }catch(e){} // v1.127.1: a tick on the phone shows on an open Schedule page too
     try{ qcSync(); }catch(e){}
     try{ const act=document.querySelector('section.panel.active'), id=act?act.id.replace('panel-',''):'';
       if(id==='habits') renderHabits(); else if(id==='food') renderFoodSection(); else if(id==='workout') renderWorkoutSection(); }catch(e){}
