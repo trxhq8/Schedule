@@ -1815,6 +1815,12 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
   .sch-row:first-child{ border-top:none; }
   .sch-row .t{ min-width:74px; font-weight:700; color:var(--heading); font-size:.8rem; }
   .sch-row .l{ flex:1; min-width:0; overflow-wrap:anywhere; }
+  .sch-row .sch-time{ font:inherit; font-weight:700; font-size:.8rem; color:var(--heading); background:none; border:1px dashed var(--line); border-radius:10px; min-height:36px; padding:4px 6px; cursor:pointer; }
+  .cal-time{ font:inherit; font-size:.85em; color:var(--ink-soft); background:none; border:1px dashed var(--line); border-radius:10px; min-height:34px; padding:3px 8px; cursor:pointer; }
+  .cm-qt{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:8px 2px 12px; }
+  .cm-qt input{ font:inherit; font-size:16px; font-weight:700; min-height:42px; padding:4px 10px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--text); width:auto; }
+  .cm-qt button{ font:inherit; font-size:.85rem; font-weight:700; min-height:42px; padding:4px 12px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--text); cursor:pointer; }
+  .cm-qt .ok{ background:var(--accent); border-color:var(--accent); color:#fff; }
   .sch-row.past{ opacity:.5; }
   .sch-row.next{ font-weight:700; }
   .sch-row .sch-tick{ width:32px; height:32px; flex:none; font-size:.95rem; }
@@ -3505,7 +3511,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.127.1';
+const APP_VERSION='v1.128.0';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -14575,12 +14581,13 @@ async function renderScheduleToday(){
   else { const done=dailyTrack.commitDone||{}, skip=dailyTrack.commitSkip||{}, nd=items.filter(it=>done[it.k]).length;
     h=h.replace(`<small class="sch-date">`,` <span class="num cmt-count" data-testid="sch-count">${nd}/${items.length}</span><small class="sch-date">`);
     h+='<div class="sch-list">'+items.map((it,i)=>{ const past=it.time>=0&&it.time<=mins&&(next<0||i<next), dn=!!done[it.k], sk=!dn&&!!skip[it.k];
-    return `<div class="sch-row${past?' past':''}${i===next?' next':''}${dn?' done':''}${sk?' skipped':''}" data-testid="sch-row" data-k="${escapeHtml(it.k)}"${it.ag?` style="--sch-c:${hubMeta(it.ag).c}"`:''}><button type="button" class="dash-toggle sch-tick${dn?' done':''}" data-sch-tick="${i}" role="checkbox" aria-checked="${dn}" aria-label="${escapeHtml(it.label)}" data-testid="sch-tick">${dn?'✓':''}</button><span class="t num">${it.timeLabel||(ar?'طول اليوم':'All day')}</span><span class="sch-b"><span class="l">${cmAgentAv(it.ag)}<span class="sch-lt">${escapeHtml(cmCleanLabel(it.label,it.ag))}</span></span>${(()=>{ const m=(sk?`<span class="sch-sk">${ar?'⏭️ تخطّيت':'⏭️ Skipped'}</span>`:(!dn&&it.commit?`<button type="button" class="sch-skip" data-sch-skip="${i}" data-testid="sch-skip">${ar?'⏭️ تخطّي اليوم':'⏭️ Skip today'}</button>`:''))+(i===next&&!dn&&!sk?`<span class="sch-next">${ar?'الجاي':'Next'}</span>`:''); return m?`<span class="sch-m">${m}</span>`:''; })()}</span></div>`; }).join('')+'</div>'; }
+    return `<div class="sch-row${past?' past':''}${i===next?' next':''}${dn?' done':''}${sk?' skipped':''}" data-testid="sch-row" data-k="${escapeHtml(it.k)}"${it.ag?` style="--sch-c:${hubMeta(it.ag).c}"`:''}><button type="button" class="dash-toggle sch-tick${dn?' done':''}" data-sch-tick="${i}" role="checkbox" aria-checked="${dn}" aria-label="${escapeHtml(it.label)}" data-testid="sch-tick">${dn?'✓':''}</button>${it.commit?`<button type="button" class="t num sch-time" data-sch-time="${i}" data-testid="sch-time" aria-label="${ar?'غيّر الوقت':'Change time'}">${it.timeLabel||(ar?'طول اليوم':'All day')}</button>`:`<span class="t num">${it.timeLabel||(ar?'طول اليوم':'All day')}</span>`}<span class="sch-b"><span class="l">${cmAgentAv(it.ag)}<span class="sch-lt">${escapeHtml(cmCleanLabel(it.label,it.ag))}</span></span>${(()=>{ const m=(sk?`<span class="sch-sk">${ar?'⏭️ تخطّيت':'⏭️ Skipped'}</span>`:(!dn&&it.commit?`<button type="button" class="sch-skip" data-sch-skip="${i}" data-testid="sch-skip">${ar?'⏭️ تخطّي اليوم':'⏭️ Skip today'}</button>`:''))+(i===next&&!dn&&!sk?`<span class="sch-next">${ar?'الجاي':'Next'}</span>`:''); return m?`<span class="sch-m">${m}</span>`:''; })()}</span></div>`; }).join('')+'</div>'; }
   el.innerHTML=h;
   const open=()=>openCalendarDay(now.getFullYear(),now.getMonth(),now.getDate());
   el.querySelector('#schOpenDay').onclick=open;
   el.querySelectorAll('[data-sch-tick]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const it=items[+b.dataset.schTick]; b.disabled=true; cmTick(it.k,!(dailyTrack.commitDone||{})[it.k]); });
   el.querySelectorAll('[data-sch-skip]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); b.disabled=true; cmSkipToday(items[+b.dataset.schSkip].k); });
+  el.querySelectorAll('[data-sch-time]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const it=items[+b.dataset.schTime]; cmQuickTime(b.closest('.sch-row'),cmByKey(it.k,now),now); });
   el.querySelectorAll('.sch-row').forEach(r=>r.onclick=open);
 }
 document.getElementById('calPrevMonth').addEventListener('click',()=>{
@@ -14595,6 +14602,42 @@ document.getElementById('calTodayBtn').addEventListener('click',()=>{
   const d=new Date(); calViewYear=d.getFullYear(); calViewMonth=d.getMonth();
   renderCalendar();
 });
+/* v1.128.0 (20 Dec, his idea): tap a time → pick a new one → the row moves to its right place. Only that day changes:
+   a weekly row is split around the date, so every other day stays as it was. The length of the item is kept. */
+function cmIso(d){ return isoDateStr(d.getFullYear(),d.getMonth(),d.getDate()); }
+function cmMoveList(list,c,dayObj,from,toDay){
+  const src=cmCanon(c._src||c), iso=cmIso(dayObj), i=list.findIndex(x=>cmCanon(x)===src); if(i<0) return null;
+  const o=list[i], sh=n=>{ const x=new Date(dayObj); x.setDate(x.getDate()+n); return cmIso(x); }, out=[];
+  const sp=c.from&&c.to?commitTimeSpan(c):null, len=sp?sp.end-sp.start:30, e=(parseHM(from)+len)%1440;
+  const to=c.from&&!c.to?'':String(Math.floor(e/60)).padStart(2,'0')+':'+String(e%60).padStart(2,'0');
+  const one={...o,from,to,days:[(toDay.getDay()+1)%7],fromDate:cmIso(toDay),toDate:cmIso(toDay)}; delete one.prayerAt;
+  const single=(o.fromDate&&o.fromDate===o.toDate);
+  if(!single&&(!o.fromDate||o.fromDate<iso)) out.push({...o,days:[...o.days],toDate:sh(-1)});
+  out.push(one);
+  if(!single&&(!o.toDate||o.toDate>iso)) out.push({...o,days:[...o.days],fromDate:sh(1)});
+  const n=list.slice(); n.splice(i,1,...out); return {list:n,key:commitKey(one)};
+}
+async function cmMoveTo(c,dayObj,from,toDay,after){
+  const ar=LANG==='ar', prev=(P._commitments||[]).map(x=>({...x,days:[...(x.days||[])]})), r=cmMoveList(P._commitments||[],c,dayObj,from,toDay);
+  if(!r){ showToast(ar?'الجدول تغيّر، حدّث الصفحة وجرّب':'The schedule changed, refresh and try again'); return; }
+  const oldK=commitKey(c), same=cmIso(dayObj)===cmIso(toDay), doneBefore={...(dailyTrack.commitDone||{})};
+  if(cmIso(dayObj)===cmIso(new Date())&&same&&oldK!==r.key&&doneBefore[oldK]){ dailyTrack.commitDone={...doneBefore,[r.key]:true}; delete dailyTrack.commitDone[oldK]; await saveDailyTrack(); }
+  P._commitments=r.list; await persistCommitments(); cmTickRefresh(); if(after) after();
+  showUndo((ar?'انتقل إلى ':'Moved to ')+(same?'':(ar?'باچر ':'tomorrow '))+formatTime12h(from),async()=>{ P._commitments=prev;
+    if(JSON.stringify(doneBefore)!==JSON.stringify(dailyTrack.commitDone||{})&&doneBefore[oldK]){ dailyTrack.commitDone={...(dailyTrack.commitDone||{}),[oldK]:true}; delete dailyTrack.commitDone[r.key]; await saveDailyTrack(); }
+    await persistCommitments(); cmTickRefresh(); if(after) after(); });
+}
+function cmQuickTime(rowEl,c,dayObj,after){
+  const old=document.getElementById('cmQt'), was=old&&old.previousElementSibling===rowEl; if(old) old.remove(); if(was||!rowEl||!c) return;
+  const ar=LANG==='ar', n=new Date(), p2=x=>String(x).padStart(2,'0'), cur=c.from||p2(n.getHours())+':'+p2(Math.floor(n.getMinutes()/5)*5), nd=new Date(dayObj); nd.setDate(nd.getDate()+1);
+  const isToday=cmIso(dayObj)===cmIso(n);
+  const el=document.createElement('div'); el.id='cmQt'; el.className='cm-qt'; el.setAttribute('data-testid','cm-qt'); el.onclick=e=>e.stopPropagation();
+  el.innerHTML=`<input type="time" id="cmQtIn" value="${cur}" aria-label="${ar?'الوقت الجديد':'New time'}"><button type="button" data-p="30">+${ar?'٣٠ د':'30m'}</button><button type="button" data-p="60">+${ar?'ساعة':'1h'}</button>${isToday?`<button type="button" id="cmQtTm">${ar?'باچر':'Tomorrow'}</button>`:''}<button type="button" id="cmQtOk" class="ok">✅ ${ar?'حفظ':'Save'}</button>`;
+  rowEl.after(el); const inp=el.querySelector('#cmQtIn'); let busy=false;
+  const go=async d=>{ if(busy||!/^\d\d:\d\d/.test(inp.value)) return; const v=inp.value.slice(0,5); if(d===dayObj&&v===c.from){ el.remove(); return; } busy=true; el.remove(); await cmMoveTo(c,dayObj,v,d,after); };
+  el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ const [h,m]=(inp.value||cur).split(':').map(Number), t=(h*60+m+ +b.dataset.p)%1440; inp.value=p2(Math.floor(t/60))+':'+p2(t%60); });
+  el.querySelector('#cmQtOk').onclick=()=>go(dayObj); const tm=el.querySelector('#cmQtTm'); if(tm) tm.onclick=()=>go(nd);
+}
 function calDateKey(y,m,d){ return `daily-track:${y}-${m+1}-${d}`; }
 async function openCalendarDay(y,m,d){
   const dateObj=new Date(y,m,d);
@@ -14621,7 +14664,7 @@ async function openCalendarDay(y,m,d){
   } else {
     const dayConflicts=findAllScheduleConflicts(commitments).filter(cf=>cf.kind==='overlap');
     const conflicted=new Set(); dayConflicts.forEach(cf=>{ conflicted.add(cf.a); conflicted.add(cf.b); });
-    const row=(c)=>`<div class="meal"><div class="content">${conflicted.has(c)?`<span style="color:var(--err);font-weight:700;">${t('conflict_badge')} </span>`:''}${c.pinned?'📌 ':''}${cmAgentAv(cmAgentOf(c))}${escapeHtml(c.label)} <span style="color:var(--ink-soft);font-size:0.85em;">(${formatCommitRange(c)})</span></div></div>`;
+    const row=(c)=>`<div class="meal"><div class="content">${conflicted.has(c)?`<span style="color:var(--err);font-weight:700;">${t('conflict_badge')} </span>`:''}${c.pinned?'📌 ':''}${cmAgentAv(cmAgentOf(c))}${escapeHtml(c.label)} <button type="button" class="cal-time" data-cal-time="${commitments.indexOf(c)}">🕐 ${formatCommitRange(c)}</button></div></div>`;
     html+=`<div class="total-kcal" style="font-size:1rem;">${pinned.length?(ar?'📌 المثبّت':'📌 Pinned'):(ar?'ما عندك شي مثبّت هاليوم':'Nothing pinned this day')}</div>`;
     html+=pinned.map(row).join('');
     const rest=others.length+noteList.length;
@@ -14639,6 +14682,7 @@ async function openCalendarDay(y,m,d){
     document.getElementById('calDetailBtn').classList.add('hidden');
     renderCalDetail(dateKey,commitments,dayTrack);
   });
+  document.querySelectorAll('#cardBody [data-cal-time]').forEach(b=>b.onclick=()=>cmQuickTime(b.closest('.meal'),commitments[+b.dataset.calTime],dateObj,async()=>{ await openCalendarDay(y,m,d); const q=document.getElementById('calMoreBtn'); if(q) q.click(); }));
   const mb=document.getElementById('calMoreBtn');
   if(mb) mb.onclick=()=>{ const l=document.getElementById('calMoreList'), open=l.classList.toggle('hidden')===false;
     mb.setAttribute('aria-expanded',String(open)); mb.textContent=(open?(ar?'إخفاء':'Hide'):(ar?`عرض الكل (${l.children.length})`:`Show all (${l.children.length})`))+(open?' ▴':' ▾'); };
