@@ -8,7 +8,7 @@
 
    BUMP APP_VERSION every time you deploy a real update — it changes the cache
    name, which makes the old cache get deleted automatically on activate. */
-const APP_VERSION = 'v1.128.0';
+const APP_VERSION = 'v1.129.0';
 const CACHE_NAME = `my-planner-${APP_VERSION}`;
 const STATIC_CACHE = 'my-planner-static-v1'; // libraries/fonts with versioned URLs — kept across deploys
 const PRECACHE_URLS = [
@@ -117,7 +117,7 @@ self.addEventListener('push', (event) => {
     badge: './icon-192.png',
     tag: d.tag || undefined,
     renotify: !!d.tag,
-    data: { url: d.url || './' }
+    data: { url: d.url || './', ck: d.ck || '', day: d.day || '' }
   };
   // v1.126.3: a number on the app icon that stays until he opens the app
   event.waitUntil(self.registration.showNotification(title, options).then(async () => {
@@ -129,10 +129,12 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || './';
+  const nd = event.notification.data || {};
+  const url = nd.url || './';
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
-      for (const c of list) { if ('focus' in c) { c.navigate && c.navigate(url).catch(()=>{}); return c.focus(); } }
+      // v1.129.0: a row reminder tapped = that row ticked (the open app ticks it; no reload)
+      for (const c of list) { if ('focus' in c) { if (nd.ck) c.postMessage({ type: 'tick', ck: nd.ck, day: nd.day }); else if (c.navigate) c.navigate(url).catch(()=>{}); return c.focus(); } }
       return self.clients.openWindow(url);
     })
   );

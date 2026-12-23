@@ -94,7 +94,7 @@ function itemsDue(profile, track, sent, lp) {
     let h = 0; for (const ch of String(c.label)) h = (h * 31 + ch.codePointAt(0)) >>> 0;
     const tag = `item-${String(c.from).replace(':', '')}-${h.toString(36)}`, key = `${tag}:${today}`;
     if ((sent && sent[key]) || out.some(o => o.key === key)) continue;
-    out.push({ key, tag, title: `⏰ ${ownerName(c)}: الحين وقتك`, body: `${c.label} · ${c.from}${c.to ? '–' + c.to : ''}` });
+    out.push({ key, tag, ck: k, day: today, title: `⏰ ${ownerName(c)}: الحين وقتك`, body: `${c.label} · ${c.from}${c.to ? '–' + c.to : ''} · اضغط = ✅` });
   }
   return out;
 }
@@ -200,7 +200,7 @@ async function sendTo(tokens, n) {
   if (DRY) { console.log('  [dry-run]', n.title, '—', n.body); return { bad: [], ok: 1 }; }
   const res = await admin.messaging().sendEachForMulticast({
     tokens,
-    webpush: { headers: { Urgency: 'high', TTL: '21600' }, data: { title: n.title, body: n.body, url: APP_URL, tag: n.tag } }
+    webpush: { headers: { Urgency: 'high', TTL: '21600' }, data: { title: n.title, body: n.body, url: n.ck ? `${APP_URL}?tick=${encodeURIComponent(n.ck)}&d=${n.day}` : APP_URL, tag: n.tag, ck: n.ck || '', day: n.day || '' } }
   });
   const bad = [], codes = [];
   res.responses.forEach((r, i) => {

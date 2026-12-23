@@ -3511,7 +3511,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.128.0';
+const APP_VERSION='v1.129.0';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -4096,8 +4096,33 @@ async function bootApp(){
   setTimeout(()=>{ try{ handleLaunchShortcut(); }catch(e){} },700);
 }
 /* long-press the app icon → straight to the thing (manifest "shortcuts") */
+/* v1.129.0: tapping a row reminder ticks that row (his order 23 Dec: «مجرد ما أضغط … يصير تكت»),
+   and every notification of a done row or an old day is cleared from the phone. */
+function isoToday(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+async function tickFromNotif(ck,day,tries){
+  if(!ck) return; tries=tries||0;
+  if((!currentUser||!dailyTrack)&&tries<20){ setTimeout(()=>tickFromNotif(ck,day,tries+1),500); return; }
+  try{ await checkDayRollover(); }catch(e){}
+  const ar=LANG==='ar', c=cmByKey(ck), label=c?c.label:String(ck).replace(/^c:/,'').replace(/\|[^|]*$/,'');
+  if(day&&day!==isoToday()){ showToast(ar?'⏳ هذا تنبيه يوم فات، ما تكّيته':'⏳ Old reminder, not ticked'); navTo('today'); return; }
+  if(!(dailyTrack.commitDone&&dailyTrack.commitDone[ck])) await cmTick(ck,true);
+  showToast((ar?'✅ تكّيت: ':'✅ Ticked: ')+label); clearDoneNotifs();
+}
+async function clearDoneNotifs(){
+  try{ const reg=await navigator.serviceWorker.getRegistration('./'); if(!reg||!reg.getNotifications) return;
+    const list=await reg.getNotifications(), today=isoToday(), start=new Date(); start.setHours(0,0,0,0);
+    const done=(dailyTrack&&dailyTrack.commitDone)||{}, skip=(dailyTrack&&dailyTrack.commitSkip)||{};
+    let left=0; list.forEach(n=>{ const d=n.data||{};
+      if((d.ck&&(done[d.ck]||skip[d.ck]))||(d.day&&d.day!==today)||(!d.day&&n.timestamp&&n.timestamp<start.getTime())) n.close(); else left++; });
+    if(navigator.setAppBadge){ if(left&&document.hidden) navigator.setAppBadge(left).catch(()=>{}); else if(navigator.clearAppBadge) navigator.clearAppBadge().catch(()=>{}); }
+  }catch(e){}
+}
+try{ navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{ const m=e.data||{}; if(m.type==='tick') tickFromNotif(m.ck,m.day); }); }catch(e){}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeout(clearDoneNotifs,1200); });
 function handleLaunchShortcut(){
-  let go=null; try{ go=new URLSearchParams(location.search).get('go'); }catch(e){}
+  let go=null, tk=null, td=null; try{ const q=new URLSearchParams(location.search); go=q.get('go'); tk=q.get('tick'); td=q.get('d'); }catch(e){}
+  if(tk){ try{ history.replaceState(null,'',location.pathname); }catch(e){} tickFromNotif(tk,td); return; }
+  setTimeout(clearDoneNotifs,1500);
   if(!go) return;
   try{ history.replaceState(null,'',location.pathname); }catch(e){}
   if(P.firstRun&&P.firstRun.active&&!P.firstRun.dismissed) return;
@@ -12163,12 +12188,14 @@ function onRemoteDailyTrack(){
     try{ qcSync(); }catch(e){}
     try{ const act=document.querySelector('section.panel.active'), id=act?act.id.replace('panel-',''):'';
       if(id==='habits') renderHabits(); else if(id==='food') renderFoodSection(); else if(id==='workout') renderWorkoutSection(); }catch(e){}
+    try{ clearDoneNotifs(); }catch(e){}
   },150);
 }
 async function checkDayRollover(){
   if(!currentUser || todayKey()===dailyTrackKey) return;
   await loadDailyTrack();
   if(document.getElementById('panel-home').classList.contains('active')) refreshHome();
+  try{ onRemoteDailyTrack(); }catch(e){} // v1.129.0: every open page moves to the new day, not just Home
 }
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') checkDayRollover(); });
 window.addEventListener('focus',checkDayRollover);
