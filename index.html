@@ -3553,7 +3553,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.132.1';
+const APP_VERSION='v1.132.2';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -10101,7 +10101,7 @@ async function hubDropPull(){
     if(!plan.ok){ console.warn('hub drop not applied:',plan.fatal||plan.rows.filter(x=>x.errs.length)); }
     else await hubCommitPlan(plan);
     await fsDataRef('hubDropSeq').set({value:String(box.seq), at:new Date().toISOString(), ok:!!plan.ok},{merge:true}); // a bad drop is skipped, not retried forever
-    if(plan.ok){ if(currentPanelName==='hub') renderHubGrid(); else if(currentPanelName==='hubagent') renderHubAgent(); }
+    if(plan.ok){ acPaint(); if(currentPanelName==='hub') renderHubGrid(); else if(currentPanelName==='hubagent') renderHubAgent(); }
   }catch(e){ console.warn('hub drop skipped:',e); }
   finally{ _dropBusy=false; }
 }
