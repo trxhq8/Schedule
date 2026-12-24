@@ -1944,7 +1944,29 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
   .hub-chip{ flex:0 0 auto; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; padding:6px 12px; font:inherit; font-size:.82rem; cursor:pointer; white-space:nowrap; }
   .hub-chip.on{ background:var(--accent); color:var(--card); border-color:var(--accent); }
   .hub-send{ margin-top:8px; }
-  .hub-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  /* v1.134.0: «منو يبيني اليوم» + departments (display only) */
+  .hub-who{ padding:12px 14px; margin-bottom:12px; }
+  .hw-h{ display:flex; align-items:center; gap:8px; font-family:var(--font-head); font-weight:700; color:var(--heading); }
+  .hw-h small{ margin-inline-start:auto; font:inherit; font-size:.78rem; font-weight:700; color:var(--ink-soft); }
+  .hw-row{ display:flex; align-items:center; gap:10px; width:100%; min-height:52px; padding:7px 0; border:0; border-top:1px solid var(--line); background:none; color:var(--ink); font:inherit; text-align:start; cursor:pointer; }
+  .hw-h + .hw-row{ border-top:0; margin-top:4px; }
+  .hw-row .hub-av{ width:38px; height:38px; }
+  .hw-t{ flex:1; min-width:0; display:flex; flex-direction:column; }
+  .hw-t b{ color:var(--heading); font-size:.92rem; }
+  .hw-t span{ font-size:.82rem; color:var(--ink-soft); overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere; }
+  .hw-w{ flex:none; font-size:.76rem; font-weight:700; color:var(--ink-soft); white-space:nowrap; }
+  .hw-w.on{ background:#b5533a; color:#fff; border-radius:999px; padding:4px 10px; }
+  .hw-more{ display:block; width:100%; min-height:40px; border:0; border-top:1px solid var(--line); background:none; color:var(--ink-soft); font:inherit; font-size:.82rem; font-weight:700; cursor:pointer; }
+  .hub-deps{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:14px; }
+  .hd{ padding:10px 12px 8px; margin:0; grid-column:span 2; }
+  .hd.s{ grid-column:span 1; } .hd.s .hd-g{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .hd h3{ margin:0 0 6px; font-size:.86rem; color:var(--heading); }
+  .hd-g{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
+  .hd-a{ position:relative; display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0; padding:6px 2px; border:0; border-radius:12px; background:none; color:var(--heading); font:inherit; font-size:.8rem; font-weight:700; cursor:pointer; }
+  .hd-a .hub-av{ width:50px; height:50px; }
+  .hd-a.up .hub-av{ border-color:#b5533a; box-shadow:0 0 0 2px #b5533a; }
+  .hd-a .hub-badge{ top:2px; inset-inline-end:8px; }
+  @media (min-width:700px){ .hub-deps{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
   /* ↻ pull to refresh (v1.106.0) */
   .ptr{ position:fixed; top:0; left:50%; z-index:5000; display:flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; background:var(--card); color:var(--heading); border:1px solid var(--line);
     box-shadow:0 6px 18px rgba(0,0,0,.18); font-size:.8rem; font-weight:800; transform:translate(-50%,-70px); opacity:0; pointer-events:none; transition:transform .25s ease, opacity .2s ease; margin-top:env(safe-area-inset-top,0px); }
@@ -1957,7 +1979,6 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
   .hub-refresh:disabled{ opacity:.5; }
   .hub-refresh.busy{ animation:ptrspin .8s linear infinite; }
   .hub-island{ display:block; width:100%; max-width:calc(90vh * 1760 / 2336); aspect-ratio:1760/2336; height:auto; max-height:90vh; border:0; padding:0; border-radius:14px; margin:0 auto 12px; background:#030d18; overflow:hidden; box-shadow:0 10px 28px rgba(3,13,24,.35); }
-  .hub-list > .hub-grid{ margin-top:10px; }
   .hub-sec .qs-item + .qs-item{ margin-top:8px; }
   .cm-av{ display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex-shrink:0; border-radius:50%; background:color-mix(in srgb, var(--hub-c) 22%, var(--card)); border:1.5px solid var(--hub-c); font-size:.78rem; line-height:1; cursor:pointer; vertical-align:middle; margin-inline-end:6px; -webkit-tap-highlight-color:transparent; }
   .hn-main > .cm-av{ width:30px; height:30px; font-size:1rem; margin:0; }
@@ -2024,14 +2045,8 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
   .hub-urg-q:not(.done) .qs-t{ color:var(--heading); font-weight:800; }
   .hub-urgent{ margin:0 0 12px; padding:10px 14px; border-radius:14px; background:#b5533a; color:#fff; font-weight:700; line-height:1.5; }
   .new-ver-bar{ position:fixed; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top,0px) + 10px); z-index:99999; border:0; border-radius:999px; padding:11px 20px; font:inherit; font-weight:700; font-size:.95rem; background:var(--heading,#111); color:var(--bg,#fff); box-shadow:0 6px 24px rgba(0,0,0,.25); cursor:pointer; max-width:calc(100vw - 32px); }
-  @media (min-width:700px){ .hub-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
-  @media (min-width:1100px){ .hub-grid{ grid-template-columns:repeat(5,minmax(0,1fr)); } }
-  .hub-card{ position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:start; font:inherit; color:var(--ink); cursor:pointer; padding:12px; min-width:0; }
   .hub-av{ width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.4rem; background:color-mix(in srgb, var(--hub-c) 22%, transparent); border:2px solid color-mix(in srgb, var(--hub-c) 55%, transparent); flex:0 0 auto; }
   .hub-av.big{ width:58px; height:58px; font-size:1.9rem; }
-  .hub-card .hub-n{ font-family:var(--font-head); font-weight:700; color:var(--heading); }
-  .hub-card .hub-r{ font-size:.74rem; color:var(--ink-soft); }
-  .hub-card .hub-s{ font-size:.78rem; color:var(--ink); opacity:.85; width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .hub-badge{ position:absolute; top:8px; inset-inline-end:8px; min-width:20px; height:20px; padding:0 6px; border-radius:999px; background:var(--accent); color:var(--card); font-size:.72rem; font-weight:700; display:flex; align-items:center; justify-content:center; }
   .hub-head{ display:flex; align-items:center; gap:12px; margin:4px 2px 14px; }
   .hub-head h2{ margin:0; font-family:var(--font-head); color:var(--heading); font-size:1.25rem; }
@@ -3326,7 +3341,9 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
   <section class="panel root-panel" id="panel-hub">
     <div class="back-row"><button class="back-btn" data-i18n="back_home"></button><span></span></div>
     <div class="panel-head hub-head"><h2>🐟 <span data-i18n="hub_agents_title"></span></h2><button type="button" class="hub-refresh" id="hubRefreshBtn" data-testid="hub-refresh" aria-label="حدّث" title="حدّث">↻</button></div>
+    <div class="dash-card hub-who" id="hubWho" data-testid="hub-who" hidden></div>
     <iframe id="hubIsland" class="hub-island" data-src="hq.html?v=7f3260b196" title="مقر الوكلاء" data-testid="hub-island" allow="fullscreen"></iframe>
+    <div class="hub-deps" id="hubGrid" data-testid="hub-grid"></div>
     <div class="dash-card hub-quick" data-testid="hub-quick">
       <div class="hub-q-h">⚡ <span data-i18n="hub_quick"></span></div>
       <textarea id="hubQuickText" class="setup-input" rows="2" maxlength="2000" ></textarea><div class="ac-microw" id="hubQuickMic"></div>
@@ -3334,7 +3351,6 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
       <button type="button" class="setup-btn hub-send" id="hubQuickSend" data-testid="hub-quick-send">📤 <span data-i18n="hub_send"></span></button>
       <button type="button" class="hub-qpage" id="hubQuickPage" data-testid="hub-quick-page"></button>
     </div>
-    <details class="qs-io hub-list" id="hubListWrap"><summary data-i18n="hub_list"></summary><div class="hub-grid" id="hubGrid" data-testid="hub-grid"></div></details>
     <details class="qs-io" id="hubIo">
       <summary data-i18n="hub_io"></summary>
       <textarea id="hubJsonText" class="setup-input" rows="6" dir="ltr" spellcheck="false" placeholder='{"agents":[{"agent":"hamour","now":["…"],"news":[{"date":"2026-11-14","sum":"…"}],"links":[{"label":"…","url":"https://…"}]}],"inbox":[{"id":"o…","status":"done","reply":"…","link":""}]}'></textarea>
@@ -3558,7 +3574,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.133.0';
+const APP_VERSION='v1.134.0';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -4511,7 +4527,7 @@ const I18N={
   auth_sign_in:'تسجيل الدخول',auth_sign_up:'إنشاء حساب جديد',auth_guest:'👤 المتابعة كضيف',
   auth_sign_out:'🚪 تسجيل الخروج',
   mode_light:'فاتح',mode_dark:'داكن',
-  bottom_nav_hub:'المقر',back_hub:'المقر',hub_agents_title:'وكلائي',hub_quick:'أمر سريع',hub_list:'📋 عرض كقائمة',hub_send:'أرسل',hub_apply:'طبّق',hub_io:'📥 تحديث الوكلاء (JSON)',hub_order_ph:'شنو تبي منه؟',hub_desc_challenges:'تحديات يومية وأسبوعية ونقاط',
+  bottom_nav_hub:'المقر',back_hub:'المقر',hub_agents_title:'وكلائي',hub_quick:'أمر سريع',hub_send:'أرسل',hub_apply:'طبّق',hub_io:'📥 تحديث الوكلاء (JSON)',hub_order_ph:'شنو تبي منه؟',hub_desc_challenges:'تحديات يومية وأسبوعية ونقاط',
   quests_title:'مهامي',quests_io:'📥 تحديث المهام (JSON)',quests_preview:'معاينة',back_quests:'→ مهامي',
   ai_paste_title:'🤖 الصق من مساعدك',card_assistant:'مساعدك',hub_desc_assistant:'مساعد ذكي يرتب يومك معاك',auth_forgot:'نسيت كلمة المرور؟',
   settings_title:'⚙️ الإعدادات',bg_color_label:'🎨 الخلفية',backup_export:'تصدير',backup_import:'استيراد',
@@ -4675,7 +4691,7 @@ const I18N={
   auth_sign_in:'Sign In',auth_sign_up:'Create new account',auth_guest:'👤 Continue as Guest',
   auth_sign_out:'🚪 Sign out',
   mode_light:'Light',mode_dark:'Dark',
-  bottom_nav_hub:'HQ',back_hub:'HQ',hub_agents_title:'My agents',hub_quick:'Quick order',hub_list:'📋 Show as list',hub_send:'Send',hub_apply:'Apply',hub_io:'📥 Update agents (JSON)',hub_order_ph:'What do you need?',hub_desc_challenges:'Daily & weekly challenges, XP',
+  bottom_nav_hub:'HQ',back_hub:'HQ',hub_agents_title:'My agents',hub_quick:'Quick order',hub_send:'Send',hub_apply:'Apply',hub_io:'📥 Update agents (JSON)',hub_order_ph:'What do you need?',hub_desc_challenges:'Daily & weekly challenges, XP',
   quests_title:'My quests',quests_io:'📥 Update quests (JSON)',quests_preview:'Preview',back_quests:'→ My quests',
   ai_paste_title:'🤖 Paste from your assistant',card_assistant:'Your assistant',hub_desc_assistant:'An AI helper that plans your day with you',auth_forgot:'Forgot password?',
   settings_title:'⚙️ Settings',bg_color_label:'🎨 Background',backup_export:'Export',backup_import:'Import',
@@ -9401,7 +9417,6 @@ function hubMeta(a){ const m=HUB_META[a]||{e:'🐟',c:'#6b7280',ar:'',en:''}, r=
     role:(typeof r.role==='string'&&r.role.trim())?r.role.trim().slice(0,60):(ar?m.ar:m.en), name:questAgentName(a)}; }
 function hubAv(a,big){ const m=hubMeta(a), img=fishFaceImg(a,m); return `<span class="hub-av${big?' big':''}${img?' has-face':''}" style="--hub-c:${m.c}" aria-hidden="true">${img||escapeHtml(m.e)}</span>`; }
 function hubNewsSorted(a){ const r=hubAgents[a]; return ((r&&r.news)||[]).slice().sort((x,y)=>String(y.date||'').localeCompare(String(x.date||''))); }
-function hubSummary(a){ const n=hubNewsSorted(a)[0]; if(n) return n.sum; const r=hubAgents[a]; return (r&&r.now&&r.now[0])||''; }
 // v1.132.1: «waiting» = really waiting. A «✅ خلصت» needs no reply, and one received over a day ago was handled in his chat (some stayed open since November)
 function hubIsOpen(o){ return HUB_OPEN.includes(o.status)&&!/^✅ خلصت/.test(o.text||'')&&(o.status!=='sent'||Date.now()-Date.parse(o.at)<864e5); }
 function hubOpenCount(a){ return hubInbox.filter(o=>o.agent===a&&hubIsOpen(o)).length; }
@@ -9816,23 +9831,49 @@ function agentCallSet(el,k){ const c=Object.prototype.hasOwnProperty.call(AGENT_
   else { el.href='claude://claude.ai/epitaxy/local_'+c[0]; el.removeAttribute('target'); } }
 function agentCallHtml(k){ const el=document.createElement('a'); el.className='ap-claude'; agentCallSet(el,k); return el.hidden?'':el.outerHTML; }
 function hubOpenAgent(k){ hubCurAgent=k; navTo(apIndex[k]?'agentpage':'hubagent'); }
+/* 🏢 v1.134.0 — display only: no heads, no new data, the hotel stays as it is */
+const HUB_DEPS=[['📖','ديني وعلم','Faith & study',['hamour','saboor','bayyah','shaari']],['🔧','بيت وسيارة وبر','Home, car & desert',['yaryoor','hoot','faryala','nuwaibi']],
+  ['💪','صحة وفلوس','Health & money',['hariri','zubaidi']],['🎬','إعلام','Media',['zoori','mazlaqana']],['🧭','الإدارة','Management',['mangsi','bushalambo','sbaiti']]];
 function renderHubGrid(){
   const g=document.getElementById('hubGrid'); if(!g) return;
-  const stand=cmStanding();
-  g.innerHTML=hubOrder(stand).map(k=>{ const m=hubMeta(k), n=hubOpenCount(k), sm=HUB_PRIVATE.includes(k)?hubPrivateLine(k,stand):stand[k]?'⏳ '+stand[k].join(' · '):hubSummary(k);
-    return `<button type="button" class="dash-card hub-card" data-agent="${k}" data-testid="hub-card">${n?`<span class="hub-badge" data-testid="hub-badge" aria-label="${n}">${n}</span>`:''}${hubAv(k)}<span class="hub-n">${escapeHtml(m.name)}</span><span class="hub-r">${escapeHtml(m.role)}</span><span class="hub-s">${escapeHtml(sm||'—')}</span></button>`; }).join('');
+  const stand=cmStanding(), ar=LANG==='ar', seen=HUB_DEPS.flatMap(d=>d[3]), rest=HUB_KEYS.filter(k=>!seen.includes(k)); // a new agent never disappears
+  g.innerHTML=HUB_DEPS.concat(rest.length?[['🐟','جديد','New',rest]]:[]).map(([e,a,en,ks])=>`<section class="dash-card hd${ks.length<3?' s':''}"><h3>${e} ${ar?a:en}</h3><div class="hd-g">${ks.filter(k=>HUB_KEYS.includes(k)).map(k=>{ const m=hubMeta(k), n=hubOpenCount(k), up=!!(stand[k]||hubUrg(hubAgents[k]));
+    return `<button type="button" class="hd-a${up?' up':''}" data-agent="${k}" data-testid="hub-card" title="${escapeHtml(m.role)}" aria-label="${escapeHtml(m.name+' · '+m.role+(up?(ar?' · يبيك':' · needs you'):''))}">${n?`<span class="hub-badge" data-testid="hub-badge">${n}</span>`:''}${hubAv(k)}<span>${escapeHtml(m.name)}</span></button>`; }).join('')}</div></section>`).join('');
   g.querySelectorAll('[data-agent]').forEach(b=>b.onclick=()=>hubOpenAgent(b.dataset.agent));
   hubFeed();
+}
+/* 🙋 «منو يبيني اليوم»: one row per agent, from what already exists (raised hands + today's schedule), nearest first.
+   Now = the same rule that lifts the fish. Later = a hand with a time, or that agent's next item today (Mangsi's own rows stay on the schedule only). */
+function hubWhoRows(){
+  const stand=cmStanding(), now=hnMinNow(), today=new Date().toDateString(), ar=LANG==='ar', out={};
+  const line=(k,s)=>HUB_PRIVATE.includes(k)?(ar?'يبيك':'Needs you'):s;
+  HUB_KEYS.forEach(k=>{ const own=hubUrg(hubAgents[k]); if(!own&&!stand[k]) return;
+    out[k]={k, on:true, at:-1, txt:line(k,[own,...(stand[k]||[]).map(l=>cmCleanLabel(l,k))].filter(Boolean).join(' · '))}; });
+  const later=(k,at,s)=>{ if(at<=now||(out[k]&&(out[k].on||out[k].at<=at))) return; out[k]={k, on:false, at, txt:line(k,s)}; };
+  HUB_KEYS.forEach(k=>{ const r=hubAgents[k]; if(!r||!r.urgentAt||typeof r.urgent!=='string'||!r.urgent.trim()||hubUrgDue(r)) return;
+    const d=new Date(r.urgentAt); if(d.toDateString()===today) later(k,d.getHours()*60+d.getMinutes(),r.urgent.trim()); });
+  const done=dailyTrack.commitDone||{}, skip=dailyTrack.commitSkip||{};
+  commitmentsForDate(new Date()).forEach(c=>{ const k=cmAgentOf(c), ck=commitKey(c); if(!k||k==='mangsi'||done[ck]||skip[ck]) return; const sp=mtSpan(c); if(sp) later(k,sp.start,cmCleanLabel(c.label,k)); });
+  return Object.values(out).sort((a,b)=>a.at-b.at||cmAgentRank(a.k)-cmAgentRank(b.k)||HUB_KEYS.indexOf(a.k)-HUB_KEYS.indexOf(b.k)); }
+let _hubWhoAll=false, _hubWhoLast='';
+function renderHubWho(){
+  const el=document.getElementById('hubWho'); if(!el) return; if(PUB||!_hubLoaded){ el.hidden=true; return; }
+  const ar=LANG==='ar', rows=hubWhoRows(), on=rows.filter(r=>r.on).length, max=Math.max(3,on), show=_hubWhoAll?rows:rows.slice(0,max), more=rows.length-max; // whoever needs him now is never folded away
+  const h=`<div class="hw-h">🙋 ${ar?'منو يبيني اليوم':'Who needs me today'}<small>${on?(ar?`الحين ${on}`:`${on} now`):(ar?'ما أحد الحين ✓':'No one now ✓')}</small></div>`
+    +show.map(r=>`<button type="button" class="hw-row" data-who="${r.k}" data-testid="hub-who-row">${hubAv(r.k)}<span class="hw-t"><b>${escapeHtml(questAgentName(r.k))}</b><span>${escapeHtml(r.txt)}</span></span><span class="hw-w${r.on?' on':''}">${r.on?(ar?'الحين':'Now'):escapeHtml(formatTime12h(minutesToHM(r.at)))}</span></button>`).join('')
+    +(more>0?`<button type="button" class="hw-more" data-whomore="1" aria-expanded="${_hubWhoAll}">${_hubWhoAll?(ar?'أقل ⌃':'Less ⌃'):(ar?`بعدهم ${more} ⌄`:`${more} more ⌄`)}</button>`:'');
+  el.hidden=false; if(h===_hubWhoLast) return; _hubWhoLast=h; el.innerHTML=h;
+  el.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>hubOpenAgent(b.dataset.who));
+  const m=el.querySelector('[data-whomore]'); if(m) m.onclick=()=>{ _hubWhoAll=!_hubWhoAll; renderHubWho(); };
 }
 function hubIslandEl(){ return document.getElementById('hubIsland'); }
 let _hubFeedLast='';
 // v1.132.0: health, money and dreams never show on the shared HQ (list + hotel), only a neutral state; the content stays on that agent's own page
 const HUB_PRIVATE=['hariri','zubaidi','shaari'];
-function hubPrivateLine(k,stand){ const ar=LANG==='ar'; return (stand[k]||hubUrg(hubAgents[k]))?(ar?'🙋 يبيك':'🙋 Needs you'):hubOpenCount(k)?(ar?'⏳ عنده رسالة منك':'⏳ Has your message'):(ar?'🔒 خاص':'🔒 Private'); }
 function hubUrgentFull(k,stand){ const r=hubAgents[k]||{}, own=hubUrg(r), sc=(stand[k]||[]).map(l=>'⏳ '+l).join(' · ');
   return [own,sc].filter(Boolean).join(' · '); }
 function hubOrder(stand){ return HUB_KEYS.slice().sort((a,b)=>{ const sa=stand[a]||hubUrg(hubAgents[a])?cmAgentRank(a):9, sb=stand[b]||hubUrg(hubAgents[b])?cmAgentRank(b):9; return sa-sb||HUB_KEYS.indexOf(a)-HUB_KEYS.indexOf(b); }); }
-function hubFeed(force){ const f=hubIslandEl(); if(!f||!f.contentWindow||!f.dataset.ready) return;
+function hubFeed(force){ try{ renderHubWho(); }catch(e){} const f=hubIslandEl(); if(!f||!f.contentWindow||!f.dataset.ready) return;
   const stand=cmStanding();
   const agents=hubOrder(stand).map(k=>{ const r=hubAgents[k]||{agent:k}; return {agent:k, now:[], news:[], urgent:hubUrgentFull(k,stand)&&(HUB_PRIVATE.includes(k)?(LANG==='ar'?'يبيك':'Needs you'):hubUrgentFull(k,stand)), rank:cmAgentRank(k), home:'', updatedAt:r.updatedAt||''}; }); // home '' → the island relays the tap (hq-open) and the site opens the page inside
   const j=JSON.stringify(agents); if(!force&&j===_hubFeedLast) return; _hubFeedLast=j;
