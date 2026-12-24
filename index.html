@@ -1984,6 +1984,36 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
   .ap-urg button{ flex-shrink:0; min-height:40px; padding:6px 14px; border-radius:999px; border:0; background:#fff; color:#7a2f1c; font-weight:800; font-size:.92rem; cursor:pointer; }
   .ap-body iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; background:#fff; }
   .ap-body .hub-empty{ padding:40px 20px; text-align:center; }
+  /* v1.132.0 (24 Dec, his OK «الكلام أول»): one conversation per agent */
+  .ac-dock{ flex-shrink:0; background:var(--card); border-top:1px solid var(--line); padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px)); }
+  .ac-box{ max-width:760px; margin:0 auto; }
+  .ac-chips{ display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; scrollbar-width:none; } .ac-chips::-webkit-scrollbar{ display:none; }
+  .ac-chip{ flex:0 0 auto; min-height:38px; padding:6px 14px; border-radius:999px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:inherit; font-size:.84rem; font-weight:700; cursor:pointer; white-space:nowrap; }
+  .ac-row{ display:flex; align-items:flex-end; gap:8px; }
+  .ac-row textarea{ flex:1; min-width:0; box-sizing:border-box; height:46px; max-height:130px; resize:none; font:inherit; font-size:16px; line-height:1.45; padding:10px 14px; border-radius:23px; border:1px solid var(--line); background:var(--bg); color:var(--ink); }
+  .ac-row textarea:focus{ outline:2px solid var(--accent); outline-offset:-1px; }
+  .ac-b{ flex:none; width:46px; height:46px; border-radius:50%; border:1px solid var(--line); background:var(--bg); color:var(--heading); font-size:1.15rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; position:relative; }
+  .ac-b.send{ background:var(--accent-deep); border-color:var(--accent-deep); color:#fff; } .ac-b:disabled{ opacity:.4; cursor:default; }
+  .ac-b.on{ background:#d9382c; border-color:#d9382c; color:#fff; animation:acPulse 1.4s ease-in-out infinite; }
+  .ac-b.send .lic, .ac-b.on .lic{ color:#fff; }
+  @keyframes acPulse{ 50%{ box-shadow:0 0 0 7px color-mix(in srgb, #d9382c 25%, transparent); } }
+  @media (prefers-reduced-motion:reduce){ .ac-b.on{ animation:none; } }
+  .ac-n{ position:absolute; top:-5px; inset-inline-end:-5px; min-width:19px; height:19px; padding:0 4px; box-sizing:border-box; border-radius:999px; background:var(--accent); color:var(--card); font-size:.7rem; font-weight:800; line-height:19px; }
+  .ac-note{ display:flex; align-items:center; gap:10px; font-size:.8rem; line-height:1.5; color:var(--ink-soft); } .ac-note:not(:empty){ padding:0 4px 6px; } .ac-note.err{ color:var(--err); } .ac-note span{ flex:1; min-width:0; }
+  .ac-lang{ flex:none; min-height:34px; padding:3px 12px; border-radius:999px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font:inherit; font-size:.78rem; font-weight:700; cursor:pointer; }
+  .ac-sheet{ flex:0 1 auto; max-height:62%; min-height:0; display:flex; flex-direction:column; background:var(--card); border-top:1px solid var(--line); border-radius:20px 20px 0 0; box-shadow:0 -10px 30px rgba(0,0,0,.28); position:relative; z-index:2; margin-top:-20px; }
+  .ac-sheet[hidden]{ display:none; }
+  .ac-head{ display:flex; align-items:center; gap:8px; width:100%; max-width:784px; box-sizing:border-box; margin:0 auto; padding:10px 12px 6px; } .ac-head b{ flex:1; font-family:var(--font-head); color:var(--heading); }
+  .ac-list{ overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:4px 14px 14px; width:100%; max-width:788px; box-sizing:border-box; margin:0 auto; display:flex; flex-direction:column; gap:6px; }
+  .ac-m{ max-width:86%; padding:9px 13px; border-radius:18px; font-size:.94rem; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .ac-m.me{ align-self:flex-end; background:color-mix(in srgb, var(--accent) 22%, var(--card)); color:var(--heading); border-end-end-radius:6px; }
+  .ac-m.it{ align-self:flex-start; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-end-start-radius:6px; }
+  .ac-m a{ color:var(--accent); font-weight:700; }
+  .ac-s{ align-self:flex-end; display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px; font-size:.74rem; color:var(--ink-soft); margin-bottom:8px; }
+  .ac-s.it{ align-self:flex-start; }
+  .ac-more{ align-self:center; }
+  .ac-inline{ background:var(--card); border:1px solid var(--line); border-radius:22px; margin-bottom:12px; padding:4px 0 12px; } .ac-inline .ac-list{ max-height:55vh; } .ac-inline .ac-dock{ border-top:none; padding:4px 14px 0; background:none; }
+  .ac-microw{ display:flex; align-items:center; gap:10px; margin-top:6px; } .ac-microw .ac-note{ flex:1; padding:0; }
   .hub-chip{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
   .hub-qpage{ display:block; margin:10px auto 0; border:0; background:none; color:var(--ink-soft); font:inherit; font-size:.85rem; font-weight:700; text-decoration:underline; cursor:pointer; padding:6px; }
   .hub-urg-q:not(.done){ border-color:#b5533a; background:color-mix(in srgb, #b5533a 14%, var(--card)); }
@@ -3295,7 +3325,7 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
     <iframe id="hubIsland" class="hub-island" data-src="hq.html?v=7f3260b196" title="مقر الوكلاء" data-testid="hub-island" allow="fullscreen"></iframe>
     <div class="dash-card hub-quick" data-testid="hub-quick">
       <div class="hub-q-h">⚡ <span data-i18n="hub_quick"></span></div>
-      <textarea id="hubQuickText" class="setup-input" rows="2" maxlength="1000" ></textarea>
+      <textarea id="hubQuickText" class="setup-input" rows="2" maxlength="2000" ></textarea><div class="ac-microw" id="hubQuickMic"></div>
       <div class="hub-chips" id="hubQuickAgents" role="radiogroup"></div>
       <button type="button" class="setup-btn hub-send" id="hubQuickSend" data-testid="hub-quick-send">📤 <span data-i18n="hub_send"></span></button>
       <button type="button" class="hub-qpage" id="hubQuickPage" data-testid="hub-quick-page"></button>
@@ -3313,6 +3343,8 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
     <div class="ap-bar"><button type="button" class="ap-x" id="apClose" aria-label="close" data-testid="ap-close">✕</button><b id="apName"></b><a id="apClaude" class="ap-claude" target="_blank" rel="noopener noreferrer" data-testid="ap-claude" hidden>📣 نادِ</a></div>
     <div class="ap-urg" id="apUrg" hidden data-testid="ap-urgent"><span id="apUrgT"></span><button type="button" id="apUrgBtn" data-testid="ap-urgent-done"></button></div>
     <div class="ap-body" id="apBody"></div>
+    <div class="ac-sheet" id="apThread" hidden data-testid="ap-thread"></div>
+    <div class="ac-dock" id="apChat" data-testid="ap-chat"></div>
   </section>
   <section class="panel" id="panel-hubagent">
     <div class="back-row"><button class="back-btn" data-i18n="back_generic"></button><span></span></div>
@@ -3521,7 +3553,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.131.1';
+const APP_VERSION='v1.132.0';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -9370,8 +9402,10 @@ function hubSafeUrl(u){ const v=String(u||'').trim(); return /^https?:\/\/[^\s]+
 function hubStatusChip(st){ const ar=LANG==='ar', M={new:['📤','بالطريق','On its way'],sent:['⏳','وصل','Received'],working:['🛠️','يشتغل','Working'],done:['✅','خلص','Done'],failed:['⚠️','ما زبط','Failed']}, m=M[st]||M.new;
   return `<span class="hub-st ${escapeHtml(st||'new')}" data-testid="hub-status">${m[0]} ${ar?m[1]:m[2]}</span>`; }
 function hubWhen(iso){ const d=new Date(iso); if(isNaN(d)) return ''; return d.toLocaleString(LANG==='ar'?'ar-EG':'en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}); }
-async function hubSendOrder(agent,text){
-  const ar=LANG==='ar'; text=String(text||'').trim().slice(0,1000);
+let _hubSendQ=Promise.resolve();
+function hubSendOrder(agent,text){ const run=_hubSendQ.then(()=>hubSendOrder1(agent,text)); _hubSendQ=run.catch(()=>{}); return run; } // one after another: two quick taps never overwrite each other
+async function hubSendOrder1(agent,text){
+  const ar=LANG==='ar'; text=String(text||'').trim().slice(0,2000);
   if(!text){ showToast(ar?'اكتب الأمر أول':'Write the order first','error'); return false; }
   if(!HUB_KEYS.includes(agent)) return false;
   await loadHub(); // fresh copy — never write over a reply that just landed from the PC
@@ -9394,6 +9428,7 @@ async function hubHandCoins(a,txt){
 async function hubTickUrgent(a,byKeys){
   const r=hubAgents[a], txt=r&&typeof r.urgent==='string'?r.urgent.trim():''; if(!txt) return;
   if(byKeys) hubHandCoins(a,txt).catch(()=>{});
+  _acTickAt[a]=Date.now();
   // 1) at once, in memory: the fish sits down, the page updates
   hubUrgentDone[a]=[...new Set([...(hubUrgentDone[a]||[]),txt])].slice(-50); r.urgent='';
   playSfx('success'); hubFeed(); if(currentPanelName==='hubagent') renderHubAgent(); else if(currentPanelName==='hub') renderHubGrid(); else if(currentPanelName==='agentpage') apUrgBar();
@@ -9411,6 +9446,84 @@ async function hubCancelOrder(id){
   if(hubInbox[i].status!=='new'){ showToast(ar?'وصل الأمر خلاص — ما ينلغي':'Already received — can’t cancel','error'); return; }
   hubInbox.splice(i,1); await saveHubInbox(); showToast(ar?'انلغى الأمر':'Order cancelled');
 }
+/* ================= 💬 ONE CONVERSATION PER AGENT (v1.132.0) =================
+   No new database: his messages + the replies are the orders in hubInbox (same ids, same bridge). Older messages he sent from a page's own
+   box live in that page's db under chat/… and are shown too (read-only). A page's «ارسل» now goes to hubInbox as well, so its reply comes back here.
+   Shaari is the exception: his words stay in that private page db (AGENT_RULES: no dream in the hub), so they are never sent as an order. */
+let acCur=null, _acTickAt={}; const _acDraft={}, AC_PAGE_ONLY=['shaari'];
+function acFromPage(path,data){ if(!apCur||!/^chat\//.test(String(path))||AC_PAGE_ONLY.includes(apCur.k)||!apIsObj(data)||typeof data.text!=='string') return false;
+  const k=apCur.k, x=data.text.trim(); if(!x||x.length>2000) return false;
+  if(/^خلصت:/.test(x)&&Date.now()-(_acTickAt[k]||0)<15000) return true; // the ✓ already told the agent
+  hubSendOrder(k,x).then(()=>acPaint()).catch(()=>{}); return true; }
+function acItems(a){ const L=hubInbox.filter(o=>o.agent===a).map(o=>({id:o.id,at:String(o.at||''),text:String(o.text||''),st:o.status||'new',reply:o.reply||'',link:hubSafeUrl(o.link),doneAt:o.doneAt}));
+  if(apCur&&apCur.k===a) for(const p in apCur.M){ if(!p.startsWith('chat/')) continue; const e=apCur.M[p], d=e&&e.data; if(!apIsObj(d)||typeof d.text!=='string'||!d.text.trim()) continue;
+    L.push({id:p,at:String(d.at||e.updatedAt||''),text:d.text,st:'page',reply:'',link:''}); }
+  return L.sort((x,y)=>x.at.localeCompare(y.at)); }
+function acWait(o){ const ar=LANG==='ar', age=Date.now()-Date.parse(o.at), h=+new Date().toLocaleString('en-GB',{timeZone:'Asia/Kuwait',hour:'2-digit',hour12:false})%24;
+  if(h<6) return ar?'يقراها بعد ٦ الصبح':'Read after 6 AM';
+  if(age>25*60000) return ar?'للحين ما انقرت. يمكن الكمبيوتر طافي':'Not read yet. The computer may be off';
+  return ar?'يقراها خلال ٥ دقايق تقريباً':'Read within about 5 minutes'; }
+function acHtml(a,all){ const ar=LANG==='ar', L=acItems(a), show=all?L:L.slice(-12); if(!L.length) return `<div class="hub-empty">${ar?'ما في رسايل للحين. اكتب له أو تكلم.':'No messages yet. Type or talk.'}</div>`;
+  return (show.length<L.length?`<button type="button" class="ac-lang ac-more" data-ac-all="1">${ar?`الأقدم (${L.length-show.length})`:`Older (${L.length-show.length})`}</button>`:'')+show.map(o=>{
+    const nw=o.st==='new', chip=o.st==='page'?`<span>${ar?'من صفحته':'From the page'}</span>`:hubStatusChip(o.st);
+    return `<div class="ac-m me" dir="auto" data-testid="ac-me">${escapeHtml(o.text)}</div><div class="ac-s">${chip}<span>${escapeHtml(hubWhen(o.at))}</span>${nw?`<span>${escapeHtml(acWait(o))}</span><button type="button" class="hub-cancel" data-ac-cancel="${escapeHtml(o.id)}" data-testid="hub-cancel">${ar?'ألغِ':'Cancel'}</button>`:''}</div>`
+      +((o.reply||o.link)?`<div class="ac-m it" dir="auto" data-testid="hub-reply">${escapeHtml(o.reply)}${o.link?`${o.reply?'\n':''}<a href="${escapeHtml(o.link)}" target="_blank" rel="noopener noreferrer">🔗 ${ar?'افتح':'Open'}</a>`:''}</div>${o.doneAt?`<div class="ac-s it"><span>${escapeHtml(hubWhen(o.doneAt))}</span></div>`:''}`:''); }).join(''); }
+function acPaint(){ const C=acCur; if(!C||!C.root.isConnected) return; const L=acItems(C.a), open=L.filter(o=>HUB_OPEN.includes(o.st)).length, ar=LANG==='ar';
+  const n=C.root.querySelector('.ac-n'); if(n){ n.hidden=!open; n.textContent=open; }
+  if(C.sheet.hidden) return; const html=acHtml(C.a,C.all); if(C.last===html) return; C.last=html;
+  let list=C.sheet.querySelector('.ac-list'); const stick=!list||list.scrollHeight-list.scrollTop-list.clientHeight<60, top=list?list.scrollTop:0;
+  if(!list){ C.sheet.innerHTML=`<div class="ac-head"><b>💬 ${ar?'محادثتك مع':'Chat with'} ${escapeHtml(questAgentName(C.a))}</b>${C.inline?'':`<button type="button" class="ap-x" data-ac-close="1" aria-label="${ar?'سكّر المحادثة':'Close the chat'}">✕</button>`}</div><div class="ac-list" aria-live="polite"></div>`; list=C.sheet.querySelector('.ac-list');
+    const x=C.sheet.querySelector('[data-ac-close]'); if(x) x.onclick=()=>acOpen(false); }
+  list.innerHTML=html; list.scrollTop=stick?list.scrollHeight:top;
+  const all=list.querySelector('[data-ac-all]'); if(all) all.onclick=()=>{ C.all=true; acPaint(); list.scrollTop=0; };
+  list.querySelectorAll('[data-ac-cancel]').forEach(b=>b.onclick=async()=>{ b.disabled=true; await hubCancelOrder(b.dataset.acCancel); acPaint(); }); }
+function acOpen(on){ const C=acCur; if(!C||C.inline) return; C.sheet.hidden=!on; C.last=''; C.sheet.innerHTML=''; const b=C.root.querySelector('[data-ac-t]'); if(b) b.setAttribute('aria-expanded',on); if(on) acPaint(); }
+function acUnmount(){ if(acCur&&!acCur.inline){ acCur.sheet.hidden=true; acCur.sheet.innerHTML=''; acCur.root.innerHTML=''; acCur=null; } acFit(true); }
+// quick buttons = the agent's own ones (they come with its page), at most 3; an agent with none gets two that always make sense
+function acChips(a,html){ const C=acCur; if(!C||C.a!==a) return; const box=C.root.querySelector('.ac-chips'); if(!box) return; let q=[];
+  if(html) try{ q=[...new DOMParser().parseFromString(html,'text/html').querySelectorAll('[data-q]')].map(x=>x.getAttribute('data-q').trim()).filter(Boolean); }catch(e){}
+  if(!q.length&&!AC_PAGE_ONLY.includes(a)) q=LANG==='ar'?['شنو الجديد عندك؟','شنو تبي مني اليوم؟']:['What’s new?','What do you need from me today?'];
+  box.innerHTML=[...new Set(q)].slice(0,3).map(x=>`<button type="button" class="ac-chip" data-testid="ac-chip">${escapeHtml(x)}</button>`).join(''); box.hidden=!q.length;
+  box.querySelectorAll('.ac-chip').forEach(b=>b.onclick=()=>acSend(b.textContent,b)); }
+async function acSend(text,btn){ const C=acCur; if(!C) return false; const x=String(text||'').trim(); if(!x) return false; if(btn) btn.disabled=true; let ok=false;
+  try{ if(AC_PAGE_ONLY.includes(C.a)){ if(apCur&&apCur.k===C.a){ apWrite('chat/m'+Date.now(),()=>({text:x,at:new Date().toISOString(),seen:false})); playSfx('success'); ok=true; } else showToast(LANG==='ar'?'افتح صفحته أول':'Open its page first','error'); }
+    else ok=await hubSendOrder(C.a,x); }catch(e){ showToast(LANG==='ar'?'ما انرسلت، حاول مرة ثانية':'Not sent, try again','error'); }
+  if(btn&&btn.isConnected) btn.disabled=false;
+  if(ok&&acCur===C){ C.sheet.hidden=false; acPaint(); const l=C.sheet.querySelector('.ac-list'); if(l) l.scrollTop=l.scrollHeight; } return ok; }
+function acMount(root,a,o){ if(!root) return; acMicStop(true); const ar=LANG==='ar', nm=questAgentName(a), C=acCur={root,a,sheet:o.sheet,inline:!!o.inline,all:false,last:''};
+  C.sheet.innerHTML=''; C.sheet.hidden=!C.inline;
+  root.innerHTML=`<div class="ac-box"><div class="ac-chips"></div><div class="ac-note" role="status"></div><div class="ac-row">${C.inline?'':`<button type="button" class="ac-b" data-ac-t="1" aria-expanded="false" aria-label="${ar?'المحادثة':'Conversation'}" data-testid="ac-toggle">💬<span class="ac-n" hidden></span></button>`}<textarea rows="1" maxlength="2000" dir="auto" data-testid="ac-text" aria-label="${escapeHtml(ar?`رسالة لـ${nm}`:`Message ${nm}`)}" placeholder="${escapeHtml(ar?`كلّم ${nm}…`:`Message ${nm}…`)}"></textarea><button type="button" class="ac-b" data-ac-mic="1" data-testid="ac-mic">🎙️</button><button type="button" class="ac-b send" data-ac-send="1" aria-label="${ar?'أرسل':'Send'}" data-testid="ac-send"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div>`;
+  const ta=root.querySelector('textarea'), send=root.querySelector('[data-ac-send]'), tg=root.querySelector('[data-ac-t]');
+  const fit=()=>{ ta.style.height='46px'; ta.style.height=Math.min(130,Math.max(46,ta.scrollHeight+2))+'px'; _acDraft[a]=ta.value; send.disabled=!ta.value.trim()||(acMic&&acMic.ta===ta); };
+  ta.value=_acDraft[a]||''; ta.addEventListener('input',fit); fit();
+  ta.addEventListener('focus',()=>acFit()); ta.addEventListener('blur',()=>setTimeout(()=>acFit(),80));
+  send.onclick=async()=>{ if(send.disabled) return; const x=ta.value; send.disabled=true; if(await acSend(x)){ if(ta.value===x) ta.value=''; } fit(); };
+  if(tg) tg.onclick=()=>acOpen(C.sheet.hidden);
+  acMicBind(root.querySelector('[data-ac-mic]'),ta,root.querySelector('.ac-note')); }
+// iPhone/iPad: the keyboard covers a fixed panel's bottom → fit the page to what is really visible while typing
+function acFit(off){ const p=document.getElementById('panel-agentpage'), vv=window.visualViewport; if(!p) return; const a=document.activeElement, on=!off&&vv&&a&&a.closest&&a.closest('#apChat')&&innerHeight-vv.height>120;
+  p.style.height=on?Math.round(vv.height)+'px':''; p.style.top=on?Math.round(vv.offsetTop)+'px':''; p.style.bottom=on?'auto':''; }
+if(window.visualViewport){ visualViewport.addEventListener('resize',()=>acFit()); visualViewport.addEventListener('scroll',()=>acFit()); }
+/* 🎙️ talk → the words land in the box, he edits, he sends. Never sent by itself. Arabic (Kuwait) first; ع/EN is remembered on this device. */
+let acMic=null;
+function acMicLang(){ try{ return localStorage.getItem('acMicLang')==='en-US'?'en-US':'ar-KW'; }catch(e){ return 'ar-KW'; } }
+function acMicStop(kill){ const D=acMic; if(!D) return; try{ kill?D.rec.abort():D.rec.stop(); }catch(e){} if(kill) D.end(); else setTimeout(()=>{ if(acMic===D) D.end(); },2500); }
+function acMicRow(box,ta){ if(!box||!ta||box.firstChild) return; box.innerHTML='<button type="button" class="ac-b" data-testid="hub-quick-mic">🎙️</button><div class="ac-note" role="status"></div>'; acMicBind(box.firstChild,ta,box.lastChild); }
+function acMicBind(btn,ta,note){ const T=(x,y)=>LANG==='ar'?x:y, label=()=>btn.setAttribute('aria-label',acMic&&acMic.ta===ta?T('وقّف','Stop'):T('تكلم','Talk')); label();
+  const say=(x,err,lang)=>{ note.className='ac-note'+(err?' err':''); note.innerHTML=x?`<span>${escapeHtml(x)}</span>`+(lang?`<button type="button" class="ac-lang" data-testid="ac-lang">${acMicLang()==='en-US'?'عربي':'English'}</button>`:''):''; const b=note.querySelector('.ac-lang'); if(b) b.onclick=()=>{ try{ localStorage.setItem('acMicLang',acMicLang()==='en-US'?'ar-KW':'en-US'); }catch(e){} acMicStop(true); start(); }; };
+  function start(){
+    if(!AP_SR) return say(T('المايك ما يشتغل بهالمتصفح. استعمل مايك الكيبورد.','No voice input in this browser. Use the keyboard mic.'),true);
+    acMicStop(true); apDictKill('stopped'); let rec; try{ rec=new AP_SR(); }catch(e){ return say(T('المايك مو متوفر','Voice input is not available'),true); }
+    rec.lang=acMicLang(); rec.continuous=true; rec.interimResults=true; const base=ta.value.trim(); let err='';
+    const D=acMic={rec,ta,over:false,end(){ if(D.over) return; D.over=true; if(acMic===D) acMic=null; btn.classList.remove('on'); label(); ta.readOnly=false; ta.dispatchEvent(new Event('input'));
+      say(err||(ta.value.trim()&&ta.value.trim()!==base?T('راجعها وعدّلها، بعدها أرسل','Check it, then send'):''),!!err); }};
+    ta.readOnly=true; btn.classList.add('on'); label(); say(T('لحظة…','One moment…'),false,true); ta.dispatchEvent(new Event('input'));
+    rec.onstart=()=>{ if(!D.over) say(T('أسمعك… اضغط المايك إذا خلصت','Listening… tap the mic when done'),false,true); };
+    rec.onresult=ev=>{ if(D.over) return; let x=''; for(let i=0;i<ev.results.length;i++) x+=(x?' ':'')+String((ev.results[i][0]||{}).transcript||'').trim(); ta.value=((base?base+' ':'')+x).slice(0,2000); ta.dispatchEvent(new Event('input')); ta.scrollTop=ta.scrollHeight; };
+    rec.onerror=ev=>{ const e=ev&&ev.error; if(e==='aborted') return; err=/not-allowed|service-not-allowed/.test(e)?T('المايك مقفول. اسمح له من إعدادات المتصفح.','The microphone is blocked. Allow it in the browser settings.'):e==='no-speech'?T('ما سمعت شي، حاول مرة ثانية','Heard nothing, try again'):e==='audio-capture'?T('ما لقيت مايك','No microphone found'):T('المايك وقف، حاول مرة ثانية','Voice input stopped, try again'); };
+    rec.onend=()=>D.end();
+    try{ rec.start(); }catch(e){ err=T('المايك ما اشتغل، حاول مرة ثانية','Voice input did not start, try again'); D.end(); } }
+  btn.onclick=()=>{ if(acMic&&acMic.ta===ta) acMicStop(false); else start(); }; }
 /* ================= 📄 AGENT PAGES INSIDE THE SITE =================
    Each agent's page (its claude.ai artifact's HTML) lives in users/{uid}/data/agentPage_<key> = {html, updatedAt, version}.
    Shown in a sandboxed iframe (no allow-same-origin: it can't reach the planner, its storage or Firebase). A small shim gives it
@@ -9502,7 +9615,7 @@ function apShim(U){
 function apWrap(html,U){
   const u=JSON.stringify(U).replace(/</g,'\\u003c');
   return '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>('+apShim.toString()+')('+u+');<'+'/script>'
-    +String(html).replace(/^\uFEFF?\s*<!doctype[^>]*>/i,'');
+    +String(html).replace(/^\uFEFF?\s*<!doctype[^>]*>/i,'')+'<style>.card:has(>#msg){display:none!important}</style>'; // the site's own composer replaces the page's «قول له» box
 }
 const apErr=(code,message)=>({code,message});
 function apSegs(p){ if(typeof p!=='string'||!p||p.length>1000) return null; const s=p.split('/'); if(s.length>16||s.some(x=>!x||x.length>200)) return null; return s; }
@@ -9536,7 +9649,7 @@ function apPush(sid,sb){
   if(sb.kind==='doc'){ const j=JSON.stringify([snap.exists,snap.data]); if(sb.last===j) return; sb.last=j; }
   apPost({__ap:1,sid,snap});
 }
-function apNotify(){ if(!apCur) return; apCur.subs.forEach((sb,sid)=>apPush(sid,sb)); apAutoSit(); }
+function apNotify(){ if(!apCur) return; acPaint(); apCur.subs.forEach((sb,sid)=>apPush(sid,sb)); apAutoSit(); }
 /* «أطق = يقعد دايركت»: the agent's own 🙋 lists the page-db docs that finish it (urgentKeys). The moment every one of them
    has data.done, the fish sits — same path as the ✓ (hubUrgentDone keeps it sat). Public edition: never. */
 function apAutoSit(){ if(PUB||!apCur||!_hubLoaded) return; const k=apCur.k, r=hubAgents[k];
@@ -9572,6 +9685,7 @@ function apDictEmit(D,d){ if(apCur&&apCur.token===D.tok) apPost({__ap:1,dict:d})
 function apDictSet(D,state,reason){ D.state=state; apDictEmit(D,reason?{t:'state',state,reason}:{t:'state',state}); }
 function apDictStart(m,reply){
   if(!AP_SR) return reply(false,apErr('unavailable','dictation is not available here'));
+  acMicStop(true);
   const lang=apDictLang(m.language); if(!lang) return reply(false,apErr('invalid_argument','language must look like "ar" or "ar-KW"'));
   const C=apDict;
   if(C&&C.state==='listening') return reply(true,null);
@@ -9604,7 +9718,7 @@ function apHandle(m){
   try{
     switch(m.op){
       case 'get': { const s=apSegs(m.path); if(!s||s.length%2) throw apErr('invalid_argument','bad document path'); return reply(true,apDocSnap(m.path)); }
-      case 'set': apWrite(m.path,()=>m.data); return reply(true,null);
+      case 'set': if(acFromPage(m.path,m.data)) return reply(true,null); apWrite(m.path,()=>m.data); return reply(true,null);
       case 'update': apWrite(m.path,cur=>{ if(!cur) throw apErr('invalid_argument','update needs an existing document — use set'); if(!apIsObj(m.data)) throw apErr('invalid_argument','a body must be an object'); return apMerge(cur.data,m.data); }); return reply(true,null);
       case 'delete': apWrite(m.path,()=>undefined); return reply(true,null);
       case 'acquire': { const o=apIsObj(m.options)?m.options:{}, ttl=Math.min(600000,Math.max(1000,+o.ttlMs||30000));
@@ -9624,8 +9738,8 @@ function apHandle(m){
 }
 window.addEventListener('message',ev=>{ if(!apCur||!apCur.frame||ev.source!==apCur.frame.contentWindow) return; const m=ev.data; if(!m||m.__ap!==1||typeof m.op!=='string') return; apHandle(m); });
 window.addEventListener('pagehide',()=>apFlush());
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ apFlush(); apDictKill('hidden'); } });
-function apTeardown(){ if(!apCur) return; apFlush(); apDictKill('hidden'); apDictSaid=false; try{ apCur.unsubFs&&apCur.unsubFs(); }catch(e){} if(apCur.frame) apCur.frame.remove(); apCur=null; }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ apFlush(); apDictKill('hidden'); acMicStop(true); } });
+function apTeardown(){ acMicStop(true); acUnmount(); if(!apCur) return; apFlush(); apDictKill('hidden'); apDictSaid=false; try{ apCur.unsubFs&&apCur.unsubFs(); }catch(e){} if(apCur.frame) apCur.frame.remove(); apCur=null; }
 async function apRender(){
   apTeardown();
   const k=hubCurAgent, ar=LANG==='ar', body=document.getElementById('apBody'), token={};
@@ -9636,7 +9750,8 @@ async function apRender(){
   document.getElementById('apClose').onclick=()=>goBack('agentpage');
   body.innerHTML=`<div class="hub-empty">${ar?'يفتح…':'Opening…'}</div>`;
   apCur={k, token, M:{}, subs:new Map(), dirty:0, frame:null};
-  if(!_hubLoaded) await loadHub(); if(!apCur||apCur.token!==token) return; apUrgBar();
+  acMount(document.getElementById('apChat'),k,{sheet:document.getElementById('apThread')});
+  if(!_hubLoaded) await loadHub(); if(!apCur||apCur.token!==token) return; apUrgBar(); acPaint();
   const [pv,dv,uid]=await Promise.all([apDocGet('agentPage_'+k), apDocGet('agentPageDb_'+k), apUserId()]);
   if(!apCur||apCur.token!==token) return;
   let page=null; try{ page=pv?JSON.parse(pv):null; }catch(e){}
@@ -9644,6 +9759,7 @@ async function apRender(){
     body.innerHTML=`<div class="hub-empty">${ar?'النت بطيء، الصفحة ما وصلت للحين.':'Slow network — the page hasn’t arrived yet.'}<br><br><button type="button" class="setup-btn" id="apRetry">${ar?'↻ حاول مرة ثانية':'↻ Try again'}</button></div>`;
     const rb=document.getElementById('apRetry'); if(rb) rb.onclick=()=>apRender(); return; }
   try{ const m=dv?JSON.parse(dv):{}; apCur.M=apIsObj(m)?m:{}; }catch(e){}
+  acChips(k,page.html); acPaint();
   apAutoSit();
   const f=document.createElement('iframe');
   f.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals');
@@ -9683,19 +9799,22 @@ function hubOpenAgent(k){ hubCurAgent=k; navTo(apIndex[k]?'agentpage':'hubagent'
 function renderHubGrid(){
   const g=document.getElementById('hubGrid'); if(!g) return;
   const stand=cmStanding();
-  g.innerHTML=hubOrder(stand).map(k=>{ const m=hubMeta(k), n=hubOpenCount(k), sm=stand[k]?'⏳ '+stand[k].join(' · '):hubSummary(k);
+  g.innerHTML=hubOrder(stand).map(k=>{ const m=hubMeta(k), n=hubOpenCount(k), sm=HUB_PRIVATE.includes(k)?hubPrivateLine(k,stand):stand[k]?'⏳ '+stand[k].join(' · '):hubSummary(k);
     return `<button type="button" class="dash-card hub-card" data-agent="${k}" data-testid="hub-card">${n?`<span class="hub-badge" data-testid="hub-badge" aria-label="${n}">${n}</span>`:''}${hubAv(k)}<span class="hub-n">${escapeHtml(m.name)}</span><span class="hub-r">${escapeHtml(m.role)}</span><span class="hub-s">${escapeHtml(sm||'—')}</span></button>`; }).join('');
   g.querySelectorAll('[data-agent]').forEach(b=>b.onclick=()=>hubOpenAgent(b.dataset.agent));
   hubFeed();
 }
 function hubIslandEl(){ return document.getElementById('hubIsland'); }
 let _hubFeedLast='';
+// v1.132.0: health, money and dreams never show on the shared HQ (list + hotel), only a neutral state; the content stays on that agent's own page
+const HUB_PRIVATE=['hariri','zubaidi','shaari'];
+function hubPrivateLine(k,stand){ const ar=LANG==='ar'; return (stand[k]||hubUrg(hubAgents[k]))?(ar?'🙋 يبيك':'🙋 Needs you'):hubOpenCount(k)?(ar?'⏳ عنده رسالة منك':'⏳ Has your message'):(ar?'🔒 خاص':'🔒 Private'); }
 function hubUrgentFull(k,stand){ const r=hubAgents[k]||{}, own=hubUrg(r), sc=(stand[k]||[]).map(l=>'⏳ '+l).join(' · ');
   return [own,sc].filter(Boolean).join(' · '); }
 function hubOrder(stand){ return HUB_KEYS.slice().sort((a,b)=>{ const sa=stand[a]||hubUrg(hubAgents[a])?cmAgentRank(a):9, sb=stand[b]||hubUrg(hubAgents[b])?cmAgentRank(b):9; return sa-sb||HUB_KEYS.indexOf(a)-HUB_KEYS.indexOf(b); }); }
 function hubFeed(force){ const f=hubIslandEl(); if(!f||!f.contentWindow||!f.dataset.ready) return;
   const stand=cmStanding();
-  const agents=hubOrder(stand).map(k=>{ const r=hubAgents[k]||{agent:k}; return {agent:k, now:Array.isArray(r.now)?r.now:[], news:Array.isArray(r.news)?r.news:[], urgent:hubUrgentFull(k,stand), rank:cmAgentRank(k), home:'', updatedAt:r.updatedAt||''}; }); // home '' → the island relays the tap (hq-open) and the site opens the page inside
+  const agents=hubOrder(stand).map(k=>{ const r=hubAgents[k]||{agent:k}; return {agent:k, now:[], news:[], urgent:hubUrgentFull(k,stand)&&(HUB_PRIVATE.includes(k)?(LANG==='ar'?'يبيك':'Needs you'):hubUrgentFull(k,stand)), rank:cmAgentRank(k), home:'', updatedAt:r.updatedAt||''}; }); // home '' → the island relays the tap (hq-open) and the site opens the page inside
   const j=JSON.stringify(agents); if(!force&&j===_hubFeedLast) return; _hubFeedLast=j;
   try{ f.contentWindow.postMessage({type:'hq-feed', agents}, location.origin==='null'?'*':location.origin); }catch(e){} }
 // time moves on: an item starts or ends → a fish stands up or sits down (only while «المقر» is open)
@@ -9782,16 +9901,18 @@ let _hubUnsubs=[];
 function hubWatch(on){
   if(!on){ _hubUnsubs.splice(0).forEach(u=>{ try{ u(); }catch(e){} }); return; }
   if(_hubUnsubs.length||PUB||!currentUser||!fbDb) return;
-  ['hubAgents','urgentDone'].forEach(k=>{ try{ _hubUnsubs.push(fsDataRef(k).onSnapshot(sn=>{
+  ['hubAgents','urgentDone','hubInbox'].forEach(k=>{ try{ _hubUnsubs.push(fsDataRef(k).onSnapshot(sn=>{
     if(!sn.exists||sn.metadata.hasPendingWrites) return; const v=sn.data().value; if(typeof v!=='string') return;
     _mem[k]=v; try{ localStorage.setItem('planner_'+k,v); }catch(e){}
-    hubParse(k,v); hubScrubUrgent(); hubFeed();
+    hubParse(k,v); if(k==='hubInbox'){ acPaint(); if(currentPanelName==='hub') renderHubGrid(); return; } // a reply lands in the open conversation by itself
+    hubScrubUrgent(); hubFeed();
     try{ if(currentPanelName==='hub') renderHubGrid(); else if(currentPanelName==='hubagent') renderHubAgent(); else if(currentPanelName==='agentpage'){ apUrgBar(); apAutoSit(); } }catch(e){}
   },()=>{})); }catch(e){} });
 }
 async function renderHub(){
   const qt=document.getElementById('hubQuickText'); if(qt) qt.placeholder=t('hub_order_ph');
   const isl=hubIslandEl(); if(isl&&!isl.getAttribute('src')) isl.setAttribute('src', isl.dataset.src); else if(isl&&isl.dataset.stale) hqReload();
+  acMicRow(document.getElementById('hubQuickMic'),qt);
   renderHubChips(); renderHubGrid();
   await loadHub(); renderHubGrid();
 }
@@ -9799,11 +9920,10 @@ async function renderHubAgent(){
   const v=document.getElementById('hubAgentView'); if(!v) return;
   if(!_hubLoaded) await loadHub();
   if(!_questsLoaded) await loadQuests();
-  const a=hubCurAgent, ar=LANG==='ar', m=hubMeta(a), r=hubAgents[a]||{}, draft=v.dataset.agent===a?((document.getElementById('hubAgentText')||{}).value||''):'';
+  const a=hubCurAgent, ar=LANG==='ar', m=hubMeta(a), r=hubAgents[a]||{};
   v.dataset.agent=a;
   const urg=(hubUrg(r)&&!hubUrgentIsDone(a,r.urgent))?hubUrg(r):'';
   const qs=quests.filter(q=>q.agent===a); // his rule: the agent's page = its own artifact (top) + quests + orders; now/news/links live inside the artifact
-  const orders=hubInbox.filter(o=>o.agent===a).sort((x,y)=>String(y.at).localeCompare(String(x.at)));
   const none=t=>`<div class="hub-empty">${t}</div>`;
   const home=hubHome(a);
   const inSite=!!apIndex[a];
@@ -9811,12 +9931,8 @@ async function renderHubAgent(){
     <div class="hub-head">${hubAv(a,true)}<div><h2>${escapeHtml(m.name)}</h2><div class="hub-r">${escapeHtml(m.role)}${r.updatedAt?` · ${ar?'آخر تحديث':'updated'} ${escapeHtml(hubWhen(r.updatedAt)||String(r.updatedAt))}`:''}</div></div>${agentCallHtml(a)}</div>
     ${(()=>{ const st=cmStanding()[a]; return st?`<div class="hub-urgent hub-sched" data-testid="hub-sched">⏳ ${ar?'ينتظرك':'Waiting for'}: ${escapeHtml(st.join(' · '))}</div>`:''; })()}
     <div class="dash-card hub-sec" data-testid="hub-quests"><h3>🗺️ ${ar?'مهامه':'Quests'}</h3>${urg?`<button type="button" class="qs-item main hub-urg-q" data-urgtick="1" role="checkbox" aria-checked="false" data-testid="hub-urgent"><span class="qs-c"></span><span class="qs-t">🙋 ${escapeHtml(urg)}</span></button>`:''}${qs.length?qs.sort((x,y)=>(y.main?1:0)-(x.main?1:0)||(x.done?1:0)-(y.done?1:0)).map(q=>`<button type="button" class="qs-item ${q.main?'main':'side'}${q.done?' done':''}" data-hqid="${escapeHtml(q.id)}" role="checkbox" aria-checked="${q.done?'true':'false'}"><span class="qs-c">${q.done?'✓':''}</span><span class="qs-t">${q.main?'⭐ ':''}${escapeHtml(q.text)}</span></button>`).join(''):(urg?'':none(ar?'ما عنده مهام':'No quests'))}</div>
-    <div class="dash-card hub-sec hub-compose"><h3>📤 ${ar?'أمر جديد':'New order'}</h3><textarea id="hubAgentText" class="setup-input" rows="2" maxlength="1000" placeholder="${escapeHtml(ar?`شنو تبي من ${m.name}؟`:`What do you need from ${m.name}?`)}">${escapeHtml(draft)}</textarea><button type="button" class="setup-btn hub-send" id="hubAgentSend" data-testid="hub-agent-send">📤 ${t('hub_send')}</button></div>
-    <div class="dash-card hub-sec" data-testid="hub-orders"><h3>📬 ${ar?'أوامري له':'My orders'}</h3>${orders.length?orders.map(o=>{ const lk=hubSafeUrl(o.link);
-      return `<div class="hub-order" data-oid="${escapeHtml(o.id)}" data-testid="hub-order"><div class="ot">${escapeHtml(o.text)}</div><div class="om">${hubStatusChip(o.status)}<span>${escapeHtml(hubWhen(o.at))}</span>${o.status==='new'?`<button type="button" class="hub-cancel" data-cancel="${escapeHtml(o.id)}" data-testid="hub-cancel">${ar?'ألغِ':'Cancel'}</button>`:''}</div>${o.reply?`<div class="orep" data-testid="hub-reply">${escapeHtml(o.reply)}</div>`:''}${lk?`<div class="om"><a class="hub-link" href="${escapeHtml(lk)}" target="_blank" rel="noopener noreferrer">🔗 ${ar?'افتح':'Open'}</a></div>`:''}</div>`; }).join(''):none(ar?'ما أرسلت له شي ليلحين':'No orders yet')}</div>`;
-  v.querySelector('#hubAgentSend').onclick=async e=>{ const b=e.currentTarget, ta=document.getElementById('hubAgentText'); b.disabled=true;
-    if(await hubSendOrder(a,ta.value)){ ta.value=''; renderHubAgent(); } else b.disabled=false; };
-  v.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=async()=>{ b.disabled=true; await hubCancelOrder(b.dataset.cancel); renderHubAgent(); });
+    <div class="ac-inline" data-testid="hub-orders"><div id="hubThread"></div><div class="ac-dock" id="hubChat"></div></div>`;
+  acMount(document.getElementById('hubChat'),a,{sheet:document.getElementById('hubThread'),inline:true}); acChips(a,''); acPaint();
   const apb=v.querySelector('[data-ap-open]'); if(apb) apb.onclick=()=>{ hubCurAgent=a; navTo('agentpage'); };
   const ub=v.querySelector('[data-urgtick]'); if(ub) ub.onclick=()=>{ ub.disabled=true; ub.classList.add('done'); ub.setAttribute('aria-checked','true'); ub.querySelector('.qs-c').textContent='✓'; hubTickUrgent(a); };
   v.querySelectorAll('[data-hqid]').forEach(b=>b.onclick=async()=>{ const q=quests.find(x=>x.id===b.dataset.hqid); if(!q) return;
