@@ -1977,12 +1977,16 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
   .ap-claude{ flex-shrink:0; font-size:.8rem; font-weight:700; color:var(--ink-soft); text-decoration:none; padding:7px 11px; border:1px solid var(--line); border-radius:999px; }
   .ap-claude[hidden]{ display:none; }
   .hub-head .ap-claude{ margin-inline-start:auto; }
+  /* v1.133.0: his tasks with this agent sit on its page (the separate «orders & quests» screen is gone) */
+  .ap-qs{ flex-shrink:0; background:var(--card); border-bottom:1px solid var(--line); padding:0 12px; } .ap-qs[hidden]{ display:none; }
+  .ap-qh{ display:flex; align-items:center; gap:8px; width:100%; min-height:44px; background:none; border:0; padding:4px 2px; font:inherit; font-weight:700; color:var(--ink); cursor:pointer; text-align:start; } .ap-qt{ flex:1; text-align:start; display:flex; align-items:center; justify-content:flex-start; gap:8px; } .ap-qh i{ font-style:normal; color:var(--ink-soft); }
+  .ap-ql{ max-height:38vh; overflow:auto; padding-bottom:10px; } .ap-ql .qs-item{ min-height:44px; } .ap-qs>*{ max-width:560px; margin-inline:auto; }
   .ap-body{ flex:1; min-height:0; position:relative; background:var(--bg); }
   .ap-urg{ display:flex; align-items:center; gap:10px; padding:8px 12px; background:#b5533a; color:#fff; font-weight:700; line-height:1.4; flex-shrink:0; }
   .ap-urg[hidden]{ display:none; }
   .ap-urg span{ flex:1; min-width:0; overflow-wrap:anywhere; }
   .ap-urg button{ flex-shrink:0; min-height:40px; padding:6px 14px; border-radius:999px; border:0; background:#fff; color:#7a2f1c; font-weight:800; font-size:.92rem; cursor:pointer; }
-  .ap-body iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; background:#fff; }
+  .ap-body iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; background:var(--bg); }
   .ap-body .hub-empty{ padding:40px 20px; text-align:center; }
   /* v1.132.0 (24 Dec, his OK «الكلام أول»): one conversation per agent */
   .ac-dock{ flex-shrink:0; background:var(--card); border-top:1px solid var(--line); padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px)); }
@@ -3342,6 +3346,7 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
   <section class="panel" id="panel-agentpage" data-testid="agent-page">
     <div class="ap-bar"><button type="button" class="ap-x" id="apClose" aria-label="close" data-testid="ap-close">✕</button><b id="apName"></b><a id="apClaude" class="ap-claude" target="_blank" rel="noopener noreferrer" data-testid="ap-claude" hidden>📣 نادِ</a></div>
     <div class="ap-urg" id="apUrg" hidden data-testid="ap-urgent"><span id="apUrgT"></span><button type="button" id="apUrgBtn" data-testid="ap-urgent-done"></button></div>
+    <div class="ap-qs" id="apQs" hidden data-testid="ap-quests"></div>
     <div class="ap-body" id="apBody"></div>
     <div class="ac-sheet" id="apThread" hidden data-testid="ap-thread"></div>
     <div class="ac-dock" id="apChat" data-testid="ap-chat"></div>
@@ -3553,7 +3558,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.132.2';
+const APP_VERSION='v1.133.0';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -9453,10 +9458,13 @@ async function hubCancelOrder(id){
    box live in that page's db under chat/… and are shown too (read-only). A page's «ارسل» now goes to hubInbox as well, so its reply comes back here.
    Shaari is the exception: his words stay in that private page db (AGENT_RULES: no dream in the hub), so they are never sent as an order. */
 let acCur=null, _acTickAt={}; const _acDraft={}, AC_PAGE_ONLY=['shaari'];
-function acFromPage(path,data){ if(!apCur||!/^chat\//.test(String(path))||AC_PAGE_ONLY.includes(apCur.k)||!apIsObj(data)||typeof data.text!=='string') return false;
+function acFromPage(path,data){
+  // v1.133.0: the page itself holds the ✓ of each hand; when the last one is ticked it says so here → the fish sits down (nothing is stored)
+  if(String(path)==='checks/hands-done'){ if(apCur&&!PUB) hubTickUrgent(apCur.k,!!((hubAgents[apCur.k]||{}).urgentKeys||[]).length); return true; }
+  if(!apCur||!/^chat\//.test(String(path))||AC_PAGE_ONLY.includes(apCur.k)||!apIsObj(data)||typeof data.text!=='string') return false;
   const k=apCur.k, x=data.text.trim(); if(!x||x.length>2000) return false;
   if(/^خلصت:/.test(x)&&Date.now()-(_acTickAt[k]||0)<15000) return true; // the ✓ already told the agent
-  hubSendOrder(k,x).then(()=>acPaint()).catch(()=>{}); return true; }
+  hubSendOrder(k,x.replace(/^خلصت:/,'✅ خلصت:')).then(()=>acPaint()).catch(()=>{}); return true; }
 function acItems(a){ const L=hubInbox.filter(o=>o.agent===a).map(o=>({id:o.id,at:String(o.at||''),text:String(o.text||''),st:o.status||'new',reply:o.reply||'',link:hubSafeUrl(o.link),doneAt:o.doneAt}));
   if(apCur&&apCur.k===a) for(const p in apCur.M){ if(!p.startsWith('chat/')) continue; const e=apCur.M[p], d=e&&e.data; if(!apIsObj(d)||typeof d.text!=='string'||!d.text.trim()) continue;
     L.push({id:p,at:String(d.at||e.updatedAt||''),text:d.text,st:'page',reply:'',link:''}); }
@@ -9660,10 +9668,19 @@ function apAutoSit(){ if(PUB||!apCur||!_hubLoaded) return; const k=apCur.k, r=hu
   if(keys.every(p=>{ const e=apCur.M[p]; return !!(e&&apIsObj(e.data)&&e.data.done); })) hubTickUrgent(k,true); }
 function apUrgBar(){ const bar=document.getElementById('apUrg'); if(!bar) return; const ar=LANG==='ar', k=apCur?apCur.k:hubCurAgent, r=hubAgents[k];
   const u=!PUB?hubUrg(r):'';
-  bar.hidden=!u; if(!u) return;
+  bar.hidden=!u||!apCur||apCur.hands!==false; if(bar.hidden) return; // v1.133.0: a page that shows its hands needs no second bar
   document.getElementById('apUrgT').textContent='🙋 '+u;
   const b=document.getElementById('apUrgBtn'); b.disabled=false; b.textContent=ar?'✓ خلصتها':'✓ Done';
   b.onclick=()=>{ b.disabled=true; hubTickUrgent(k); }; }
+let _apQOpen=false;
+async function apQuests(){ const box=document.getElementById('apQs'); if(!box) return; box.hidden=true; box.innerHTML=''; if(PUB||!apCur) return; const C=apCur, seen=new Set(), ar=LANG==='ar'; _apQOpen=false;
+  if(!_questsLoaded) await loadQuests(); if(apCur!==C) return;
+  const paint=()=>{ if(apCur!==C) return; const qs=quests.filter(q=>q.agent===C.k&&(!q.done||seen.has(q.id))), left=qs.filter(q=>!q.done).length; box.hidden=!qs.length; if(!qs.length) return;
+    box.innerHTML=`<button type="button" class="ap-qh" aria-expanded="${_apQOpen}" data-testid="ap-quests-toggle"><span class="ap-qt">🗺️ ${ar?'مهامك معاه':'Your tasks'} · ${left||'✓'}</span><i>${_apQOpen?'⌃':'⌄'}</i></button>`+(_apQOpen?`<div class="ap-ql">${qs.sort((x,y)=>(y.main?1:0)-(x.main?1:0)).map(q=>`<button type="button" class="qs-item${q.done?' done':''}" role="checkbox" aria-checked="${!!q.done}" data-apq="${escapeHtml(String(q.id))}"><span class="qs-c">${q.done?'✓':''}</span><span class="qs-t" dir="auto">${escapeHtml(q.text||q.title||'')}</span></button>`).join('')}</div>`:'');
+    box.querySelector('.ap-qh').onclick=()=>{ _apQOpen=!_apQOpen; paint(); };
+    box.querySelectorAll('[data-apq]').forEach(b=>b.onclick=async()=>{ const q=quests.find(x=>String(x.id)===b.dataset.apq); if(!q) return; seen.add(q.id);
+      q.done=!q.done; if(q.done){ q.doneAt=new Date().toISOString(); playSfx('success'); } else delete q.doneAt; paint(); await saveQuests(); }); };
+  paint(); }
 function apSave(){ if(!apCur) return; apCur.dirty++; clearTimeout(apCur.saveT); apCur.saveT=setTimeout(apFlush,200); }
 function apFlush(){ if(!apCur||!apCur.dirty) return; clearTimeout(apCur.saveT); apDocSet('agentPageDb_'+apCur.k, JSON.stringify(apCur.M)); apCur.dirty=0; }
 function apWrite(path,fn){
@@ -9753,13 +9770,14 @@ async function apRender(){
   body.innerHTML=`<div class="hub-empty">${ar?'يفتح…':'Opening…'}</div>`;
   apCur={k, token, M:{}, subs:new Map(), dirty:0, frame:null};
   acMount(document.getElementById('apChat'),k,{sheet:document.getElementById('apThread')});
-  if(!_hubLoaded) await loadHub(); if(!apCur||apCur.token!==token) return; apUrgBar(); acPaint();
+  if(!_hubLoaded) await loadHub(); if(!apCur||apCur.token!==token) return; apUrgBar(); acPaint(); apQuests();
   const [pv,dv,uid]=await Promise.all([apDocGet('agentPage_'+k), apDocGet('agentPageDb_'+k), apUserId()]);
   if(!apCur||apCur.token!==token) return;
   let page=null; try{ page=pv?JSON.parse(pv):null; }catch(e){}
   if(!page||typeof page.html!=='string'||!page.html.trim()){
     body.innerHTML=`<div class="hub-empty">${ar?'النت بطيء، الصفحة ما وصلت للحين.':'Slow network — the page hasn’t arrived yet.'}<br><br><button type="button" class="setup-btn" id="apRetry">${ar?'↻ حاول مرة ثانية':'↻ Try again'}</button></div>`;
-    const rb=document.getElementById('apRetry'); if(rb) rb.onclick=()=>apRender(); return; }
+    const rb=document.getElementById('apRetry'); if(rb) rb.onclick=()=>apRender(); apCur.hands=false; apUrgBar(); return; }
+  apCur.hands=/id="hands"/.test(page.html); apUrgBar();
   try{ const m=dv?JSON.parse(dv):{}; apCur.M=apIsObj(m)?m:{}; }catch(e){}
   acChips(k,page.html); acPaint();
   apAutoSit();
@@ -9783,7 +9801,7 @@ function renderHubChips(){
     b.onclick=e=>{ const long=t0&&!moved&&Date.now()-t0>=500; t0=0;
       if(long&&hubHome(b.dataset.hq)){ e.preventDefault(); hubOpenAgent(b.dataset.hq); return; }
       hubQuickAgent=b.dataset.hq; renderHubChips(); }; });
-  const pg=document.getElementById('hubQuickPage'); if(pg){ pg.textContent=(LANG==='ar'?`📬 أوامر ومهام ${questAgentName(hubQuickAgent)}`:`📬 ${questAgentName(hubQuickAgent)}: orders & quests`); pg.onclick=()=>{ hubCurAgent=hubQuickAgent; navTo('hubagent'); }; }
+  const pg=document.getElementById('hubQuickPage'); if(pg){ pg.textContent=(LANG==='ar'?`📄 افتح صفحة ${questAgentName(hubQuickAgent)}`:`📄 Open ${questAgentName(hubQuickAgent)}’s page`); pg.onclick=()=>hubOpenAgent(hubQuickAgent); }
 }
 // his rule (15 Nov): tapping an agent opens its own artifact directly; only an agent with no home falls back to the planner page
 // a tap on an agent opens its page INSIDE the site (stored privately in his Firestore); an agent with no stored page yet
