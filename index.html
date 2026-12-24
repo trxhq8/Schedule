@@ -3521,7 +3521,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.131.0';
+const APP_VERSION='v1.131.1';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -4895,7 +4895,8 @@ const FONTS={ classic:{head:"'Cairo',sans-serif",body:"'Tajawal',sans-serif"} };
 function applyTheme(palette,mode,font){
   const p=PALETTES.mono[mode==='dark'?'dark':'light'];
   const r=document.documentElement.style;
-  const customBg=(P.customBg&&P.customBg[mode==='dark'?'dark':'light'])||null;
+  // v1.131.1: the old default pair (onyx) means «no colour picked», so it follows the palette and stays off the black band
+  const savedBg=(P.customBg&&P.customBg[mode==='dark'?'dark':'light'])||null, customBg=(savedBg==='#121212'||savedBg==='#f7f7f5')?null:savedBg;
   r.setProperty('--bg',customBg||p.bg); r.setProperty('--card',p.card); r.setProperty('--ink',p.ink);
   r.setProperty('--ink-soft',p.inkSoft); r.setProperty('--line',p.line);
   r.setProperty('--accent',p.accent); r.setProperty('--accent-deep',p.accentDeep); r.setProperty('--heading',p.heading);
@@ -5016,7 +5017,7 @@ function renderBackgroundSelector(){
   const root=document.getElementById('bgSelectorContainer'); if(!root) return;
   root.innerHTML='';
   const activeMode=P.mode==='dark'?'dark':'light';
-  const currentBg=(P.customBg&&P.customBg[activeMode])||PALETTES.mono[activeMode].bg;
+  const savedBg=(P.customBg&&P.customBg[activeMode])||'', currentBg=(!savedBg||savedBg==='#121212'||savedBg==='#f7f7f5')?PALETTES.mono[activeMode].bg:savedBg;
   const equippedBgId=P.equipped&&P.equipped.background;
 
   const basicHead=document.createElement('div'); basicHead.className='cos-rarity-head';
@@ -12257,7 +12258,9 @@ function suppAiIcon(label){ const L=String(label||'').toLowerCase();
   if(/creatine|كرياتين/.test(L)) return 'creatine'; if(/honey|عسل/.test(L)) return 'honey'; if(/cream|كريم|مرهم/.test(L)) return 'cream';
   if(/protein|بروتين|whey|واي/.test(L)) return 'protein'; if(/rocky|roacc|روكي|حب|pill|tablet|دواء|vitamin|فيتامين|omega|اوميغا|أوميغا/.test(L)) return 'pill'; return ''; }
 function nutTargets(v){
-  const h=(hubAgents&&hubAgents.hariri&&hubAgents.hariri.nutrition)||null;
+  // v1.131.1: until the hub arrives use the coach goal this device saw last (it showed the menu's 170 g first, then jumped to 125)
+  let h=(hubAgents&&hubAgents.hariri&&hubAgents.hariri.nutrition)||null;
+  try{ if(h&&!PUB) localStorage.setItem('nutCoach',JSON.stringify(h)); else if(!_hubLoaded&&!PUB&&currentUser) h=JSON.parse(localStorage.getItem('nutCoach')||'null'); }catch(e){}
   let sport=false; try{ const tk=P.workoutSetup?workoutTypeForDate(new Date(),P.workoutSetup):''; sport=typeof isSportType==='function'&&isSportType(tk); }catch(e){}
   const planK=Math.round(v.calories||0), planP=Math.round(v.meals.reduce((a,m)=>a+(m.protein||0),0));
   if(h&&h.kcal>0) return {k:Math.round(sport&&h.kcalSport>0?h.kcalSport:h.kcal), p:Math.round(h.protein>0?h.protein:planP), coach:true, sport};
@@ -17286,6 +17289,7 @@ function collCompressImage(file){
 .cal-grid{ gap:2px; }
 .cal-cell:not(.today):not(.empty){ background:none; border-color:transparent; box-shadow:none; }
 .cal-cell.today{ border-radius:50%; }
+@media (min-width:700px){ #calendarGrid{ justify-items:center; row-gap:4px; } #calendarGrid .cal-cell{ width:56px; height:56px; aspect-ratio:auto; } }
 .cal-cell.has-commit::after{ background:var(--accent); width:4px; height:4px; }
 #todoContent .cal-header{ background:var(--card); border:1px solid var(--line); border-bottom:none; border-radius:22px 22px 0 0; padding:12px 12px 8px; margin-bottom:0; }
 #calendarGrid{ background:var(--card); border:1px solid var(--line); border-top:none; border-radius:0 0 22px 22px; padding:4px 10px 12px; }
