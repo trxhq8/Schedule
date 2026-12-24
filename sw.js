@@ -8,7 +8,7 @@
 
    BUMP APP_VERSION every time you deploy a real update — it changes the cache
    name, which makes the old cache get deleted automatically on activate. */
-const APP_VERSION = 'v1.129.0';
+const APP_VERSION = 'v1.130.0';
 const CACHE_NAME = `my-planner-${APP_VERSION}`;
 const STATIC_CACHE = 'my-planner-static-v1'; // libraries/fonts with versioned URLs — kept across deploys
 const PRECACHE_URLS = [
@@ -56,7 +56,8 @@ self.addEventListener('activate', (event) => {
   // e.g. a home-screen app that won the 3s race with its cached copy. Reload those once into this build.
   // Not inside waitUntil: a navigation waits for activation to finish, so awaiting it there would deadlock.
   upgradedP.then((upgraded) => { if (!upgraded) return;
-    setTimeout(() => self.clients.matchAll({ type: 'window' }).then((cs) => cs.forEach((c) => c.navigate(c.url).catch(() => {}))), 300);
+    // v1.130.0: ask the page to reload itself — WindowClient.navigate() on iPadOS home-screen apps could leave a black, frozen page
+    setTimeout(() => self.clients.matchAll({ type: 'window' }).then((cs) => cs.forEach((c) => { try { c.postMessage({ type: 'reload', v: APP_VERSION }); } catch (e) {} })), 300);
   }).catch(() => {});
 });
 
@@ -79,22 +80,28 @@ self.addEventListener('fetch', (event) => {
   if (STATIC_HOSTS.includes(url.hostname)) { event.respondWith(cacheFirst(req)); return; }
 });
 async function networkFirst(req, ms) {
-  const cache = await caches.open(CACHE_NAME);
+  const cache = await within(caches.open(CACHE_NAME), 2500);
+  if (!cache) return fetch(req);
   const net = fetch(req, req.mode === 'navigate' ? { cache: 'no-cache' } : undefined).then((r) => { if (r && r.ok) cache.put(req, r.clone()).catch(()=>{}); return r; });
-  const cached = (await cache.match(req, { ignoreSearch: req.mode === 'navigate' })) || (req.mode === 'navigate' ? await cache.match('./index.html') : null);
+  const cached = (await within(cache.match(req, { ignoreSearch: req.mode === 'navigate' }), 2500)) || (req.mode === 'navigate' ? await within(cache.match('./index.html'), 1500) : null);
   if (!cached) return net.catch(() => caches.match('./index.html'));
   return Promise.race([net, new Promise((res) => setTimeout(() => res(cached), ms))]).catch(() => cached);
 }
 async function networkFirstPage(req, ms) {
-  const cache = await caches.open(CACHE_NAME);
+  const cache = await within(caches.open(CACHE_NAME), 2500);
+  if (!cache) return fetch(req);
   const net = fetch(req, { cache: 'no-cache' }).then((r) => { if (r && r.ok) cache.put(req, r.clone()).catch(()=>{}); return r; });
-  const cached = await cache.match(req) || await cache.match(req, { ignoreSearch: true });
+  const cached = await within(cache.match(req), 2500) || await within(cache.match(req, { ignoreSearch: true }), 1500);
   if (!cached) return net;
   return Promise.race([net, new Promise((res) => setTimeout(() => res(cached), ms))]).catch(() => cached);
 }
+// v1.130.0: iPadOS can wake the worker with a Cache API call that never answers; a library <script> then blocked the
+// whole boot (black screen until a refresh). Never wait on the cache more than 2.5 s — go to the network instead.
+const within = (p, ms) => Promise.race([p, new Promise((res) => setTimeout(() => res(undefined), ms))]);
 async function cacheFirst(req) {
-  const cache = await caches.open(STATIC_CACHE);
-  const hit = await cache.match(req);
+  const cache = await within(caches.open(STATIC_CACHE), 2500);
+  if (!cache) return fetch(req);
+  const hit = await within(cache.match(req), 2500);
   if (hit) return hit;
   const r = await fetch(req);
   if (r && (r.ok || r.type === 'opaque')) cache.put(req, r.clone()).catch(()=>{});
