@@ -3574,7 +3574,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.134.0';
+const APP_VERSION='v1.135.0';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -9405,7 +9405,7 @@ async function loadHub(raw){
   for(const k of ['hubInbox','hubAgents','urgentDone']) hubParse(k, await g(k));
   hubScrubUrgent();
   await apLoadIndex(raw&&'agentPagesIndex' in raw?raw.agentPagesIndex:undefined);
-  _hubLoaded=true;
+  _hubLoaded=true; chatPullSoon();
   if(!window._hubUrgTimer) window._hubUrgTimer=setInterval(()=>{ try{ if(Object.values(hubAgents).some(r=>r&&r.urgentAt)){ hubFeed(); apUrgBar(); } }catch(e){} },60000);
   // v1.117.1: Hurairy's goal may arrive after the Nutrition numbers were drawn — redraw them with it
   try{ if(P&&P.foodSetup){ renderHealthTabs(); if(document.getElementById('nutRings')) renderNutRings(getTodayMenu(todayWeekdayIndex())); } }catch(e){}
@@ -9430,9 +9430,10 @@ async function hubSendOrder1(agent,text){
   const ar=LANG==='ar'; text=String(text||'').trim().slice(0,2000);
   if(!text){ showToast(ar?'اكتب الأمر أول':'Write the order first','error'); return false; }
   if(!HUB_KEYS.includes(agent)) return false;
+  const ctx=apCur&&apCur.k===agent&&currentPanelName==='agentpage'?(apCur.lesson||''):'';
   await loadHub(); // fresh copy — never write over a reply that just landed from the PC
-  hubInbox.push({id:'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), agent, text, at:new Date().toISOString(), status:'new', reply:'', link:'', doneAt:null});
-  await saveHubInbox(); playSfx('success');
+  hubInbox.push({id:'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), agent, text, at:new Date().toISOString(), status:'new', reply:'', link:'', doneAt:null, ...(ctx?{ctx}:{})});
+  await saveHubInbox(); chatPullSoon(); playSfx('success');
   showToast(ar?`📤 انرسل لـ${questAgentName(agent)}`:`📤 Sent to ${questAgentName(agent)}`,'success');
   return true;
 }
@@ -9486,6 +9487,7 @@ function acItems(a){ const L=hubInbox.filter(o=>o.agent===a).map(o=>({id:o.id,at
   return L.sort((x,y)=>x.at.localeCompare(y.at)); }
 function acWait(o){ const ar=LANG==='ar', age=Date.now()-Date.parse(o.at), h=+new Date().toLocaleString('en-GB',{timeZone:'Asia/Kuwait',hour:'2-digit',hour12:false})%24;
   if(h<6) return ar?'يقراها بعد ٦ الصبح':'Read after 6 AM';
+  if(age<150000) return ar?'يرد عادةً خلال دقيقة':'Usually answers within a minute';
   if(age>25*60000) return ar?'للحين ما انقرت. يمكن الكمبيوتر طافي':'Not read yet. The computer may be off';
   return ar?'يقراها خلال ٥ دقايق تقريباً':'Read within about 5 minutes'; }
 function acHtml(a,all){ const ar=LANG==='ar', L=acItems(a), show=all?L:L.slice(-12); if(!L.length) return `<div class="hub-empty">${ar?'ما في رسايل للحين. اكتب له أو تكلم.':'No messages yet. Type or talk.'}</div>`;
@@ -9766,6 +9768,7 @@ function apHandle(m){
       case 'unsub': apCur.subs.delete(m.sid); return;
       case 'dictStart': return apDictStart(m,reply);
       case 'dictStop': return apDictStop(reply);
+      case 'lesson': apCur.lesson=String(m.title||'').slice(0,120); return; // v1.135.0: which lesson is open inside the page → goes with his message
     }
     reply(false,apErr('invalid_argument','unknown call'));
   }catch(e){ reply(false,e); }
@@ -10166,6 +10169,33 @@ async function hubDropPull(){
 }
 setInterval(()=>{ hubDropPull(); },120000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeout(hubDropPull,1500); });
+/* ⚡ v1.135.0 (24 Dec, his order): fast answers. The PC answers a message within seconds and leaves the answer, encrypted with the same key as the
+   drop box, on the «chat» branch. While one of his messages waits, the open site looks there every few seconds (GitHub API: no 5-minute cache, 60 looks
+   an hour, so it slows down with age); when nothing waits it never looks. Same id = same answer, so applying it twice changes nothing. */
+const CHAT_API='https://api.github.com/repos/trxhq8/Schedule/contents/chat.enc.json?ref=chat', CHAT_RAW='https://raw.githubusercontent.com/trxhq8/Schedule/chat/chat.enc.json';
+let _chatT=0, _chatBusy=false, _chatApiOff=0;
+function chatWaitAge(){ let a=Infinity; hubInbox.forEach(o=>{ if(!HUB_OPEN.includes(o.status)||/^✅ خلصت/.test(o.text||'')) return; const x=Date.now()-Date.parse(o.at); if(x<a) a=x; }); return a; } // the newest message still waiting
+function chatPullSoon(ms){ clearTimeout(_chatT); const a=chatWaitAge(); if(PUB||!currentUser||!(a<40*60000)) return;
+  _chatT=setTimeout(async()=>{ await chatPull(); chatPullSoon(); }, ms!=null?ms:a<8000?9000:a<90000?7000:a<6*60000?25000:90000); }
+async function chatPull(){
+  if(PUB||!currentUser||!fbDb||_chatBusy||document.hidden||navigator.onLine===false) return;
+  _chatBusy=true;
+  try{
+    const key=await hubDropGetKey(); if(!key) return; let r=null;
+    if(Date.now()>_chatApiOff){ r=await fetch(CHAT_API,{cache:'no-store',headers:{Accept:'application/vnd.github.raw+json'}}).catch(()=>null); if(r&&(r.status===403||r.status===429)){ _chatApiOff=Date.now()+15*60000; r=null; } }
+    if(!r||!r.ok) r=await fetch(CHAT_RAW+'?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return;
+    const box=await r.json(), b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)); if(!box||!box.iv||!box.ct) return;
+    const bytes=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(box.iv)},key,b(box.ct)));
+    const data=JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+    const rank={new:0,sent:1,working:2,failed:3,done:4}, fresh=o=>(data.replies||[]).find(x=>x&&x.id===o.id&&rank[x.status]>(rank[o.status]||0));
+    if(!hubInbox.some(fresh)) return;
+    await loadHub(); let n=0;
+    hubInbox.forEach(o=>{ const x=fresh(o); if(!x) return; n++; o.status=x.status; if(x.status==='done'||x.status==='failed'){ o.reply=String(x.reply||'').slice(0,4000); o.link=hubSafeUrl(x.link); o.doneAt=x.at||new Date().toISOString(); } });
+    if(n){ await saveHubInbox(); acPaint(); if(currentPanelName==='hub') renderHubGrid(); }
+  }catch(e){ console.warn('chat pull:',e); }
+  finally{ _chatBusy=false; }
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) chatPullSoon(1500); });
 const clearIconBadge=()=>{ if(!document.hidden&&navigator.clearAppBadge) navigator.clearAppBadge().catch(()=>{}); };
 document.addEventListener('visibilitychange',clearIconBadge); clearIconBadge();
 document.getElementById('hubQuickSend').addEventListener('click',async e=>{ const b=e.currentTarget, ta=document.getElementById('hubQuickText'); b.disabled=true;
