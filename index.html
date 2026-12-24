@@ -3574,7 +3574,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.135.0';
+const APP_VERSION='v1.135.1';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -10170,19 +10170,19 @@ async function hubDropPull(){
 setInterval(()=>{ hubDropPull(); },120000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeout(hubDropPull,1500); });
 /* ⚡ v1.135.0 (24 Dec, his order): fast answers. The PC answers a message within seconds and leaves the answer, encrypted with the same key as the
-   drop box, on the «chat» branch. While one of his messages waits, the open site looks there every few seconds (GitHub API: no 5-minute cache, 60 looks
+   drop box, on the «chat» branch. While one of his messages waits, the open site looks there every few seconds (GitHub API: with &t= it is fresh within 2 s, without it a minute old; 60 looks
    an hour, so it slows down with age); when nothing waits it never looks. Same id = same answer, so applying it twice changes nothing. */
 const CHAT_API='https://api.github.com/repos/trxhq8/Schedule/contents/chat.enc.json?ref=chat', CHAT_RAW='https://raw.githubusercontent.com/trxhq8/Schedule/chat/chat.enc.json';
 let _chatT=0, _chatBusy=false, _chatApiOff=0;
 function chatWaitAge(){ let a=Infinity; hubInbox.forEach(o=>{ if(!HUB_OPEN.includes(o.status)||/^✅ خلصت/.test(o.text||'')) return; const x=Date.now()-Date.parse(o.at); if(x<a) a=x; }); return a; } // the newest message still waiting
 function chatPullSoon(ms){ clearTimeout(_chatT); const a=chatWaitAge(); if(PUB||!currentUser||!(a<40*60000)) return;
-  _chatT=setTimeout(async()=>{ await chatPull(); chatPullSoon(); }, ms!=null?ms:a<8000?9000:a<90000?7000:a<6*60000?25000:90000); }
+  _chatT=setTimeout(async()=>{ await chatPull(); chatPullSoon(); }, ms!=null?ms:a<8000?14000-a:hubInbox.some(o=>o.status==='working'&&Date.now()-Date.parse(o.at)-a<1000)?30000:a<70000?8000:a<5*60000?20000:90000); }
 async function chatPull(){
   if(PUB||!currentUser||!fbDb||_chatBusy||document.hidden||navigator.onLine===false) return;
   _chatBusy=true;
   try{
     const key=await hubDropGetKey(); if(!key) return; let r=null;
-    if(Date.now()>_chatApiOff){ r=await fetch(CHAT_API,{cache:'no-store',headers:{Accept:'application/vnd.github.raw+json'}}).catch(()=>null); if(r&&(r.status===403||r.status===429)){ _chatApiOff=Date.now()+15*60000; r=null; } }
+    if(Date.now()>_chatApiOff){ r=await fetch(CHAT_API+'&t='+Date.now(),{cache:'no-store',headers:{Accept:'application/vnd.github.raw+json'}}).catch(()=>null); if(r&&(r.status===403||r.status===429)){ _chatApiOff=Date.now()+15*60000; r=null; } }
     if(!r||!r.ok) r=await fetch(CHAT_RAW+'?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return;
     const box=await r.json(), b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)); if(!box||!box.iv||!box.ct) return;
     const bytes=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(box.iv)},key,b(box.ct)));
