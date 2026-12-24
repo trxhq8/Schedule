@@ -3521,7 +3521,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.130.0';
+const APP_VERSION='v1.130.1';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -17258,6 +17258,7 @@ function collCompressImage(file){
 .icon-btn .lic{width:1.15rem;height:1.15rem;vertical-align:middle}
 .profile-bar-avatar .lic{width:55%;height:55%;opacity:.8}
 .lic svg{fill:currentColor;fill-opacity:.16}
+.dash-toggle.done .lic,.check-item.done .box .lic,.qs-item.done .qs-c .lic,.supp-check-mark.on .lic{color:#fff !important}/* v1.130.1: the ✓ was drawn green on green, orange or teal and could not be seen */
 .lic-gold{color:#f2b311}.lic-fire{color:#f46a25}.lic-ok{color:#1fb866}.lic-warn{color:#f59e0b}
 .lic-bad{color:#ef4444}.lic-water{color:#1e9bf0}.lic-love{color:#ec4870}.lic-calm{color:#8b7cf6}
 .lic-blue{color:#3b82f6}.lic-teal{color:#14b8a6}.lic-purple{color:#a855f7}.lic-pink{color:#ec4899}
