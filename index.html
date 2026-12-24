@@ -3553,7 +3553,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.132.0';
+const APP_VERSION='v1.132.1';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -9397,7 +9397,9 @@ function hubMeta(a){ const m=HUB_META[a]||{e:'🐟',c:'#6b7280',ar:'',en:''}, r=
 function hubAv(a,big){ const m=hubMeta(a), img=fishFaceImg(a,m); return `<span class="hub-av${big?' big':''}${img?' has-face':''}" style="--hub-c:${m.c}" aria-hidden="true">${img||escapeHtml(m.e)}</span>`; }
 function hubNewsSorted(a){ const r=hubAgents[a]; return ((r&&r.news)||[]).slice().sort((x,y)=>String(y.date||'').localeCompare(String(x.date||''))); }
 function hubSummary(a){ const n=hubNewsSorted(a)[0]; if(n) return n.sum; const r=hubAgents[a]; return (r&&r.now&&r.now[0])||''; }
-function hubOpenCount(a){ return hubInbox.filter(o=>o.agent===a&&HUB_OPEN.includes(o.status)).length; }
+// v1.132.1: «waiting» = really waiting. A «✅ خلصت» needs no reply, and one received over a day ago was handled in his chat (some stayed open since November)
+function hubIsOpen(o){ return HUB_OPEN.includes(o.status)&&!/^✅ خلصت/.test(o.text||'')&&(o.status!=='sent'||Date.now()-Date.parse(o.at)<864e5); }
+function hubOpenCount(a){ return hubInbox.filter(o=>o.agent===a&&hubIsOpen(o)).length; }
 function hubSafeUrl(u){ const v=String(u||'').trim(); return /^https?:\/\/[^\s]+$/i.test(v)?v:''; }
 function hubStatusChip(st){ const ar=LANG==='ar', M={new:['📤','بالطريق','On its way'],sent:['⏳','وصل','Received'],working:['🛠️','يشتغل','Working'],done:['✅','خلص','Done'],failed:['⚠️','ما زبط','Failed']}, m=M[st]||M.new;
   return `<span class="hub-st ${escapeHtml(st||'new')}" data-testid="hub-status">${m[0]} ${ar?m[1]:m[2]}</span>`; }
@@ -9468,7 +9470,7 @@ function acHtml(a,all){ const ar=LANG==='ar', L=acItems(a), show=all?L:L.slice(-
     const nw=o.st==='new', chip=o.st==='page'?`<span>${ar?'من صفحته':'From the page'}</span>`:hubStatusChip(o.st);
     return `<div class="ac-m me" dir="auto" data-testid="ac-me">${escapeHtml(o.text)}</div><div class="ac-s">${chip}<span>${escapeHtml(hubWhen(o.at))}</span>${nw?`<span>${escapeHtml(acWait(o))}</span><button type="button" class="hub-cancel" data-ac-cancel="${escapeHtml(o.id)}" data-testid="hub-cancel">${ar?'ألغِ':'Cancel'}</button>`:''}</div>`
       +((o.reply||o.link)?`<div class="ac-m it" dir="auto" data-testid="hub-reply">${escapeHtml(o.reply)}${o.link?`${o.reply?'\n':''}<a href="${escapeHtml(o.link)}" target="_blank" rel="noopener noreferrer">🔗 ${ar?'افتح':'Open'}</a>`:''}</div>${o.doneAt?`<div class="ac-s it"><span>${escapeHtml(hubWhen(o.doneAt))}</span></div>`:''}`:''); }).join(''); }
-function acPaint(){ const C=acCur; if(!C||!C.root.isConnected) return; const L=acItems(C.a), open=L.filter(o=>HUB_OPEN.includes(o.st)).length, ar=LANG==='ar';
+function acPaint(){ const C=acCur; if(!C||!C.root.isConnected) return; const L=acItems(C.a), open=hubOpenCount(C.a), ar=LANG==='ar';
   const n=C.root.querySelector('.ac-n'); if(n){ n.hidden=!open; n.textContent=open; }
   if(C.sheet.hidden) return; const html=acHtml(C.a,C.all); if(C.last===html) return; C.last=html;
   let list=C.sheet.querySelector('.ac-list'); const stick=!list||list.scrollHeight-list.scrollTop-list.clientHeight<60, top=list?list.scrollTop:0;
