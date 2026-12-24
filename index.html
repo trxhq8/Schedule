@@ -54,8 +54,8 @@
        colors from this media query, since inline styles only override the
        specific properties JS sets). One function, one palette table, one
        source of truth for every themed color. */
-    --bg:#f7f7f5; --card:#ffffff; --ink:#1a1a1a; --ink-soft:#6b6b6b;
-    --accent:#1a1a1a; --accent-deep:#000000; --heading:#000000; --gold:#4a4a4a; --line:#e2e2e0;
+    --bg:#f3f7f6; --card:#ffffff; --ink:#16262a; --ink-soft:#566a6f;
+    --accent:#0c8175; --accent-deep:#0b7569; --heading:#0c1d20; --gold:#a86f06; --line:#dbe7e5;
     --blue:#3d3d3d; --water:#5c5c5c; --shadow:0 10px 30px rgba(0,0,0,0.10);
     --err:#c0392b; --warn-text:#b8860b; --diff-up:#4a7a4f; --diff-down:#b8503f; --warn-chip-text:#b06355; --warn-chip-border:#d9a79e;
     --font-head:'Cairo',sans-serif; --font-body:'Tajawal',sans-serif;
@@ -3521,7 +3521,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.130.1';
+const APP_VERSION='v1.131.0';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -4886,9 +4886,9 @@ const PALETTES={
     dark mode does NOT simply invert it to white (that made every filled
     button render white-on-white). heading is the separate TEXT-on-background
     role (titles/labels directly on bg/card) and inverts freely per mode. */
- mono:{ light:{bg:'#f7f7f5',card:'#ffffff',ink:'#1a1a1a',inkSoft:'#6b6b6b',line:'#e2e2e0',accent:'#1a1a1a',accentDeep:'#000000',heading:'#000000',gold:'#4a4a4a',water:'#5c5c5c',blue:'#3d3d3d',
+ mono:{ light:{bg:'#f3f7f6',card:'#ffffff',ink:'#16262a',inkSoft:'#566a6f',line:'#dbe7e5',accent:'#0c8175',accentDeep:'#0b7569',heading:'#0c1d20',gold:'#a86f06',water:'#5c5c5c',blue:'#3d3d3d',
               err:'#c0392b',warnText:'#8a6800',diffUp:'#3f6b43',diffDown:'#a1432f',warnChipText:'#8a4a3d',warnChipBorder:'#d9a79e'},
-       dark:{bg:'#121212',card:'#1c1c1c',ink:'#f2f2f2',inkSoft:'#a0a0a0',line:'#2e2e2e',accent:'#e8e8e8',accentDeep:'#3a3a3a',heading:'#ffffff',gold:'#cfcfcf',water:'#bdbdbd',blue:'#d6d6d6',
+       dark:{bg:'#0d1518',card:'#152126',ink:'#eaf2f2',inkSoft:'#93a7ab',line:'#26363c',accent:'#35d0ba',accentDeep:'#0d8478',heading:'#f4fbfa',gold:'#f2b84b',water:'#bdbdbd',blue:'#d6d6d6',
               err:'#e3695a',warnText:'#e0b04a',diffUp:'#8fc98a',diffDown:'#e08a76',warnChipText:'#e0a394',warnChipBorder:'#7a4a42'} }
 };
 const FONTS={ classic:{head:"'Cairo',sans-serif",body:"'Tajawal',sans-serif"} };
@@ -4997,7 +4997,7 @@ document.getElementById('signOutBtn').addEventListener('click',async()=>{
 /* each swatch carries a matched light+dark pair so switching modes later
    still looks intentional instead of reverting to plain gray */
 const BG_SWATCHES=[
-  {name:'onyx', light:'#f7f7f5', dark:'#121212'},
+  {name:'onyx', light:'#f3f7f6', dark:'#0d1518'},
   {name:'sage', light:'#eef3ea', dark:'#131a12'},
   {name:'ocean', light:'#e8f3f6', dark:'#0e1a1d'},
   {name:'sand', light:'#f7f0e2', dark:'#1c160c'},
@@ -17264,6 +17264,41 @@ function collCompressImage(file){
 .lic-blue{color:#3b82f6}.lic-teal{color:#14b8a6}.lic-purple{color:#a855f7}.lic-pink{color:#ec4899}
 .lic-indigo{color:#6366f1}.lic-brown{color:#c27a2c}.lic-grey{color:inherit}
 .lic-grey svg,.lic.lic-plain svg{fill:none}
+/* v1.131.0 look 2 (24 Dec 2026, he approved the before/after) — sea-teal instead of black & white, one clear «next», calmer calendar */
+.dash-card{ border-radius:22px; padding:16px 14px; }
+/* ticks: a white check that shows on every colour */
+.sch-tick.done, .check-item.done .box, .qs-item.done .qs-c, .supp-check-mark.on{ color:#fff !important; }
+.sch-tick.done svg, .sch-tick.done .lic, .check-item.done .box svg, .check-item.done .box .lic{ color:#fff !important; stroke:#fff !important; }
+/* rows: no grid lines, done rows small, the next one is the only loud thing */
+.sch-row{ border-top:none; padding:8px 6px; border-radius:16px; }
+.sch-row .t{ min-width:62px; }
+.sch-row .sch-time{ border-color:transparent; padding:4px 2px; }
+.sch-row.done{ padding-block:4px; }
+.sch-row.done .sch-tick{ width:28px !important; height:28px !important; margin-inline:6px !important; font-size:.8rem; }
+.sch-row.done .cm-av.has-face{ width:26px; height:26px; }
+.sch-row.done .sch-time, .sch-row.done .t{ color:var(--ink-soft); font-weight:600; }
+.sch-row:not(.next) .sch-skip{ background:none; border-color:transparent; padding-inline:0; min-height:28px; }
+.sch-row.next{ margin:8px 0; padding:14px 10px; background:color-mix(in srgb, var(--sch-c, var(--accent)) 20%, var(--card)); box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--sch-c, var(--accent)) 60%, transparent); }
+.sch-row.next .sch-lt{ font-size:1rem; line-height:1.45; }
+.sch-row.next .sch-tick{ --rt:var(--sch-c); }
+.sch-row.next .cm-av.has-face{ width:42px; height:42px; }
+/* calendar: one card, light days, only today is filled */
+.cal-grid{ gap:2px; }
+.cal-cell:not(.today):not(.empty){ background:none; border-color:transparent; box-shadow:none; }
+.cal-cell.today{ border-radius:50%; }
+.cal-cell.has-commit::after{ background:var(--accent); width:4px; height:4px; }
+#todoContent .cal-header{ background:var(--card); border:1px solid var(--line); border-bottom:none; border-radius:22px 22px 0 0; padding:12px 12px 8px; margin-bottom:0; }
+#calendarGrid{ background:var(--card); border:1px solid var(--line); border-top:none; border-radius:0 0 22px 22px; padding:4px 10px 12px; }
+.cal-header button{ box-shadow:none; border-radius:50%; }
+/* top + bottom bars */
+.xp-bar-fill, .profile-bar-xp-fill{ background:linear-gradient(90deg, var(--accent-deep), var(--accent)); }
+.quick-fab{ background:var(--accent-deep); box-shadow:0 8px 22px color-mix(in srgb, var(--accent-deep) 45%, transparent); }
+.bottom-nav-item{ opacity:.72; }
+.bottom-nav-item.active{ opacity:1; color:var(--accent); }
+.bottom-nav-item .ic{ border-radius:999px; padding:3px 16px; }
+.bottom-nav-item.active .ic{ background:color-mix(in srgb, var(--accent) 20%, transparent); }
+/* health: active tab in the accent */
+.hs-tab.on{ box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent); }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
 <script>
