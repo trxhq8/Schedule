@@ -3574,7 +3574,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.135.1';
+const APP_VERSION='v1.135.2';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -9783,7 +9783,7 @@ async function apRender(){
   document.getElementById('apName').textContent=`${hubMeta(k).e} ${questAgentName(k)}`;
   /* v1.112.0 (23 Nov, his words «لما ادخل على هريري… يقول لي افتح كلود»): the old claude.ai copy of a page keeps its OWN data, so what he
      logged there never reached the site. The site page is the only one now: no «open in Claude» link, a retry instead. */
-  agentCallSet(document.getElementById('apClaude'),k);
+  agentCallSet(document.getElementById('apClaude'),k); if(agentCallOnTouch()) chatPull();
   document.getElementById('apClose').onclick=()=>goBack('agentpage');
   body.innerHTML=`<div class="hub-empty">${ar?'يفتح…':'Opening…'}</div>`;
   apCur={k, token, M:{}, subs:new Map(), dirty:0, frame:null};
@@ -9830,8 +9830,12 @@ const AGENT_CHATS={"mangsi":["859f0226-42a1-4b34-ba06-f1c8c405058f","01Bm5yqosTM
 function agentCallOnTouch(){ return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); }
 function agentCallSet(el,k){ const c=Object.prototype.hasOwnProperty.call(AGENT_CHATS,k)?AGENT_CHATS[k]:null; if(!el) return; el.hidden=!c; if(!c){ el.removeAttribute('href'); return; }
   el.textContent=LANG==='ar'?'📣 نادِ':'📣 Call';
-  if(agentCallOnTouch()){ el.href='https://claude.ai/code/session_'+c[1]; el.target='_blank'; el.rel='noopener noreferrer'; }
+  // v1.135.2 (25 Dec): on phone/iPad a chat that sleeps on the PC opens as «archived» → then the button opens the chat inside this page, which always answers
+  el.removeAttribute('data-ac-call');
+  if(agentCallOnTouch()){ const w=_chatAwake&&Object.prototype.hasOwnProperty.call(_chatAwake,c[0])&&/^[A-Za-z0-9]+$/.test(_chatAwake[c[0]])?_chatAwake[c[0]]:'';
+    if(w){ el.href='https://claude.ai/code/session_'+w; el.target='_blank'; el.rel='noopener noreferrer'; } else { el.href='#'; el.removeAttribute('target'); el.setAttribute('data-ac-call','1'); } }
   else { el.href='claude://claude.ai/epitaxy/local_'+c[0]; el.removeAttribute('target'); } }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-ac-call]'); if(!b) return; e.preventDefault(); const C=acCur; if(!C||!C.root.isConnected) return; acOpen(true); const t=C.root.querySelector('textarea'); if(t) t.focus(); showToast(LANG==='ar'?'كلّمه هني، يرد عليك بنفس المكان':'Talk to them here, the answer lands here'); });
 function agentCallHtml(k){ const el=document.createElement('a'); el.className='ap-claude'; agentCallSet(el,k); return el.hidden?'':el.outerHTML; }
 function hubOpenAgent(k){ hubCurAgent=k; navTo(apIndex[k]?'agentpage':'hubagent'); }
 /* 🏢 v1.134.0 — display only: no heads, no new data, the hotel stays as it is */
@@ -10174,6 +10178,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeo
    an hour, so it slows down with age); when nothing waits it never looks. Same id = same answer, so applying it twice changes nothing. */
 const CHAT_API='https://api.github.com/repos/trxhq8/Schedule/contents/chat.enc.json?ref=chat', CHAT_RAW='https://raw.githubusercontent.com/trxhq8/Schedule/chat/chat.enc.json';
 let _chatT=0, _chatBusy=false, _chatApiOff=0;
+var _chatAwake=null; // chats awake on the PC right now {chat id: claude.ai id}
 function chatWaitAge(){ let a=Infinity; hubInbox.forEach(o=>{ if(!HUB_OPEN.includes(o.status)||/^✅ خلصت/.test(o.text||'')) return; const x=Date.now()-Date.parse(o.at); if(x<a) a=x; }); return a; } // the newest message still waiting
 function chatPullSoon(ms){ clearTimeout(_chatT); const a=chatWaitAge(); if(PUB||!currentUser||!(a<40*60000)) return;
   _chatT=setTimeout(async()=>{ await chatPull(); chatPullSoon(); }, ms!=null?ms:a<8000?14000-a:hubInbox.some(o=>o.status==='working'&&Date.now()-Date.parse(o.at)-a<1000)?30000:a<70000?8000:a<5*60000?20000:90000); }
@@ -10187,6 +10192,7 @@ async function chatPull(){
     const box=await r.json(), b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)); if(!box||!box.iv||!box.ct) return;
     const bytes=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(box.iv)},key,b(box.ct)));
     const data=JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+    if(data.awake&&typeof data.awake==='object'){ _chatAwake=data.awake; const k=apCur&&apCur.k; if(k) agentCallSet(document.getElementById('apClaude'),k); }
     const rank={new:0,sent:1,working:2,failed:3,done:4}, fresh=o=>(data.replies||[]).find(x=>x&&x.id===o.id&&rank[x.status]>(rank[o.status]||0));
     if(!hubInbox.some(fresh)) return;
     await loadHub(); let n=0;
