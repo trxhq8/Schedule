@@ -3574,7 +3574,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.135.2';
+const APP_VERSION='v1.135.3';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -5403,12 +5403,39 @@ document.addEventListener('keydown',e=>{
       <kbd>N</kbd><span>${ar?'شسوي الحين؟':'What now?'}</span>
       <kbd>?</kbd><span>${ar?'هذي القائمة':'This list'}</span></div>`); }
 });
-/* iOS home-screen app: when the keyboard closes the bottom bar can stay lifted
-   mid-screen; a same-place scroll makes Safari lay the fixed bars out again */
-(()=>{ const relayout=()=>requestAnimationFrame(()=>window.scrollTo(window.scrollX,window.scrollY));
-  const typing=()=>{ const a=document.activeElement; return !!(a&&a.matches&&a.matches('input,textarea,select,[contenteditable="true"]')); };
-  document.addEventListener('focusout',()=>setTimeout(()=>{ if(!typing()) relayout(); },80));
-  const vv=window.visualViewport; if(vv){ let h=vv.height; vv.addEventListener('resize',()=>{ if(vv.height>h+60) relayout(); h=vv.height; }); } })();
+/* v1.135.3: iOS home-screen app: after the keyboard closes or the iPad turns, Safari can keep the OLD, shorter
+   viewport for fixed things, so the bottom bar floats mid-page (his iPad photo, 26 Dec). Measure where a fixed
+   bottom edge really lands; if short, make Safari lay out again; if it still is, move the bars down by the gap. */
+const vpGuard=(()=>{
+  const probe=document.createElement('div'); probe.setAttribute('aria-hidden','true');
+  probe.style.cssText='position:fixed;left:0;bottom:0;width:1px;height:0;visibility:hidden;pointer-events:none'; document.body.appendChild(probe);
+  const meta=document.querySelector('meta[name="viewport"]'), base=meta?meta.content:'', vv=window.visualViewport, root=document.documentElement;
+  const typing=()=>{ const a=document.activeElement; return !!(a&&a.matches&&a.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]),textarea,select,iframe,[contenteditable="true"]')); };
+  const wanted=()=>{ let h=window.innerHeight; if(navigator.standalone!==true) return h;
+    const a=Math.min(screen.width,screen.height), b=Math.max(screen.width,screen.height), w=window.innerWidth;
+    const full=Math.abs(w-a)<=2?b:Math.abs(w-b)<=2?a:0;
+    // outerHeight keeps a resized iPad window (shorter than the screen) from being stretched
+    return full&&window.outerHeight>0?Math.max(h,Math.min(full,window.outerHeight)):h; };
+  const gap=()=>{ if(typing()||(vv&&Math.abs(vv.scale-1)>.02)) return 0; const g=Math.round(wanted()-probe.getBoundingClientRect().bottom); return g>60?g:0; };
+  const set=g=>{ if(g){ root.style.setProperty('--vp-gap',g+'px'); root.classList.add('vp-short'); } else if(root.classList.contains('vp-short')){ root.classList.remove('vp-short'); root.style.removeProperty('--vp-gap'); } };
+  const kick=()=>{ if(typing()) return; const x=window.scrollX,y=window.scrollY;
+    if(meta&&navigator.standalone===true) meta.content=base+', minimum-scale=1';
+    window.scrollTo(x,y>0?y-1:1);
+    requestAnimationFrame(()=>{ if(meta) meta.content=base; window.scrollTo(x,y); }); };
+  let t=0,busy=false;
+  const check=(force)=>{ if(busy) return; if(!force&&!gap()){ set(0); return; }
+    busy=true; kick(); setTimeout(()=>{ busy=false; set(gap()); },180); };
+  const later=force=>{ clearTimeout(t); t=setTimeout(()=>check(force),160); };
+  document.addEventListener('focusout',()=>later(true));
+  window.addEventListener('orientationchange',()=>{ later(true); setTimeout(()=>check(false),900); });
+  window.addEventListener('resize',()=>later(false));
+  window.addEventListener('pageshow',()=>later(false));
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) later(false); });
+  // while the gap stays, only the shift is refreshed on scroll (no new kick, so the scroll never jerks)
+  let st=0; window.addEventListener('scroll',()=>{ if(st) return; st=setTimeout(()=>{ st=0; if(!busy) set(gap()); },200); },{passive:true});
+  if(vv){ let h=vv.height; vv.addEventListener('resize',()=>{ if(vv.height>h+60) later(true); h=vv.height; }); }
+  return {check,gap};
+})();
 
 /* ================= HEALTH HUB =================
    Three destinations, each with a live one-line summary of today and an
@@ -17516,6 +17543,9 @@ function collCompressImage(file){
 .bottom-nav-item.active .ic{ background:color-mix(in srgb, var(--accent) 20%, transparent); }
 /* health: active tab in the accent */
 .hs-tab.on{ box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent); }
+/* v1.135.3: see vpGuard */
+html.vp-short #bottomNav, html.vp-short .quick-fab, html.vp-short #toastBanner, html.vp-short #restTimerBar{ translate:0 var(--vp-gap,0px); }
+html.vp-short .app-bg-layer, html.vp-short .app-bg-scrim, html.vp-short .app-fx-layer, html.vp-short .sheet-backdrop, html.vp-short .overlay, html.vp-short section.panel#panel-agentpage.active{ bottom:calc(-1 * var(--vp-gap,0px)); }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
 <script>
