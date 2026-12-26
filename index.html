@@ -3574,7 +3574,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.135.3';
+const APP_VERSION='v1.135.4';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -3979,7 +3979,11 @@ function signInErrorMessage(e){
   };
   if(map[code]) return map[code][LANG];
   console.error('Sign-in error:',code,e&&e.message);
-  return LANG==='ar'?'ما قدرنا نسجل دخولك — حاول مرة ثانية':"Couldn't sign you in — please try again";
+  /* v1.135.4 (26 Dec, his iPhone photo): the plain «try again» hid the reason. Say what to do, and show the code so one screenshot is enough. */
+  const raw=String((e&&e.message)||''), why=code||(e&&e.name)||'unknown', tail=' ('+String(why).replace(/[^\w\/ .-]/g,'').slice(0,60)+')';
+  if(/indexed ?db|indexed database|database connection|storage/i.test(raw+' '+why)) return (LANG==='ar'?'ذاكرة التطبيق علقت — سكّر التطبيق كامل وافتحه من جديد':'The app’s storage is stuck — fully close the app and open it again')+tail;
+  if(code==='auth/network-request-failed'||code==='auth/timeout') return (LANG==='ar'?'الاتصال انقطع أثناء الدخول — تأكد من النت وحاول مرة ثانية':'The connection dropped while signing in — check your internet and try again')+tail;
+  return (LANG==='ar'?'ما قدرنا نسجل دخولك — حاول مرة ثانية':"Couldn't sign you in — please try again")+tail;
 }
 function signUpErrorMessage(e){
   const code=(e&&e.code)||'';
