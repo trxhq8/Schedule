@@ -69,12 +69,6 @@
   *{box-sizing:border-box;}
   html{scroll-behavior:smooth;}
   body{ margin:0; background:var(--bg); font-family:var(--font-body); color:var(--ink); padding:0 0 60px; min-height:100vh; }
-  /* v1.136.0: on touch devices the page scrolls inside <body>, the window itself never moves. iOS lets everything
-     position:fixed (background, gold frame, bottom bar) ride along with a window scroll (his iPad, 28 Dec). */
-  html.shell{ height:100%; overflow:hidden; scroll-behavior:auto; }
-  html.shell body{ box-sizing:border-box; height:100vh; height:100dvh; min-height:0; overflow-x:hidden; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-y:contain; }
-  html.shell.sa body{ height:var(--app-h,100dvh); }
-  html.shell body.ai-open{ overflow:hidden; }
   /* ================= APP-WIDE EQUIPPED BACKGROUND =================
      The equipped Store background used to render ONLY inside the Profile
      hero card. Fixed, full-viewport, painted first in the DOM so every
@@ -631,6 +625,9 @@ body.app-bg-active .cos-rewards-banner{ background:color-mix(in srgb, var(--card
 body.bg-legendary::after{ content:''; position:fixed; top:0; left:0; right:0; height:var(--app-h,100%); pointer-events:none; z-index:60; border-radius:0; box-shadow:inset 0 0 70px rgba(255,196,80,.45), inset 0 0 4px rgba(255,236,170,1); will-change:opacity; animation:bgxAura 4s ease-in-out infinite; }
 /* cards let the background breathe through a little */
 body.app-bg-active .home-todo-wrap, body.app-bg-active .dash-card, body.app-bg-active .home-card, body.app-bg-active .dest-card, body.app-bg-active .setup-card{ background:color-mix(in srgb, var(--card) 90%, transparent); }
+/* v1.138.0: v1.136.0 scrolled the page inside <body> to stop iOS dragging the gold frame along; iPhone then left the page text
+   unpainted (his photo, 29 Dec). The window scrolls again; on touch the frame is two even side strips, taller than the screen, so a drag shows no edge. */
+@media (pointer:coarse){ body.bg-legendary::after{ top:-100vh; height:300vh; box-shadow:none; background:linear-gradient(90deg, rgba(255,214,120,.55) 0, rgba(255,196,80,.30) 5px, rgba(255,196,80,0) 40px, rgba(255,196,80,0) calc(100% - 40px), rgba(255,196,80,.30) calc(100% - 5px), rgba(255,214,120,.55) 100%); } }
 @media (prefers-reduced-motion:reduce){ .bgx *, .bgx::before, .bgx::after, body.bg-legendary::after{ animation:none !important; } }
 
 /* store: rarity you can see before reading */
@@ -2142,20 +2139,6 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
 </style>
 </head>
 <body>
-<script>
-/* v1.136.0: see html.shell. window.scrollY / scrollTo / the window scroll event keep working, they just mean <body> */
-(()=>{ try{
-  if(!(navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches)) return;
-  const b=document.body, root=document.documentElement, nativeTo=window.scrollTo.bind(window);
-  root.classList.add('shell'); if(navigator.standalone===true) root.classList.add('sa');
-  Object.defineProperty(window,'scrollY',{configurable:true,get:()=>b.scrollTop});
-  Object.defineProperty(window,'scrollX',{configurable:true,get:()=>b.scrollLeft});
-  window.scrollTo=(x,y)=>typeof x==='object'?b.scrollTo(x):b.scrollTo(x,y);
-  b.addEventListener('scroll',()=>window.dispatchEvent(new Event('scroll')),{passive:true});
-  // the keyboard can push the window itself up; put it back once typing ends
-  document.addEventListener('focusout',()=>setTimeout(()=>{ if(root.scrollTop&&!(document.activeElement&&document.activeElement.matches('input,textarea,select,[contenteditable="true"]'))) nativeTo(0,0); },120));
-}catch(e){} })();
-</script>
 
 <!-- Boot splash — a tear-off desk calendar whose pages flip back over the
      rings through the last 24 days and land on today. Styled only with
@@ -3573,29 +3556,15 @@ try{
      Memory cache only now — this device's own copy lives in localStorage (storageGet fallback, daily-track dirty retry, profile dirty
      retry), so offline still works. Long-polling auto-detect for mobile networks that break the streaming channel. */
   try{ fbDb.settings({experimentalAutoDetectLongPolling:true, merge:true}); }catch(e){}
-  /* Firebase Auth's default (LOCAL) persistence writes the session to
-     localStorage internally, deep inside the SDK — not through any call of
-     ours, so our own try/catches around sign-in never see it. In storage-
-     restricted contexts (data: URLs, some private-browsing modes) that
-     internal write throws as an UNHANDLED promise rejection even though
-     sign-in itself succeeds, which our global error banner then surfaced as
-     a scary, misleading "storage disabled" message. Explicitly probing
-     persistence up front — with our own awaited try/catch and a graceful
-     fallback chain — moves that failure somewhere we control instead. */
-  (async()=>{
-    try{ await fbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); }
-    catch(e){
-      try{ await fbAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION); }
-      catch(e2){ try{ await fbAuth.setPersistence(firebase.auth.Auth.Persistence.NONE); }catch(e3){} }
-    }
-  })();
+  /* v1.138.0 (29 Dec, «فجأة قام يطلعني»): no setPersistence call here. Staying signed in is already the default, and the old
+     fallback chain moved the session to «this tab only» after one storage hiccup, so the next open asked for sign-in. */
 }catch(e){ /* Firebase SDK failed to load (offline/blocked) — app still works locally-only */ }
 </script>
 <script>
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.137.1';
+const APP_VERSION='v1.138.0';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -4365,11 +4334,16 @@ setTimeout(removeBootSplash,30000);
 let _authFired=false;
 setTimeout(()=>{ if(_authFired||!fbAuth) return; try{ applyI18n(); }catch(e){} // v1.109.1: the card was blank while sign-in hung
   showAuthError(LANG==='ar'?'⏳ الدخول يتأخر… إذا ما دخل، سكّر التطبيق كامل وافتحه من جديد':'⏳ Signing in is slow… if it doesn’t open, fully close the app and open it again'); },12500);
+/* v1.138.0: iOS sometimes can't read IndexedDB for a moment at launch; Firebase then finds nobody signed in and wipes the session.
+   Keep the session in Firebase's own localStorage slot as well: it reads that slot by itself when IndexedDB gives nothing. Cleared on sign-out. */
+const AUTH_SLOT='firebase:authUser:'+firebaseConfig.apiKey+':[DEFAULT]';
+function authKeep(user){ try{ if(user) localStorage.setItem(AUTH_SLOT,JSON.stringify(user.toJSON())); else localStorage.removeItem(AUTH_SLOT); }catch(e){} }
 if(fbAuth){
   fbAuth.getRedirectResult().catch(e=>{ console.error('Redirect sign-in result error:',e.code,e.message); showAuthError(signInErrorMessage(e)); });
   fbAuth.onAuthStateChanged(async(user)=>{ _authFired=true;
     if(user){
       currentUser=user;
+      authKeep(user);
       await migrateLocalDataToCloud(user.uid);
       document.getElementById('authOverlay').classList.add('hidden');
       await bootApp();
@@ -5070,7 +5044,9 @@ document.getElementById('settingsCloseBtn').addEventListener('click',()=>{
 });
 document.getElementById('signOutBtn').addEventListener('click',async()=>{
   document.getElementById('settingsOverlay').classList.remove('open');
+  authKeep(null);
   try{ if(fbAuth) await fbAuth.signOut(); }catch(e){}
+  authKeep(null);
   location.reload(); // in-memory P, friends/boss caches and flags belong to the old account
 });
 /* each swatch carries a matched light+dark pair so switching modes later
