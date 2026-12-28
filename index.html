@@ -79,8 +79,8 @@
      classes further down, so a cosmetic class combined with .app-bg-layer
      always wins on source order — never edit a .bg-* rule to "fix" this,
      move this block instead. */
-  .app-bg-layer{ position:fixed; inset:0; z-index:-2; overflow:hidden; background:var(--bg); }
-  .app-bg-scrim{ position:fixed; inset:0; z-index:-1; pointer-events:none; background:transparent; }
+  .app-bg-layer{ position:fixed; top:0; left:0; right:0; height:var(--app-h,100%); z-index:-2; overflow:hidden; background:var(--bg); }
+  .app-bg-scrim{ position:fixed; top:0; left:0; right:0; height:var(--app-h,100%); z-index:-1; pointer-events:none; background:transparent; }
   .app-bg-scrim.active{ background:linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.15) 22%, rgba(0,0,0,0.15) 78%, rgba(0,0,0,0.55) 100%); }
   /* every cosmetic background is dark-themed regardless of the app's own
      light/dark toggle, so "loose" text with no card behind it (the Home
@@ -373,7 +373,8 @@
 @keyframes bgxPass{ from{ transform:translateX(160%); } to{ transform:translateX(-160%); } }
 @keyframes bgxLeaf{ 0%{ transform:translateY(-30px) rotate(0deg) translateX(0); } 100%{ transform:translateY(900px) rotate(540deg) translateX(-80px); } }
 @keyframes bgxSand{ 0%{ transform:translateX(0); opacity:0; } 15%{ opacity:.8; } 100%{ transform:translateX(-420px); opacity:0; } }
-@keyframes bgxAura{ 0%,100%{ box-shadow:inset 0 0 38px rgba(255,196,80,.30), inset 0 0 3px rgba(255,220,140,.9); } 50%{ box-shadow:inset 0 0 70px rgba(255,196,80,.45), inset 0 0 4px rgba(255,236,170,1); } }
+/* v1.135.5: the glow is painted once and only fades (an animated box-shadow repainted the whole screen every frame) */
+@keyframes bgxAura{ 0%,100%{ opacity:.62; } 50%{ opacity:1; } }
 /* ===== cosmetics v3 ===== */
 @keyframes bgnSlideL{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
 @keyframes bgnCrossL{ from{ transform:translateX(100%); } to{ transform:translateX(-14%); } }
@@ -621,7 +622,7 @@ body.app-bg-active .schedule-hint, body.app-bg-active #panel-food > .back-row .e
 body.app-bg-active .coll-cat-title, body.app-bg-active .cos-store-coins{ color:#fff !important; text-shadow:0 1px 6px rgba(0,0,0,.65); }
 body.app-bg-active .cos-rewards-banner{ background:color-mix(in srgb, var(--card) 94%, transparent); }
 /* the whole app gets a slow gold aura while a legendary background is on */
-body.bg-legendary::after{ content:''; position:fixed; inset:0; pointer-events:none; z-index:60; border-radius:0; animation:bgxAura 4s ease-in-out infinite; }
+body.bg-legendary::after{ content:''; position:fixed; top:0; left:0; right:0; height:var(--app-h,100%); pointer-events:none; z-index:60; border-radius:0; box-shadow:inset 0 0 70px rgba(255,196,80,.45), inset 0 0 4px rgba(255,236,170,1); will-change:opacity; animation:bgxAura 4s ease-in-out infinite; }
 /* cards let the background breathe through a little */
 body.app-bg-active .home-todo-wrap, body.app-bg-active .dash-card, body.app-bg-active .home-card, body.app-bg-active .dest-card, body.app-bg-active .setup-card{ background:color-mix(in srgb, var(--card) 90%, transparent); }
 @media (prefers-reduced-motion:reduce){ .bgx *, .bgx::before, .bgx::after, body.bg-legendary::after{ animation:none !important; } }
@@ -3109,7 +3110,7 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
 
     /* ===== Effects v2: particles ride a full-height "lane" that moves by its
        own height, so the same effect fills a small card or the whole screen ===== */
-    .app-fx-layer{ position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
+    .app-fx-layer{ position:fixed; top:0; left:0; right:0; height:var(--app-h,100%); z-index:-1; pointer-events:none; overflow:hidden; }
     .fxl{ position:absolute; top:0; height:100%; width:0; pointer-events:none; }
     .fxl.up{ animation:fxUp var(--d,8s) linear infinite; }
     .fxl.down{ animation:fxDown var(--d,8s) linear infinite; }
@@ -3342,7 +3343,7 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
     <div class="back-row"><button class="back-btn" data-i18n="back_home"></button><span></span></div>
     <div class="panel-head hub-head"><h2>🐟 <span data-i18n="hub_agents_title"></span></h2><button type="button" class="hub-refresh" id="hubRefreshBtn" data-testid="hub-refresh" aria-label="حدّث" title="حدّث">↻</button></div>
     <div class="dash-card hub-who" id="hubWho" data-testid="hub-who" hidden></div>
-    <iframe id="hubIsland" class="hub-island" data-src="hq.html?v=7f3260b196" title="مقر الوكلاء" data-testid="hub-island" allow="fullscreen"></iframe>
+    <iframe id="hubIsland" class="hub-island" data-src="hq.html?v=1355" title="مقر الوكلاء" data-testid="hub-island" allow="fullscreen"></iframe>
     <div class="hub-deps" id="hubGrid" data-testid="hub-grid"></div>
     <div class="dash-card hub-quick" data-testid="hub-quick">
       <div class="hub-q-h">⚡ <span data-i18n="hub_quick"></span></div>
@@ -3574,7 +3575,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.135.4';
+const APP_VERSION='v1.135.5';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -5421,11 +5422,15 @@ const vpGuard=(()=>{
     // outerHeight keeps a resized iPad window (shorter than the screen) from being stretched
     return full&&window.outerHeight>0?Math.max(h,Math.min(full,window.outerHeight)):h; };
   const gap=()=>{ if(typing()||(vv&&Math.abs(vv.scale-1)>.02)) return 0; const g=Math.round(wanted()-probe.getBoundingClientRect().bottom); return g>60?g:0; };
-  const set=g=>{ if(g){ root.style.setProperty('--vp-gap',g+'px'); root.classList.add('vp-short'); } else if(root.classList.contains('vp-short')){ root.classList.remove('vp-short'); root.style.removeProperty('--vp-gap'); } };
+  let cur=0;
+  const set=g=>{ if(Math.abs(g-cur)<3&&!g===!cur) return; cur=g; if(g){ root.style.setProperty('--vp-gap',g+'px'); root.classList.add('vp-short'); } else if(root.classList.contains('vp-short')){ root.classList.remove('vp-short'); root.style.removeProperty('--vp-gap'); } };
   const kick=()=>{ if(typing()) return; const x=window.scrollX,y=window.scrollY;
     if(meta&&navigator.standalone===true) meta.content=base+', minimum-scale=1';
     window.scrollTo(x,y>0?y-1:1);
     requestAnimationFrame(()=>{ if(meta) meta.content=base; window.scrollTo(x,y); }); };
+  // v1.135.5: the background, effects and glow keep one full height; they never resize while he scrolls
+  let aw=0,ah=0; const size=()=>{ const w=window.innerWidth; let h=Math.round(wanted()); if(w===aw&&navigator.maxTouchPoints>0) h=Math.max(h,ah); if(h===ah&&w===aw) return; aw=w; if(h!==ah){ ah=h; root.style.setProperty('--app-h',h+'px'); } };
+  size(); ['resize','orientationchange','pageshow'].forEach(e=>window.addEventListener(e,size));
   let t=0,busy=false;
   const check=(force)=>{ if(busy) return; if(!force&&!gap()){ set(0); return; }
     busy=true; kick(); setTimeout(()=>{ busy=false; set(gap()); },180); };
@@ -5436,7 +5441,7 @@ const vpGuard=(()=>{
   window.addEventListener('pageshow',()=>later(false));
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) later(false); });
   // while the gap stays, only the shift is refreshed on scroll (no new kick, so the scroll never jerks)
-  let st=0; window.addEventListener('scroll',()=>{ if(st) return; st=setTimeout(()=>{ st=0; if(!busy) set(gap()); },200); },{passive:true});
+  let st=0; window.addEventListener('scroll',()=>{ if(st) return; st=setTimeout(()=>{ st=0; size(); if(!busy) set(gap()); },200); },{passive:true});
   if(vv){ let h=vv.height; vv.addEventListener('resize',()=>{ if(vv.height>h+60) later(true); h=vv.height; }); }
   return {check,gap};
 })();
@@ -8910,7 +8915,7 @@ function enterSection(name){
   if(name==='collections') enterCollections();
   if(name==='store') renderStoreSection();
   if(name==='quests') renderQuests();
-  hubIslandPause(name!=='hub');
+  hubIslandSync();
   hubWatch(name==='hub'||name==='hubagent'||name==='agentpage');
   if(name!=='agentpage') apTeardown();
   if(name==='agentpage') apRender();
@@ -9926,7 +9931,13 @@ window.addEventListener('message', ev=>{ const f=hubIslandEl(); if(!f||ev.source
 // the island draws every frame — hold its frames while «المقر» isn't on screen (battery), release on return
 function hubIslandPause(on){ const f=hubIslandEl(); let w=null; try{ w=f&&f.getAttribute('src')&&f.contentWindow; if(!w||typeof w.requestAnimationFrame!=='function') return; }catch(e){ return; }
   if(!w.__rafOrig){ w.__rafOrig=w.requestAnimationFrame.bind(w); w.__rafQ=[]; w.requestAnimationFrame=cb=>{ if(w.__hqPaused){ w.__rafQ.push(cb); return 0; } return w.__rafOrig(cb); }; }
-  w.__hqPaused=!!on; if(!on){ w.__rafQ.splice(0).forEach(cb=>w.__rafOrig(cb)); } }
+  if(w.__hqPaused===!!on) return; w.__hqPaused=!!on; try{ w.document.documentElement.classList.toggle('hold',!!on); }catch(e){} if(!on){ w.__rafQ.splice(0).forEach(cb=>w.__rafOrig(cb)); } }
+// v1.135.5: he scrolls the HQ page → the hotel holds still while the page moves and while it is off screen, so the scroll stays smooth
+var _hqScroll=false,_hqSeen=true;
+function hubIslandSync(){ hubIslandPause(currentPanelName!=='hub'||_hqScroll||_hqSeen===false); }
+(function(){ let t=0; const still=on=>{ _hqScroll=on; hubIslandSync(); ['appBgLayer','appFxLayer'].forEach(id=>{ const l=document.getElementById(id); if(l) l.toggleAttribute('data-hold',on); }); };
+  window.addEventListener('scroll',()=>{ clearTimeout(t); t=setTimeout(()=>still(false),160); if(!_hqScroll) still(true); },{passive:true});
+  const f=hubIslandEl(); if(f&&typeof IntersectionObserver==='function') new IntersectionObserver(es=>{ _hqSeen=es[es.length-1].isIntersecting; hubIslandSync(); }).observe(f); })();
 /* ================= ↻ PULL TO REFRESH (v1.106.0) =================
    His iPhone/iPad kept an old HQ (hq.html?v= was cache-first in the SW), old boards and old 🙋 (slow phone reads fell back to
    the local copy for 20 s). Pull down at the top of any page (or ↻ in the HQ header):
@@ -9956,7 +9967,7 @@ function fsServerVal(key,ms){ return Promise.race([fsDataRef(key).get({source:'s
 function hqReload(){ const f=hubIslandEl(); if(!f||!f.getAttribute('src')) return; const base=f.dataset.src||'hq.html';
   if(currentPanelName!=='hub'){ f.dataset.stale='1'; return; } // a hidden frame has no size (the palace can't draw at 0×0) — reload it when «المقر» opens
   delete f.dataset.stale; f.dataset.ready=''; _hubFeedLast='';
-  f.addEventListener('load',()=>setTimeout(()=>{ try{ hubIslandPause(currentPanelName!=='hub'); }catch(e){} if(!f.dataset.ready){ f.dataset.ready='1'; } hubFeed(true); },400),{once:true});
+  f.addEventListener('load',()=>setTimeout(()=>{ try{ hubIslandSync(); }catch(e){} if(!f.dataset.ready){ f.dataset.ready='1'; } hubFeed(true); },400),{once:true});
   f.setAttribute('src', base+(base.includes('?')?'&':'?')+'r='+Date.now()); }
 function ptrRerender(){ const id=currentPanelName;
   try{ if(id==='hub') renderHubGrid(); else if(id==='hubagent') renderHubAgent(); else if(id==='agentpage') apUrgBar();
@@ -14580,6 +14591,8 @@ function renderAppBackground(){
   }
   scrim.classList.toggle('active',!!bgItem);
   document.body.classList.toggle('app-bg-active',!!bgItem);
+  // whatever Safari leaves unpainted for a moment shows the scene's own bottom colour, not white
+  { const cs=bgItem?((getComputedStyle(el).backgroundImage||'').match(/rgba?\([^)]*\)/g)||[]):[]; document.body.style.backgroundColor=bgItem&&bgItem.rarity==='legendary'&&cs.length?cs[cs.length-1]:''; }
   document.body.classList.toggle('bg-legendary',!!(bgItem&&bgItem.rarity==='legendary'));
   renderAppEffect();
 }
@@ -17549,7 +17562,8 @@ function collCompressImage(file){
 .hs-tab.on{ box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent); }
 /* v1.135.3: see vpGuard */
 html.vp-short #bottomNav, html.vp-short .quick-fab, html.vp-short #toastBanner, html.vp-short #restTimerBar{ translate:0 var(--vp-gap,0px); }
-html.vp-short .app-bg-layer, html.vp-short .app-bg-scrim, html.vp-short .app-fx-layer, html.vp-short .sheet-backdrop, html.vp-short .overlay, html.vp-short section.panel#panel-agentpage.active{ bottom:calc(-1 * var(--vp-gap,0px)); }
+[data-hold] *, [data-hold] *::before, [data-hold] *::after{ animation-play-state:paused !important; }
+html.vp-short .sheet-backdrop, html.vp-short .overlay, html.vp-short section.panel#panel-agentpage.active{ bottom:calc(-1 * var(--vp-gap,0px)); }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
 <script>

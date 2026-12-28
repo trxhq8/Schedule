@@ -29,7 +29,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--deep);touch-acti
 .spr.lean.shaari{transform:translateY(-16%) scale(1.06)}
 .dim{opacity:0;pointer-events:none;transition:opacity .9s ease;background:radial-gradient(ellipse at 50% 60%,rgba(4,12,26,.38),rgba(2,7,16,.62))}
 .dim.on{opacity:1}
-.stand{opacity:0;pointer-events:none;cursor:pointer;transition:left 1.1s cubic-bezier(.3,.75,.25,1),top 1.1s cubic-bezier(.3,.75,.25,1),width 1.1s cubic-bezier(.3,.75,.25,1),height 1.1s cubic-bezier(.3,.75,.25,1),opacity .45s ease;filter:drop-shadow(0 6px 6px rgba(0,0,0,.55))}
+.stand{opacity:0;pointer-events:none;cursor:pointer;transition:left 1.1s cubic-bezier(.3,.75,.25,1),top 1.1s cubic-bezier(.3,.75,.25,1),width 1.1s cubic-bezier(.3,.75,.25,1),height 1.1s cubic-bezier(.3,.75,.25,1),opacity .45s ease}
+.stand img{filter:drop-shadow(0 6px 6px rgba(0,0,0,.55))}
+html.hold *{animation-play-state:paused!important}
 .stand.snap{transition:none}
 .stand.on{opacity:1;pointer-events:auto}
 .stand.on img{transform-origin:50% 100%;animation:wave 1.25s ease-in-out infinite}
