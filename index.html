@@ -69,6 +69,12 @@
   *{box-sizing:border-box;}
   html{scroll-behavior:smooth;}
   body{ margin:0; background:var(--bg); font-family:var(--font-body); color:var(--ink); padding:0 0 60px; min-height:100vh; }
+  /* v1.136.0: on touch devices the page scrolls inside <body>, the window itself never moves. iOS lets everything
+     position:fixed (background, gold frame, bottom bar) ride along with a window scroll (his iPad, 28 Dec). */
+  html.shell{ height:100%; overflow:hidden; scroll-behavior:auto; }
+  html.shell body{ box-sizing:border-box; height:100vh; height:100dvh; min-height:0; overflow-x:hidden; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior-y:contain; }
+  html.shell.sa body{ height:var(--app-h,100dvh); }
+  html.shell body.ai-open{ overflow:hidden; }
   /* ================= APP-WIDE EQUIPPED BACKGROUND =================
      The equipped Store background used to render ONLY inside the Profile
      hero card. Fixed, full-viewport, painted first in the DOM so every
@@ -2136,6 +2142,20 @@ body.app-bg-active .cos-rarity-head{ display:inline-flex; background:color-mix(i
 </style>
 </head>
 <body>
+<script>
+/* v1.136.0: see html.shell. window.scrollY / scrollTo / the window scroll event keep working, they just mean <body> */
+(()=>{ try{
+  if(!(navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches)) return;
+  const b=document.body, root=document.documentElement, nativeTo=window.scrollTo.bind(window);
+  root.classList.add('shell'); if(navigator.standalone===true) root.classList.add('sa');
+  Object.defineProperty(window,'scrollY',{configurable:true,get:()=>b.scrollTop});
+  Object.defineProperty(window,'scrollX',{configurable:true,get:()=>b.scrollLeft});
+  window.scrollTo=(x,y)=>typeof x==='object'?b.scrollTo(x):b.scrollTo(x,y);
+  b.addEventListener('scroll',()=>window.dispatchEvent(new Event('scroll')),{passive:true});
+  // the keyboard can push the window itself up; put it back once typing ends
+  document.addEventListener('focusout',()=>setTimeout(()=>{ if(root.scrollTop&&!(document.activeElement&&document.activeElement.matches('input,textarea,select,[contenteditable="true"]'))) nativeTo(0,0); },120));
+}catch(e){} })();
+</script>
 
 <!-- Boot splash — a tear-off desk calendar whose pages flip back over the
      rings through the last 24 days and land on today. Styled only with
@@ -3575,7 +3595,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.135.5';
+const APP_VERSION='v1.136.0';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
