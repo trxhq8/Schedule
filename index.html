@@ -3595,7 +3595,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.136.0';
+const APP_VERSION='v1.137.0';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -9537,7 +9537,7 @@ function acFromPage(path,data){
   const k=apCur.k, x=data.text.trim(); if(!x||x.length>2000) return false;
   if(/^خلصت:/.test(x)&&Date.now()-(_acTickAt[k]||0)<15000) return true; // the ✓ already told the agent
   hubSendOrder(k,x.replace(/^خلصت:/,'✅ خلصت:')).then(()=>acPaint()).catch(()=>{}); return true; }
-function acItems(a){ const L=hubInbox.filter(o=>o.agent===a).map(o=>({id:o.id,at:String(o.at||''),text:String(o.text||''),st:o.status||'new',reply:o.reply||'',link:hubSafeUrl(o.link),doneAt:o.doneAt}));
+function acItems(a){ const L=hubInbox.filter(o=>o.agent===a&&!o.wake).map(o=>({id:o.id,at:String(o.at||''),text:String(o.text||''),st:o.status||'new',reply:o.reply||'',link:hubSafeUrl(o.link),doneAt:o.doneAt}));
   if(apCur&&apCur.k===a) for(const p in apCur.M){ if(!p.startsWith('chat/')) continue; const e=apCur.M[p], d=e&&e.data; if(!apIsObj(d)||typeof d.text!=='string'||!d.text.trim()) continue;
     L.push({id:p,at:String(d.at||e.updatedAt||''),text:d.text,st:'page',reply:'',link:''}); }
   return L.sort((x,y)=>x.at.localeCompare(y.at)); }
@@ -9889,9 +9889,24 @@ function agentCallSet(el,k){ const c=Object.prototype.hasOwnProperty.call(AGENT_
   // v1.135.2 (25 Dec): on phone/iPad a chat that sleeps on the PC opens as «archived» → then the button opens the chat inside this page, which always answers
   el.removeAttribute('data-ac-call');
   if(agentCallOnTouch()){ const w=_chatAwake&&Object.prototype.hasOwnProperty.call(_chatAwake,c[0])&&/^[A-Za-z0-9]+$/.test(_chatAwake[c[0]])?_chatAwake[c[0]]:'';
-    if(w){ el.href='https://claude.ai/code/session_'+w; el.target='_blank'; el.rel='noopener noreferrer'; } else { el.href='#'; el.removeAttribute('target'); el.setAttribute('data-ac-call','1'); } }
+    if(w){ el.href='https://claude.ai/code/session_'+w; el.target='_blank'; el.rel='noopener noreferrer'; } else { el.href='#'; el.removeAttribute('target'); el.setAttribute('data-ac-call','1'); el.setAttribute('data-ac-k',k); } }
   else { el.href='claude://claude.ai/epitaxy/local_'+c[0]; el.removeAttribute('target'); } }
-document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-ac-call]'); if(!b) return; e.preventDefault(); const C=acCur; if(!C||!C.root.isConnected) return; acOpen(true); const t=C.root.querySelector('textarea'); if(t) t.focus(); showToast(LANG==='ar'?'كلّمه هني، يرد عليك بنفس المكان':'Talk to them here, the answer lands here'); });
+/* v1.137.0 (28 Dec, his order): the button always ends in Claude. A sleeping chat: the tap asks the PC to wake it (a «done» row with wake:true, so no agent
+   answers it), Mangsi wakes it, and the same button becomes the Claude link. Not awake after 100 s → the in-page chat, as before. */
+let _wake=null;
+async function agentWake(k,b){ const ar=LANG==='ar', c=Object.prototype.hasOwnProperty.call(AGENT_CHATS,k)?AGENT_CHATS[k][0]:''; if(!c||(_wake&&_wake.k===k)) return;
+  const my=_wake={k}, label=t=>{ if(b.isConnected&&_wake===my) b.textContent=t; }, up=()=>!!(_chatAwake&&_chatAwake[c]), wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const ready=()=>{ if(_wake===my) _wake=null; if(!b.isConnected) return; agentCallSet(b,k); b.textContent=ar?'✅ افتح كلود':'✅ Open Claude'; showToast(ar?`${questAgentName(k)} صاحي، طق «افتح كلود»`:`${questAgentName(k)} is awake, tap “Open Claude”`,'success'); };
+  label(ar?'⏳ يصحى…':'⏳ Waking…');
+  try{ await chatPull(); if(up()) return ready();
+    await loadHub(); hubInbox=hubInbox.filter(o=>!o.wake||Date.now()-Date.parse(o.at)<10*60000);
+    hubInbox.push({id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), agent:k, text:'📣 نادِ', wake:true, at:new Date().toISOString(), status:'done', reply:'', link:'', doneAt:null}); await saveHubInbox();
+    showToast(ar?`أصحّي ${questAgentName(k)}، أقل من دقيقة…`:`Waking ${questAgentName(k)}, under a minute…`);
+    for(const t0=Date.now(); Date.now()-t0<100000&&b.isConnected&&_wake===my;){ await wait(6000); await chatPull(); if(up()) return ready(); }
+  }catch(e){ console.warn('wake:',e); }
+  if(_wake!==my) return; _wake=null; if(!b.isConnected) return; agentCallSet(b,k);
+  const C=acCur; if(C&&C.root.isConnected&&C.a===k){ acOpen(true); const t=C.root.querySelector('textarea'); if(t) t.focus(); } showToast(ar?'ما صحى، الكمبيوتر يمكن مطفي. كلّمه هني':'It did not wake, the PC may be off. Talk to them here','error'); }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-ac-call]'); if(!b) return; e.preventDefault(); agentWake(b.dataset.acK||hubCurAgent,b); });
 function agentCallHtml(k){ const el=document.createElement('a'); el.className='ap-claude'; agentCallSet(el,k); return el.hidden?'':el.outerHTML; }
 function hubOpenAgent(k){ hubCurAgent=k; navTo(apIndex[k]?'agentpage':'hubagent'); }
 /* 🏢 v1.134.0 — display only: no heads, no new data, the hotel stays as it is */
@@ -10254,7 +10269,7 @@ async function chatPull(){
     const box=await r.json(), b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)); if(!box||!box.iv||!box.ct) return;
     const bytes=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(box.iv)},key,b(box.ct)));
     const data=JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
-    if(data.awake&&typeof data.awake==='object'){ _chatAwake=data.awake; const k=apCur&&apCur.k; if(k) agentCallSet(document.getElementById('apClaude'),k); }
+    if(data.awake&&typeof data.awake==='object'){ _chatAwake=data.awake; const k=apCur&&apCur.k; if(k&&!(_wake&&_wake.k===k)) agentCallSet(document.getElementById('apClaude'),k); }
     const rank={new:0,sent:1,working:2,failed:3,done:4}, fresh=o=>(data.replies||[]).find(x=>x&&x.id===o.id&&rank[x.status]>(rank[o.status]||0));
     if(!hubInbox.some(fresh)) return;
     await loadHub(); let n=0;
