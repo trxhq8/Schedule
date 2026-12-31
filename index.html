@@ -3564,7 +3564,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.138.0';
+const APP_VERSION='v1.138.1';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -14868,7 +14868,7 @@ function renderCalendar(){
 /* v1.127.0: the one-off things of the next 35 days, nearest first. Nothing is stored or hard-coded here: a row counts when it
    sits on ONE date, its name is not repeated on 3+ rows, and it is not daily work (study, hifz, gym, an agent's session…).
    🌟 at the start of a label always shows it; an exam always shows. A finished one drops off. */
-const SK_ROUTINE=/حفظ|تكرار|مراجعة|مذاكرة|ورد|الضحى|قيلولة|نوم|تمرين|جلسة|بلغاري|درس|سقي|سقاية|فحص الإصبع|قياسات|مونتاج|كابشن|ريل|ستوري|توصيل|الطريق ل|التلفون|\bquran\b/i;
+const SK_ROUTINE=/حفظ|تكرار|مراجعة|مذاكرة|ورد|الضحى|قيلولة|نوم|تمرين|جلسة|بلغاري|درس|سقي|سقاية|فحص الإصبع|قياسات|مونتاج|كابشن|ريل|ستوري|توصيل|الطريق ل|التلفون|حلقة|الزهرة|\bquran\b/i;
 const SK_EXAM=/(^|[^\u0621-\u064A])(فاينل|اختبار|امتحان|كويز|ميدتيرم)(?![\u0621-\u064A])|\b(final|exam|midterm|quiz)\b/i;
 const SK_STUDY=/مذاكرة|مراجعة|الصبور|تحضير|\bstudy\b/i;
 const SK_TRIP=/سفر|الطلعة|كشت|مبيت|شاليه|العبدلي|رحلة|\btrip\b/;
@@ -14880,7 +14880,7 @@ function keyDates(days){
   for(let i=0;i<days;i++){ const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
     commitmentsForDate(d).forEach(c=>{ const s=c._src||c, L=nm(c), star=L.startsWith('🌟');
       if(!star&&!(s.fromDate&&s.fromDate===s.toDate)) return;
-      const exam=SK_EXAM.test(L)&&!SK_STUDY.test(L);
+      const exam=SK_EXAM.test(L)&&!SK_STUDY.test(L)&&!/القر[آا]ن|الحلقة/.test(L);
       if(!star&&!exam&&(cnt[L]>2||SK_ROUTINE.test(L)||SK_STUDY.test(L))) return;
       const sp=commitTimeSpan(c); if(!i&&(gone[commitKey(c)]||(sp&&sp.end<=mins))) return;
       out.push({i,d,c,t:sp?sp.start:-1,kind:exam?'exam':SK_TRIP.test(L)?'trip':SK_APPT.test(L)?'appt':''}); }); }
@@ -15730,9 +15730,9 @@ document.querySelectorAll('#dashboardSummary .dash-mini[data-goto]').forEach(el=
    Streaks are computed from real historical daily-track docs, never faked. */
 function habitLabelText(h){
   const v=(typeof h.label==='object') ? (h.label[LANG]||h.label.en) : h.label;
-  // the five prayers keep their names but always in the app's language
+  // the five prayers keep their names and always in Arabic, like every habit name (31 Dec, his order)
   const pk=/^h_pray_(\w+)$/.exec(h.id||''), k=pk&&pk[1];
-  if(k&&CM_PRAYER_NAMES.ar[k]&&(v===CM_PRAYER_NAMES.ar[k]||v===CM_PRAYER_NAMES.en[k])) return CM_PRAYER_NAMES[LANG][k];
+  if(k&&CM_PRAYER_NAMES.ar[k]&&(v===CM_PRAYER_NAMES.ar[k]||v===CM_PRAYER_NAMES.en[k])) return CM_PRAYER_NAMES.ar[k];
   return v;
 }
 /* ================= UI SOUNDS =================
@@ -15927,7 +15927,7 @@ function renderHabits(){
       const members=habits.filter(x=>x.group===h.group), gname=HABIT_GROUP_NAMES[h.group]||{icon:'✅',ar:h.group,en:h.group};
       const box=document.createElement('div'); box.className='habit-group';
       const isPr=h.group==='prayers', ar=LANG==='ar', qt=qadaTotal();
-      box.innerHTML=`<div class="habit-group-head"><span class="habit-group-name">${gname.icon} ${ar?gname.ar:gname.en}</span><span class="habit-streak" id="habitGroupStreak_${h.group}"></span><button type="button" class="habit-remove">✕</button></div>
+      box.innerHTML=`<div class="habit-group-head"><span class="habit-group-name">${gname.icon} ${gname.ar}</span><span class="habit-streak" id="habitGroupStreak_${h.group}"></span><button type="button" class="habit-remove">✕</button></div>
         ${isPr?`<div class="prayer-meta"><span class="pt-next" id="prayerNext">…</span><button type="button" id="qadaBtn">🕋 ${ar?'القضاء':'Qada'} <span class="num">${qt}</span></button><button type="button" id="ptBtn" aria-label="prayer times settings">⚙️ ${escapeHtml(prayerCfg().city)}</button></div>`:''}
         <div class="habit-pills">${members.map(m=>{ const d=!!(dailyTrack.habits&&dailyTrack.habits[m.id]); const late=d&&((dailyTrack.prayerStatus||{})[m.id]==='late'); return `<button type="button" class="habit-pill${d?' done':''}${late?' late':''}" data-hid="${m.id}"><span class="ck">${d?(late?'⏱':'✓'):''}</span>${escapeHtml(habitLabelText(m))}${isPr?'<small class="pill-time"></small>':''}</button>`; }).join('')}</div>`;
       if(isPr){ box.insertAdjacentHTML('beforeend',`<div class="prayer-tip">${ar?'ضغطة = صليت ✓ · ضغطة ثانية = متأخرة ⏱ · الثالثة تلغي':'Tap = prayed ✓ · tap again = late ⏱ · third tap clears'}</div>`); setTimeout(decoratePrayerTimes,0); }
