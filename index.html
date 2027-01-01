@@ -3564,7 +3564,7 @@ try{
 /* ================= VERSION + SERVICE WORKER ================= */
 /* Bump this on every real deploy — must match APP_VERSION inside sw.js so
    the old cache gets cleared and the new one takes over immediately. */
-const APP_VERSION='v1.138.1';
+const APP_VERSION='v1.139.0';
 if('serviceWorker' in navigator && window.isSecureContext){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fails silently when run as a Claude Artifact / sandboxed preview — expected there */ });
@@ -5696,7 +5696,7 @@ function mtSpan(c){
    While its item runs, that agent STANDS on the island (hq-feed urgent «⏳ <item>»); a meal/gym item keeps Hurairy
    standing until it's ticked. Done or skipped → it sits at once. Order: Qur'an (hamour) → sport (hariri) & study
    (saboor) → the rest. Public edition: no agents. */
-const CM_AGENT_NAMES=[['hariri','هريري'],['saboor','الصبور'],['hoot','الحوت'],['yaryoor','يريور'],['zoori','زوري'],['zubaidi','زبيدي'],['faryala','فريالة'],['shaari','شعري'],['hamour','هامور'],['sbaiti','سبيطي'],['mazlaqana','مزلقانة'],['nuwaibi','نويبي'],['bushalambo','بوشلمبو'],['bayyah','بياح'],['mangsi','منقسي']];
+const CM_AGENT_NAMES=[['hariri','هريري'],['saboor','الصبور'],['hoot','الحوت'],['yaryoor','يريور'],['zoori','زوري'],['zubaidi','زبيدي'],['faryala','فريالة'],['shaari','شعري'],['hamour','هامور'],['sbaiti','سبيطي'],['mazlaqana','مزلقانة'],['nuwaibi','نويبي'],['bushalambo','بوشلمبو'],['bayyah','بياح'],['naqroor','نقرور'],['mangsi','منقسي']];
 /* Every item has a fish. Order: explicit c.agent → an agent's name in the label → Mangsi's aliases → the lead emoji →
    keyword groups (+ surah names for Hamour) → Mangsi (fallback). Arabic is normalised (أإآ→ا, ة→ه, ى→ي, no tashkeel).
    Arabic keywords of ≤3 letters, and any keyword starting with '=', match whole words only (prefix ال/و/وال/بال/لل
@@ -5720,6 +5720,7 @@ const CM_AGENT_KW=[
   ['shaari',['حلم']],
   ['nuwaibi',['حيوان','حيوانات','بيطري','صقر','قنص','مقناص']],
   ['bayyah',['تركي','لغة','فيزا','بلغاريا']],
+  ['naqroor',['الطبخ','طبخة','=طبخ']],
   ['sbaiti',['repo','repos','ريبو','فيديو تطوير','تطوير الوكلاء','تطوير الوكيل','تطوير وكيل']]];
 const CM_WAIT_KW=['جيم','gym','تمرين','workout','أكل','اكل','وجبة','فطور','غدا','عشا','meal','breakfast','lunch','dinner'];
 const cmNorm=x=>String(x||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
@@ -9273,7 +9274,7 @@ function cmIsoWd(v){ const [y,m,d]=v.split('-').map(Number); return (new Date(y,
    #questJsonApplyBtn: same id = that item is replaced (fields not sent are
    kept — a re-sent quest keeps its tick unless "done" is sent),
    {id, delete:true} removes it. Ticking happens here, on the board. */
-const QUEST_AGENTS=[['mangsi','منقسي'],['zoori','زوري'],['hariri','هريري'],['hamour','هامور'],['hoot','الحوت'],['saboor','الصبور'],['yaryoor','يريور'],['zubaidi','زبيدي'],['shaari','شعري'],['faryala','فريالة'],['sbaiti','سبيطي'],['mazlaqana','مزلقانة'],['nuwaibi','نويبي'],['bushalambo','بوشلمبو'],['bayyah','بياح']];
+const QUEST_AGENTS=[['mangsi','منقسي'],['zoori','زوري'],['hariri','هريري'],['hamour','هامور'],['hoot','الحوت'],['saboor','الصبور'],['yaryoor','يريور'],['zubaidi','زبيدي'],['shaari','شعري'],['faryala','فريالة'],['sbaiti','سبيطي'],['mazlaqana','مزلقانة'],['nuwaibi','نويبي'],['bushalambo','بوشلمبو'],['bayyah','بياح'],['naqroor','نقرور']];
 const QUEST_FIELDS=['id','agent','main','text','done','delete'];
 let quests=[], _questsLoaded=false;
 async function loadQuests(){
@@ -9408,7 +9409,8 @@ const HUB_META={
   mazlaqana:{e:'🐠',c:'#c2410c',ar:'إعلام نادي المعالي',en:'Ma3ali club media'},
   nuwaibi:{e:'🐟',c:'#a16207',ar:'الحيوانات والبر والقنص',en:'Animals, desert & falconry'},
   bushalambo:{e:'📅',c:'#2f6f8f',ar:'ضابط الجدول',en:'Schedule keeper'},
-  bayyah:{e:'🧭',c:'#c08a2e',ar:'اللغات والسفر',en:'Languages & travel'}
+  bayyah:{e:'🧭',c:'#c08a2e',ar:'اللغات والسفر',en:'Languages & travel'},
+  naqroor:{e:'🍳',c:'#b5562f',ar:'معلم الطبخ',en:'Cooking teacher'}
 };
 const HUB_KEYS=QUEST_AGENTS.map(x=>x[0]);
 const HUB_HOME_FALLBACK={ // each agent's own artifact (15 Nov payload) — used until the bridge sends a home; Mangsi = the agents' HQ
@@ -9906,7 +9908,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
 function agentCallHtml(k){ const el=document.createElement('a'); el.className='ap-claude'; agentCallSet(el,k); return el.hidden?'':el.outerHTML; }
 function hubOpenAgent(k){ hubCurAgent=k; navTo(apIndex[k]?'agentpage':'hubagent'); }
 /* 🏢 v1.134.0 — display only: no heads, no new data, the hotel stays as it is */
-const HUB_DEPS=[['📖','ديني وعلم','Faith & study',['hamour','saboor','bayyah','shaari']],['🔧','بيت وسيارة وبر','Home, car & desert',['yaryoor','hoot','faryala','nuwaibi']],
+const HUB_DEPS=[['📖','ديني وعلم','Faith & study',['hamour','saboor','bayyah','shaari']],['🔧','بيت وسيارة وبر','Home, car & desert',['yaryoor','hoot','faryala','nuwaibi','naqroor']],
   ['💪','صحة وفلوس','Health & money',['hariri','zubaidi']],['🎬','إعلام','Media',['zoori','mazlaqana']],['🧭','الإدارة','Management',['mangsi','bushalambo','sbaiti']]];
 function renderHubGrid(){
   const g=document.getElementById('hubGrid'); if(!g) return;
